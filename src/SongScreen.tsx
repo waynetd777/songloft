@@ -1,10 +1,11 @@
 // One song: its key and tempo, the route of its arrangement, and the sheet.
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { interval, KEYS, parseKey, transposeKey } from "./chords";
 import { tapTempo, useMetronome } from "./metronome";
 import { RouteMap } from "./RouteMap";
 import { Sheet } from "./Sheet";
 import type { Song } from "./song";
+import { momentAt, startOf, timeline } from "./timeline";
 
 type Props = { song: Song; onChange: (song: Song) => void; onDelete: () => void; menuButton: React.ReactNode };
 
@@ -16,7 +17,49 @@ export function SongScreen({ song, onChange, onDelete, menuButton }: Props) {
   const [size, setSize] = useState(25);
   const [taps, setTaps] = useState<number[]>([]);
   const [addRequest, setAddRequest] = useState(0);
-  const beat = useMetronome(song.bpm, song.beats, playing, click);
+  const [startBeat, setStartBeat] = useState(0);
+  const count = useMetronome(song.bpm, song.beats, playing, click);
+  const beat = count < 0 ? -1 : count % song.beats;
+
+  // Where the song is: the first bar is a count-in, then each chord takes its bar.
+  const moments = useMemo(() => timeline(song), [song]);
+  const counting = playing && count < song.beats;
+  const now = playing && !counting ? momentAt(moments, startBeat + count - song.beats) : null;
+
+  const currentRef = useRef(current);
+  currentRef.current = current;
+  const play = useCallback(() => {
+    setStartBeat(startOf(moments, currentRef.current));
+    setEditing(false);
+    setPlaying(true);
+    // Full screen while playing. The Tauri app will use the window's own full screen instead.
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  }, [moments]);
+  const stop = useCallback(() => {
+    setPlaying(false);
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  }, []);
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
+  const toggle = useCallback(() => (playingRef.current ? stop() : play()), [play, stop]);
+
+  // Leaving full screen (Esc) stops the song, and so does reaching its end.
+  useEffect(() => {
+    const left = () => !document.fullscreenElement && playingRef.current && setPlaying(false);
+    document.addEventListener("fullscreenchange", left);
+    return () => document.removeEventListener("fullscreenchange", left);
+  }, []);
+  const ended = playing && !counting && now === null && count >= 0;
+  useEffect(() => {
+    if (ended) stop();
+  }, [ended, stop]);
+  useEffect(() => {
+    if (now && now.order !== currentRef.current) setCurrent(now.order);
+  }, [now]);
+  useEffect(() => {
+    document.body.classList.toggle("stage", playing);
+    return () => document.body.classList.remove("stage");
+  }, [playing]);
 
   useEffect(() => {
     setCurrent(0);
@@ -31,7 +74,7 @@ export function SongScreen({ song, onChange, onDelete, menuButton }: Props) {
       if (t.closest("input, textarea, select, [contenteditable]")) return;
       if (e.key === " " && !t.closest("button")) {
         e.preventDefault();
-        setPlaying((p) => !p);
+        toggle();
       } else if (e.key === "PageDown" || (e.key === "ArrowDown" && !t.closest(".station"))) {
         e.preventDefault();
         setCurrent((c) => Math.min(song.order.length - 1, c + 1));
@@ -42,7 +85,7 @@ export function SongScreen({ song, onChange, onDelete, menuButton }: Props) {
     };
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
-  }, [song.order.length]);
+  }, [song.order.length, toggle]);
 
   const minor = parseKey(song.key)?.minor ?? false;
   const played = transposeKey(song.key, song.transpose);
@@ -104,9 +147,15 @@ export function SongScreen({ song, onChange, onDelete, menuButton }: Props) {
           <button className="btn ghost small" onClick={tap} title="Tap along to set the tempo">
             Tap
           </button>
-          <button className={`btn${playing ? " on" : ""}`} disabled={!song.bpm} onClick={() => setPlaying((p) => !p)}>
+          <button
+            className={`btn${playing ? " on" : ""}`}
+            disabled={!song.bpm}
+            onClick={toggle}
+            title={song.bpm ? "Space" : "Set a tempo to play"}
+          >
             {playing ? "Stop" : "Play"}
           </button>
+          {counting && <span className="count-in">Count-in {beat + 1}</span>}
           <div className="beats" aria-hidden="true">
             {Array.from({ length: song.beats }, (_, i) => (
               <i key={i} className={`${beat === i ? "on" : ""}${i === 0 ? " one" : ""}`} />
@@ -149,7 +198,15 @@ export function SongScreen({ song, onChange, onDelete, menuButton }: Props) {
         </button>
       </div>
       {song.order.length ? (
-        <Sheet song={song} current={current} editing={editing} size={size} onChange={onChange} onCurrent={setCurrent} />
+        <Sheet
+          song={song}
+          current={current}
+          now={now}
+          editing={editing}
+          size={playing ? size + 6 : size}
+          onChange={onChange}
+          onCurrent={setCurrent}
+        />
       ) : (
         <div className="empty">This song has no sections in its order. Use Add a section on the route above.</div>
       )}

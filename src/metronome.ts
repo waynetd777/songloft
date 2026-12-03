@@ -1,22 +1,24 @@
-// The metronome: which beat of the bar it is, redrawn every frame, with an optional click.
+// The metronome: how many beats have gone since Play (−1 before the first), redrawn every frame, with an
+// optional click. The first bar is a count-in.
 import { useEffect, useRef, useState } from "react";
 
 export function useMetronome(bpm: number | null, beats: number, playing: boolean, click: boolean) {
-  const [beat, setBeat] = useState(-1);
+  const [count, setCount] = useState(-1);
   const audio = useRef<AudioContext | null>(null);
+  // The click can be turned on and off while playing without restarting the count.
+  const clickOn = useRef(click);
+  clickOn.current = click;
 
   useEffect(() => {
     if (!playing || !bpm) {
-      setBeat(-1);
+      setCount(-1);
       return;
     }
     const period = 60 / bpm;
-    let ctx: AudioContext | null = null;
-    if (click) {
-      audio.current ??= new AudioContext();
-      ctx = audio.current;
-      void ctx.resume();
-    }
+    // Play is a press, so the audio clock can start here; it keeps the time even when no click sounds.
+    audio.current ??= new AudioContext();
+    const ctx: AudioContext | null = audio.current;
+    void ctx.resume();
     // Clicks are scheduled a little ahead on the audio clock, so they keep time even when frames drop.
     const start = (ctx?.currentTime ?? performance.now() / 1000) + 0.05;
     let scheduled = 0;
@@ -24,7 +26,7 @@ export function useMetronome(bpm: number | null, beats: number, playing: boolean
     const tick = () => {
       const now = ctx ? ctx.currentTime : performance.now() / 1000;
       const elapsed = now - start;
-      setBeat(elapsed < 0 ? -1 : Math.floor(elapsed / period) % beats);
+      setCount(elapsed < 0 ? -1 : Math.floor(elapsed / period));
       if (ctx) {
         while (start + scheduled * period < now + 0.2) {
           const t = start + scheduled * period;
@@ -32,7 +34,7 @@ export function useMetronome(bpm: number | null, beats: number, playing: boolean
           const gain = ctx.createGain();
           osc.frequency.value = scheduled % beats === 0 ? 1320 : 880;
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.exponentialRampToValueAtTime(0.35, t + 0.002);
+          gain.gain.exponentialRampToValueAtTime(clickOn.current ? 0.35 : 0.0002, t + 0.002);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
           osc.connect(gain).connect(ctx.destination);
           osc.start(t);
@@ -44,9 +46,9 @@ export function useMetronome(bpm: number | null, beats: number, playing: boolean
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [bpm, beats, playing, click]);
+  }, [bpm, beats, playing]);
 
-  return beat;
+  return count;
 }
 
 /** Tap tempo: the average gap between the last few taps, as BPM. */

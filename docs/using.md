@@ -16,7 +16,14 @@ Choose a key from **Key**. Every chord moves to the new key. **Back to** returns
 
 ## Play in time
 
-Press **Play** (or the space bar) to start the beat. The dots show each beat of the bar, and the station you're on pulses on the first beat. **Click on** adds a sound. **Tap** along with a recording to set the tempo.
+Press **Play** (or the space bar) to play from the section you've chosen. The screen goes full screen, the song list and tools are hidden, and the words get larger.
+
+- The first bar is a count-in.
+- The chord being played is lit, the line being played is brighter, and the sheet scrolls to keep it in view.
+- The station you're on moves along the route and pulses on the first beat of each bar.
+- For now each chord lasts one bar, and a line of words with no chords lasts two.
+- **Click on** adds a sound. **Tap** along with a recording to set the tempo.
+- Press **Stop**, the space bar or Esc to stop. Playing stops by itself at the end of the song.
 
 ## Change the order
 

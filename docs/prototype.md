@@ -13,6 +13,7 @@ Songloft starts as a browser prototype (`make dev`), so the song screen can be t
 | `window.confirm` for Delete song | `src/SongScreen.tsx` | An in-place confirm (WebKit in Tauri doesn't show `confirm`), as two-edged-sword does |
 | Links opened with `target="_blank"` | `src/ImportDialog.tsx` | The opener plugin |
 | Port 5181 / 5182 | `vite.config.ts`, `Makefile` | The Tauri dev URL (a fixed port, like two-edged-sword's) |
+| Browser full screen while playing (`requestFullscreen`) | `play` and `stop` in `src/SongScreen.tsx` | The window's own full screen (`setFullscreen`), so the title bar and Dock go too |
 | The Playwright driver | `tools/drive.mjs`, the `playwright` dev dependency | Screenshot mode in the app, as two-edged-sword has it (`tools/screenshots.py`, scenes) |
 
 ## Keep

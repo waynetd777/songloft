@@ -817,3 +817,56 @@ textarea {
     transition: none !important;
   }
 }
+
+/* playing: the stage view, full screen, following the beat */
+.count-in {
+  font-weight: 800;
+  color: var(--now);
+  font-size: 14px;
+  min-width: 82px;
+}
+body.stage .app {
+  grid-template-columns: 1fr;
+}
+body.stage .rail,
+body.stage .sheet-tools,
+body.stage .menu-toggle,
+body.stage .drawer-scrim {
+  display: none;
+}
+body.stage .sheet-cols {
+  columns: 1;
+  max-width: 1100px;
+}
+.sheet.following .line {
+  opacity: 0.55;
+  transition: opacity 200ms;
+}
+.sheet.following .sec.now .line {
+  opacity: 0.85;
+}
+.sheet.following .line.playing {
+  opacity: 1;
+}
+.chord.playing {
+  background: var(--now);
+  color: #121417;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--now) 35%, transparent);
+}
+.sec.now {
+  position: relative;
+}
+.sheet.following .sec.now::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 10px;
+  bottom: 22px;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--ink);
+}
+.chord.playing {
+  padding: 0 0.25em;
+  margin: 0 0.2em 0 -0.25em;
+}

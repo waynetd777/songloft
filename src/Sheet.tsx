@@ -4,11 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { transposeChord, transposeKey } from "./chords";
 import { KIND_COLOUR, KIND_INK } from "./RouteMap";
 import { uid, type Line, type Placed, type Section, type Song } from "./song";
+import type { Moment } from "./timeline";
 
 type Spot = { section: string; line: number; at: number };
 type Props = {
   song: Song;
   current: number;
+  /** The chord (or line) playing now, while the song plays. */
+  now: Moment | null;
   editing: boolean;
   size: number;
   onChange: (song: Song) => void;
@@ -46,7 +49,7 @@ function spotBelow(x: number, y: number): Spot | null {
   return spotAt(x, y) ?? spotAt(x, y + 22) ?? spotAt(x, y + 36);
 }
 
-export function Sheet({ song, current, editing, size, onChange, onCurrent }: Props) {
+export function Sheet({ song, current, now, editing, size, onChange, onCurrent }: Props) {
   const played = transposeKey(song.key, song.transpose);
   const show = (c: string) => transposeChord(c, song.transpose, song.key);
   const toOriginal = (c: string) => transposeChord(c, -song.transpose, played);
@@ -64,9 +67,25 @@ export function Sheet({ song, current, editing, size, onChange, onCurrent }: Pro
   const [pop, setPop] = useState<{ x: number; y: number; spot: Spot; id: string | null; value: string } | null>(null);
   const refs = useRef<(HTMLElement | null)[]>([]);
 
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    refs.current[current]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [current]);
+    if (!now) refs.current[current]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [current, now]);
+
+  // While playing, the line being played is kept in the upper part of the screen.
+  const nowOrder = now?.order;
+  const nowLine = now?.line;
+  useEffect(() => {
+    if (nowOrder === undefined || !box.current) return;
+    const el = box.current.querySelector(`[data-occ="${nowOrder}"][data-line="${nowLine}"]`) as HTMLElement | null;
+    if (!el) return;
+    const view = box.current.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const top = r.top - view.top;
+    if (top < view.height * 0.12 || r.bottom - view.top > view.height * 0.55) {
+      box.current.scrollTo({ top: box.current.scrollTop + top - view.height * 0.25, behavior: "smooth" });
+    }
+  }, [nowOrder, nowLine]);
 
   const byId = new Map(song.sections.map((s) => [s.id, s]));
   const seen = new Set<string>();
@@ -143,7 +162,8 @@ export function Sheet({ song, current, editing, size, onChange, onCurrent }: Pro
 
   return (
     <div
-      className={`sheet${editing ? " editing" : ""}${drag?.moved ? " dragging" : ""}`}
+      ref={box}
+      className={`sheet${editing ? " editing" : ""}${drag?.moved ? " dragging" : ""}${now ? " following" : ""}`}
       style={{ ["--lyric-size" as string]: `${size}px` }}
     >
       <div className="sheet-cols">
@@ -169,7 +189,13 @@ export function Sheet({ song, current, editing, size, onChange, onCurrent }: Pro
               </div>
               <div className="lines">
                 {s.lines.map((line, li) => (
-                  <div className="line" key={li} data-section={s.id} data-line={li}>
+                  <div
+                    className={`line${now?.order === i && now.line === li ? " playing" : ""}`}
+                    key={li}
+                    data-section={s.id}
+                    data-line={li}
+                    data-occ={i}
+                  >
                     {segments(line).map((seg) => (
                       <span className="seg" key={seg.start}>
                         <span className="chord-row">
@@ -177,7 +203,7 @@ export function Sheet({ song, current, editing, size, onChange, onCurrent }: Pro
                             seg.chords.map((c) => (
                               <span
                                 key={c.id}
-                                className={`chord${drag?.id === c.id && drag.moved ? " lifted" : ""}`}
+                                className={`chord${drag?.id === c.id && drag.moved ? " lifted" : ""}${now?.order === i && now.chord === c.id ? " playing" : ""}`}
                                 onPointerDown={(e) => chordDown(e, c)}
                                 onPointerMove={chordMove}
                                 onPointerUp={(e) => chordUp(e, c, { section: s.id, line: li, at: c.at })}
