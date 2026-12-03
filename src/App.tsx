@@ -79,11 +79,7 @@ export function App() {
       <span className="dot" />
       <span>
         {s.title}
-        <small>
-          {s.bpm ? `${s.bpm} BPM · ` : ""}
-          {s.beats}/{s.beats === 6 ? 8 : 4}
-          {s.transpose ? ` · from ${s.key}` : ""}
-        </small>
+        <small>{[s.artist, s.bpm ? `${s.bpm} BPM` : "", s.transpose ? `from ${s.key}` : ""].filter(Boolean).join(" · ")}</small>
       </span>
       <span className="k">{transposeKey(s.key, s.transpose)}</span>
     </button>
