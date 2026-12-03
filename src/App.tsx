@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { HelpDialog } from "./Help";
+import { HelpTray } from "./Help";
 import { ImportDialog } from "./ImportDialog";
 import { SongScreen } from "./SongScreen";
 import { transposeKey } from "./chords";
@@ -8,6 +8,19 @@ import { SearchInput, Toast } from "./ui";
 import type { Song } from "./song";
 
 type Theme = "dark" | "light";
+
+const STATE_NAMES = { played: "Played", now: "Playing now", next: "Next up", later: "Later in the set" } as const;
+
+/** A song's tooltip in the list: what the row has no room for. */
+function songTip(s: Song, state?: keyof typeof STATE_NAMES): string {
+  const key = transposeKey(s.key, s.transpose);
+  const parts = [
+    `${s.title}${s.artist ? `, by ${s.artist}` : ""}`,
+    `Key of ${key}${s.transpose ? ` (written in ${s.key})` : ""}${s.bpm ? `, ${s.bpm} BPM` : ""}, ${s.beats}/${s.beats === 6 ? 8 : 4}`,
+  ];
+  if (state) parts.push(STATE_NAMES[state]);
+  return parts.join(". ") + ".";
+}
 
 function Logo() {
   return (
@@ -22,6 +35,10 @@ export function App() {
   const { songs, set, add, update, remove, setSet, undo, redo, notice, clearNotice } = useLibrary();
   const [help, setHelp] = useState(false);
   const search = useRef<HTMLInputElement>(null);
+  const songsRef = useRef(songs);
+  useEffect(() => {
+    songsRef.current = songs;
+  }, [songs]);
   const [openId, setOpenId] = useState<string | null>(() => localStorage.getItem("songloft.open"));
   const [filter, setFilter] = useState("");
   const [importing, setImporting] = useState(false);
@@ -56,7 +73,7 @@ export function App() {
         search.current?.focus();
       } else if (e.key === "?" && !typing) {
         e.preventDefault();
-        setHelp(true);
+        setHelp((h) => !h);
       }
     };
     window.addEventListener("keydown", keys);
@@ -75,7 +92,13 @@ export function App() {
   };
 
   const songButton = (s: Song, state?: "played" | "now" | "next" | "later") => (
-    <button key={s.id} className={`song-item${open?.id === s.id ? " on" : ""}${state ? ` ${state}` : ""}`} onClick={() => openSong(s.id)}>
+    <button
+      key={s.id}
+      className={`song-item${open?.id === s.id ? " on" : ""}${state ? ` ${state}` : ""}`}
+      onClick={() => openSong(s.id)}
+      data-tip-place="right"
+      data-tip={songTip(s, state)}
+    >
       <span className="dot" />
       <span>
         {s.title}
@@ -93,8 +116,44 @@ export function App() {
     </button>
   );
 
+  const actions = (
+    <>
+      <button
+        className="icon-btn"
+        aria-label={theme === "dark" ? "Use the light theme" : "Use the dark theme"}
+        data-tip={theme === "dark" ? "Porcelain, the light theme" : "Graphite, the dark theme"}
+        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          {theme === "dark" ? (
+            <>
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </>
+          ) : (
+            <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+          )}
+        </svg>
+      </button>
+      <button
+        className={`icon-btn${help ? " on" : ""}`}
+        aria-label="How to use Songloft"
+        aria-expanded={help}
+        data-tip="How to use Songloft"
+        data-key="?"
+        onClick={() => setHelp(!help)}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6" />
+          <circle cx="12" cy="17" r="0.6" fill="currentColor" />
+        </svg>
+      </button>
+    </>
+  );
+
   return (
-    <div className="app">
+    <div className={`app${help ? " helping" : ""}`}>
       {drawer && <div className="drawer-scrim" onClick={() => setDrawer(false)} />}
       <aside className={`rail${drawer ? " open" : ""}`}>
         <div className="rail-top">
@@ -142,36 +201,6 @@ export function App() {
           <button className="btn wide" onClick={() => setImporting(true)}>
             Add a song
           </button>
-          <button
-            className="icon-btn"
-            aria-label="How to use Songloft"
-            data-tip="How to use Songloft"
-            data-key="?"
-            onClick={() => setHelp(true)}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6" />
-              <circle cx="12" cy="17" r="0.6" fill="currentColor" />
-            </svg>
-          </button>
-          <button
-            className="icon-btn"
-            aria-label={theme === "dark" ? "Use the light theme" : "Use the dark theme"}
-            data-tip={theme === "dark" ? "Porcelain, the light theme" : "Graphite, the dark theme"}
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              {theme === "dark" ? (
-                <>
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-                </>
-              ) : (
-                <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
-              )}
-            </svg>
-          </button>
         </div>
       </aside>
       {open ? (
@@ -181,6 +210,7 @@ export function App() {
           onChange={update}
           onDelete={() => remove(open.id)}
           menuButton={menuButton}
+          actions={actions}
           inSet={set.includes(open.id)}
           onToggleSet={() =>
             set.includes(open.id)
@@ -198,16 +228,24 @@ export function App() {
             {menuButton}
             Your library is empty. Use Add a song to find one on the web, or paste a chord sheet.
           </div>
+          <div className="top-actions empty-actions">{actions}</div>
         </main>
       )}
-      {help && <HelpDialog onClose={() => setHelp(false)} />}
+      {help && <HelpTray onClose={() => setHelp(false)} />}
       {notice && <Toast key={notice.n} n={notice.n} text={notice.label} onUndo={() => undo()} onDone={clearNotice} />}
       {importing && (
         <ImportDialog
           onClose={() => setImporting(false)}
-          onAdd={(s) => {
+          onAdd={(s, tempo) => {
             add(s);
             setOpenId(s.id);
+            // Added before the tempo was found: set it when it is, unless one has been typed in by then.
+            void tempo
+              ?.then((t) => {
+                const now = songsRef.current.find((x) => x.id === s.id);
+                if (t.bpm && now && !now.bpm) update({ ...now, bpm: t.bpm }, "Tempo found");
+              })
+              .catch(() => null);
           }}
         />
       )}

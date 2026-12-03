@@ -11,7 +11,9 @@ import type { Song } from "./song";
 import { Dialog, SearchInput } from "./ui";
 
 type Tab = "find" | "link" | "lyrics" | "file" | "paste";
-type Props = { onClose: () => void; onAdd: (song: Song) => void };
+type Tempo = Awaited<ReturnType<typeof lookUpTempo>>;
+/** `tempo` is a lookup still running when the song was added: the library sets the song's tempo when it answers. */
+type Props = { onClose: () => void; onAdd: (song: Song, tempo?: Promise<Tempo>) => void };
 type Origin = { source: string; pageText?: string; url?: string };
 
 const TABS: [Tab, string][] = [
@@ -52,6 +54,13 @@ export function ImportDialog({ onClose, onAdd }: Props) {
   const [tempoNote, setTempoNote] = useState("");
   // Each import gets a number, so a slow answer for an earlier one is ignored.
   const job = useRef(0);
+  // The tempo lookup for a title and artist, started as soon as a song is read so it runs while Claude tidies.
+  const tempoLookup = useRef<{ key: string; p: Promise<Tempo> } | null>(null);
+  const lookUp = (d: Draft) => {
+    const key = `${d.title}\n${d.artist}`;
+    if (tempoLookup.current?.key !== key) tempoLookup.current = { key, p: lookUpTempo(d.title, d.artist) };
+    return tempoLookup.current.p;
+  };
 
   const run = async (label: string, fn: () => Promise<void>) => {
     setBusy(label);
@@ -70,7 +79,7 @@ export function ImportDialog({ onClose, onAdd }: Props) {
     if (d.bpm) return;
     setTempoNote("Looking up the tempo…");
     try {
-      const t = await lookUpTempo(d.title, d.artist);
+      const t = await lookUp(d);
       if (n !== job.current) return;
       if (t.bpm) {
         setDraft((cur) => (cur && !cur.bpm ? { ...cur, bpm: t.bpm } : cur));
@@ -88,6 +97,7 @@ export function ImportDialog({ onClose, onAdd }: Props) {
     setSource(origin.source);
     setDraft(d);
     setTidyNote("");
+    if (!d.bpm) void lookUp(d).catch(() => null);
     if (!tidyOn) {
       void withTempo(d, n);
       return;
@@ -212,7 +222,7 @@ export function ImportDialog({ onClose, onAdd }: Props) {
               data-tip={tidying ? "Add the song as it was read, without waiting for Claude" : undefined}
               onClick={() => {
                 job.current++;
-                onAdd(fromDraft(draft, source));
+                onAdd(fromDraft(draft, source), draft.bpm ? undefined : lookUp(draft));
                 onClose();
               }}
             >

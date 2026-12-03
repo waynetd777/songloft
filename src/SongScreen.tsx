@@ -13,6 +13,8 @@ type Props = {
   onChange: (song: Song, label?: string, announce?: boolean) => void;
   onDelete: () => void;
   menuButton: React.ReactNode;
+  /** The theme and help buttons, at the end of the header's row. */
+  actions: React.ReactNode;
   /** Whether the song is in today's set, and the next song in the set after it. */
   inSet: boolean;
   onToggleSet: () => void;
@@ -22,7 +24,7 @@ type Props = {
 const MIN_BPM = 30;
 const MAX_BPM = 300;
 
-export function SongScreen({ song, onChange, onDelete, menuButton, inSet, onToggleSet, next }: Props) {
+export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSet, onToggleSet, next }: Props) {
   const confirm = useConfirm();
   const [current, setCurrent] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -302,6 +304,7 @@ export function SongScreen({ song, onChange, onDelete, menuButton, inSet, onTogg
               Next: {next.title}
             </button>
           )}
+          {!playing && <div className="top-actions">{actions}</div>}
         </div>
       </header>
       <RouteMap

@@ -10,9 +10,9 @@ Press **Add a song** at the bottom of the song list.
 - **File:** choose a ChordPro, OnSong or plain-text chord sheet, or drop one on the box. PDFs can't be read yet: copy the song's text and use **Paste**.
 - **Paste:** paste a chord sheet (chords on the line above the words) or ChordPro, then press **Read it**.
 
-With **Tidy with Claude** ticked, Claude then cleans up what was read: it takes out what isn't the song (site names, ads, tab notes, copyright lines), names the sections and folds repeats. This takes up to half a minute and needs the Claude CLI on this Mac. To skip the wait, press **Add without tidying**. The chords stay where the page had them; if Claude's version has fewer, a note says so. Untick it to keep the song exactly as read.
+With **Tidy with Claude** ticked, Claude then cleans up what was read: it takes out what isn't the song (site names, ads, tab notes, copyright lines), names the sections and folds repeats. This takes up to half a minute and needs Claude Code installed on this Mac. To skip the wait, press **Add without tidying**. The chords stay where the page had them; if Claude's version has fewer, a note says so. Untick it to keep the song exactly as read.
 
-Before adding, check the title, artist, key and tempo. **Show the sheet** shows the whole song. The tempo is looked up on SongBPM (or Deezer) when the source has none. These often count slow songs at double time: if it feels twice as fast as the recording, press **Halve**.
+Before adding, check the title, artist, key and tempo. **Show the sheet** shows the whole song. The tempo is looked up on SongBPM (or Deezer) when the source has none; if you add the song before it's found, it's set on the song when it is. These often count slow songs at double time: if it feels twice as fast as the recording, press **Halve**.
 
 ## Find a song in your library
 
@@ -20,7 +20,9 @@ Type in **Search your songs** at the top of the list. Press × or Esc to clear i
 
 ## Get help
 
-Rest the pointer on a control to see what it does, and its shortcut if it has one. Press **?** at the bottom of the song list (or the ? key) to open this guide.
+Rest the pointer on a control to see what it does, and its shortcut if it has one. Press the **?** button at the top right (or the ? key) to open this help beside the song; press it again, or Esc, to close it. Click a heading to open its section, or type in **Search the help** to find every section that mentions a word.
+
+The button to its left switches between the dark and light themes.
 
 ## Undo a change
 
@@ -74,3 +76,13 @@ The line across the top is the song's order. Each stop on it is one time a secti
 ## Delete a song
 
 Press the **More** button (the three dots) and choose **Delete song**. You can undo it straight after.
+
+## Keyboard shortcuts
+
+- `Space`: play or stop.
+- `[` and `]`: the key down or up a semitone.
+- Up and down arrows, or `Page Up` and `Page Down`: the previous or next section.
+- `/` or `⌘K`: search your songs.
+- `⌘Z` and `⇧⌘Z`: undo and redo.
+- `?`: open or close the help.
+- `Esc`: stop playing, clear a search box, or close the help or a dialog.

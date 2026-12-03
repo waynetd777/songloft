@@ -288,7 +288,7 @@ export function SearchInput({ value, onChange, onClear, className, ref, ...rest 
 
 // --- Tooltips ----------------------------------------------------------------------------------
 
-type Tip = { text: string; key: string | null; x: number; y: number; below: boolean; anchor: DOMRect };
+type Tip = { text: string; key: string | null; x: number; y: number; place: "below" | "above" | "right" };
 
 const DELAY_MS = 450;
 // Once one tooltip has shown, moving to the next control shows its tooltip at once.
@@ -311,8 +311,21 @@ export function Tips() {
       const text = el.dataset.tip;
       if (!text || !el.isConnected) return;
       const r = el.getBoundingClientRect();
-      const below = r.bottom + 44 < window.innerHeight;
-      setTip({ text, key: el.dataset.key ?? null, x: r.left + r.width / 2, y: below ? r.bottom + 8 : r.top - 8, below, anchor: r });
+      // data-tip-place asks for "above" (to keep what's under a control in view) or "right" (lists);
+      // otherwise below, unless there's no room.
+      const want = el.dataset.tipPlace;
+      if (want === "right" && r.right + 320 < window.innerWidth) {
+        setTip({ text, key: el.dataset.key ?? null, x: r.right + 10, y: r.top + r.height / 2, place: "right" });
+      } else {
+        const below = want === "above" ? r.top < 60 : r.bottom + 60 < window.innerHeight;
+        setTip({
+          text,
+          key: el.dataset.key ?? null,
+          x: r.left + r.width / 2,
+          y: below ? r.bottom + 9 : r.top - 9,
+          place: below ? "below" : "above",
+        });
+      }
       shownAt = Date.now();
     };
     const hide = () => {
@@ -367,6 +380,10 @@ export function Tips() {
   useLayoutEffect(() => {
     const el = bubble.current;
     if (!el || !tip) return;
+    if (tip.place === "right") {
+      el.style.left = `${tip.x}px`;
+      return;
+    }
     const w = el.offsetWidth;
     const left = Math.min(Math.max(8, tip.x - w / 2), window.innerWidth - w - 8);
     el.style.left = `${left}px`;
@@ -375,8 +392,8 @@ export function Tips() {
 
   if (!tip) return null;
   return (
-    <div ref={bubble} className={`tip${tip.below ? " below" : " above"}`} role="tooltip" style={{ top: tip.y, left: tip.x }}>
-      {tip.text}
+    <div ref={bubble} className={`tip ${tip.place}`} role="tooltip" style={{ top: tip.y, left: tip.x }}>
+      <span className="tip-text">{tip.text}</span>
       {tip.key && <kbd>{tip.key}</kbd>}
     </div>
   );
