@@ -4,11 +4,18 @@
 
 Press **Add a song** at the bottom of the song list.
 
+- **Find a song:** type the title (and the artist, if you know it) and press **Search**. Pick one of the chord pages found; Ultimate Guitar and other chord sites come first. To try another, press **Back to results**.
 - **From a link:** paste the address of a page with the song's chords, such as Ultimate Guitar or another chord site, or a ChordPro file, then press **Fetch**.
-- **Search lyrics:** type the title and press **Search**, then pick a result. These lyrics have no chords; add them on the song screen.
+- **Lyrics only:** type the title and press **Search**, then pick a result. These lyrics have no chords; add them on the song screen.
 - **Paste:** paste a chord sheet (chords on the line above the words) or ChordPro, then press **Read it**.
 
-Before adding, check the title, artist, key and tempo. The tempo is looked up on Deezer when the source has none. If it's counted at double or half time, press **Halve** or **Double**.
+With **Tidy with Claude** ticked, Claude then cleans up what was read: it takes out what isn't the song (site names, ads, tab notes, copyright lines), names the sections and folds repeats. This takes up to half a minute and needs the Claude CLI on this Mac. The chords stay where the page had them; if Claude's version has fewer, a note says so. Untick it to keep the song exactly as read.
+
+Before adding, check the title, artist, key and tempo. **Show the sheet** shows the whole song. The tempo is looked up on SongBPM (or Deezer) when the source has none. These often count slow songs at double time: if it feels twice as fast as the recording, press **Halve**.
+
+## Get help on a control
+
+Rest the pointer on a control to see what it does, and its shortcut if it has one.
 
 ## Change the key
 

@@ -622,6 +622,103 @@ textarea {
   place-items: center;
   z-index: 30;
 }
+.scrim {
+  animation: fade-in 140ms ease-out;
+}
+.dialog {
+  animation: dialog-in 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.dialog:focus {
+  outline: none;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+.dialog.confirm {
+  width: min(440px, calc(100vw - 40px));
+}
+.dialog.confirm .dialog-head h2 {
+  font-size: 19px;
+}
+.dialog.confirm .dialog-body {
+  padding-top: 10px;
+  padding-bottom: 4px;
+}
+.dialog.confirm .dialog-foot {
+  border-top: 0;
+}
+.btn.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+/* tooltips: one bubble, placed under (or over) the control it explains */
+.tip {
+  position: fixed;
+  z-index: 60;
+  width: max-content;
+  max-width: 280px;
+  padding: 6px 10px 5px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--ground);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: tip-in 120ms ease-out;
+}
+.tip.above {
+  transform: translateY(-100%);
+}
+.tip::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--arrow, 50%) - 5px);
+  border: 5px solid transparent;
+}
+.tip.below::before {
+  top: -10px;
+  border-bottom-color: var(--text);
+}
+.tip.above::before {
+  bottom: -10px;
+  border-top-color: var(--text);
+}
+.tip kbd {
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px 0;
+  border-radius: 4px;
+  border: 1px solid color-mix(in oklab, var(--ground) 45%, transparent);
+  opacity: 0.85;
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .dialog,
+  .tip {
+    animation: none;
+  }
+}
 .dialog {
   width: min(820px, calc(100vw - 40px));
   max-height: calc(100vh - 60px);
@@ -719,6 +816,105 @@ textarea {
 }
 .result small {
   color: var(--mute);
+}
+.result:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+.result.hit {
+  grid-template-columns: 1fr auto;
+  gap: 3px 12px;
+}
+.result .kind {
+  align-self: start;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px 1px;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--mute);
+}
+.result .kind.chords {
+  background: color-mix(in oklab, var(--verse) 22%, transparent);
+  color: var(--verse-ink);
+}
+.result .site {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+.result .snippet {
+  grid-column: 1 / -1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.4;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  color: var(--mute);
+  cursor: pointer;
+}
+.check input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--now);
+}
+.note.busy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+.spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid var(--hair);
+  border-top-color: var(--now);
+  animation: spin 0.8s linear infinite;
+  flex: none;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+.note.warn {
+  color: var(--text);
+  border-left: 3px solid var(--now);
+  padding-left: 10px;
+}
+.preview.pending {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.sheet-peek summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.sheet-peek pre {
+  margin: 8px 0 0;
+  max-height: 260px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--ground);
+  font-size: 12.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
 }
 .preview {
   border: 1px solid var(--hair);

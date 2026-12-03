@@ -1,281 +1,169 @@
-// Getting songs in: a link to a chord page, a search for lyrics, or text pasted in. Each shows what was
-// read before it's added, with the tempo looked up when the source didn't give one.
-import { useEffect, useState } from "react";
-import { chordSearchUrl, fetchPage, lookUpTempo, searchLyrics, type LyricsHit } from "./api";
-import { parseLyrics, parsePage, parseText, type Draft } from "./parse";
+// Getting songs in: search for a song and pick a chord page, a link, a lyrics search, or pasted text.
+// Whatever comes in is read by code (which places the chords exactly), then tidied by Claude (junk out,
+// sections named, repeats folded), and shown before it's added, with the tempo looked up if none was given.
+import { useRef, useState } from "react";
+import { fetchPage, lookUpTempo, searchLyrics, searchSongs, tidySong, type LyricsHit, type SongHit } from "./api";
+import { pageText, parseChordPro, parseLyrics, parsePage, parseText, toChordPro, type Draft } from "./parse";
 import { KIND_COLOUR } from "./RouteMap";
 import { fromDraft } from "./store";
 import type { Song } from "./song";
+import { Dialog } from "./ui";
 
-type Tab = "link" | "search" | "paste";
+type Tab = "find" | "link" | "lyrics" | "paste";
 type Props = { onClose: () => void; onAdd: (song: Song) => void };
+type Origin = { source: string; pageText?: string; url?: string };
+
+const TABS: [Tab, string][] = [
+  ["find", "Find a song"],
+  ["link", "From a link"],
+  ["lyrics", "Lyrics only"],
+  ["paste", "Paste"],
+];
+const KIND_NAME = { chords: "Chords", tab: "Tab", page: "Page" } as const;
+const MAX_PAGE_TEXT = 15_000;
+
+const chordsIn = (d: Draft) => d.sections.reduce((n, s) => n + s.lines.reduce((m, l) => m + l.chords.length, 0), 0);
+// Chords as played, so folding a repeat into {repeat: …} doesn't look like chords lost.
+const chordsPlayed = (d: Draft) =>
+  d.order.reduce((n, id) => n + (d.sections.find((s) => s.id === id)?.lines.reduce((m, l) => m + l.chords.length, 0) ?? 0), 0);
 
 export function ImportDialog({ onClose, onAdd }: Props) {
-  const [tab, setTab] = useState<Tab>("link");
+  const [tab, setTab] = useState<Tab>("find");
   const [url, setUrl] = useState("");
   const [query, setQuery] = useState("");
   const [paste, setPaste] = useState("");
-  const [hits, setHits] = useState<LyricsHit[] | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [songHits, setSongHits] = useState<SongHit[] | null>(null);
+  const [lyricHits, setLyricHits] = useState<LyricsHit[] | null>(null);
+  const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [source, setSource] = useState("");
+  const [tidyOn, setTidyOn] = useState(true);
+  const [tidyNote, setTidyNote] = useState("");
   const [tempoNote, setTempoNote] = useState("");
+  // Each import gets a number, so a slow answer for an earlier one is ignored.
+  const job = useRef(0);
 
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [onClose]);
-
-  const run = async (fn: () => Promise<void>) => {
-    setBusy(true);
+  const run = async (label: string, fn: () => Promise<void>) => {
+    setBusy(label);
     setError("");
     try {
       await fn();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
-      setBusy(false);
+      setBusy("");
     }
   };
 
-  const withTempo = async (d: Draft) => {
-    setDraft(d);
+  const withTempo = async (d: Draft, n: number) => {
     setTempoNote("");
     if (d.bpm) return;
     setTempoNote("Looking up the tempo…");
     try {
       const t = await lookUpTempo(d.title, d.artist);
+      if (n !== job.current) return;
       if (t.bpm) {
-        setDraft((cur) => (cur && cur.title === d.title ? { ...cur, bpm: t.bpm } : cur));
-        setTempoNote("Tempo from Deezer. Check it against the recording you play to.");
+        setDraft((cur) => (cur && !cur.bpm ? { ...cur, bpm: t.bpm } : cur));
+        setTempoNote(`Tempo from ${t.source}. Check it against the recording you play to: it may be counted double.`);
       } else setTempoNote("No tempo found. Type one in, or tap it on the song screen.");
     } catch {
-      setTempoNote("The tempo couldn't be looked up.");
+      if (n === job.current) setTempoNote("The tempo couldn't be looked up.");
     }
   };
 
-  const fromLink = () =>
-    run(async () => {
-      const page = await fetchPage(url.trim());
-      const d = parsePage(page.body, page.contentType, page.url);
-      if (!d.sections.length) throw new Error("No chords or lyrics were found on that page. Try copying the sheet and pasting it instead.");
-      setSource(page.url);
-      await withTempo(d);
-    });
+  /** Shows what code read, then (if on) asks Claude to tidy it, and shows that instead. */
+  const prepare = async (d: Draft, origin: Origin) => {
+    if (!d.sections.length) throw new Error("No chords or lyrics were found there. Try another result, or copy the sheet and paste it.");
+    const n = ++job.current;
+    setSource(origin.source);
+    setDraft(d);
+    setTidyNote("");
+    if (!tidyOn) {
+      await withTempo(d, n);
+      return;
+    }
+    setBusy("Tidying with Claude…");
+    try {
+      const t = await tidySong({
+        chordpro: toChordPro(d),
+        pageText: origin.pageText?.slice(0, MAX_PAGE_TEXT),
+        title: d.title,
+        artist: d.artist,
+        url: origin.url,
+      });
+      if (n !== job.current) return;
+      const tidied = parseChordPro(t.chordpro);
+      if (!tidied.sections.length) throw new Error("Claude's answer had no sections in it.");
+      // The tidy-up may fill in a tempo from the page; otherwise keep any the reading found.
+      tidied.bpm ??= d.bpm;
+      tidied.format = `${d.format}, tidied by Claude (${t.seconds}s)`;
+      const lost = chordsPlayed(d) - chordsPlayed(tidied);
+      setTidyNote(
+        lost > 4 ? `Claude's version has ${lost} fewer chords than the page. Check it, or turn off tidying and read it again.` : "",
+      );
+      setDraft(tidied);
+      await withTempo(tidied, n);
+    } catch (e) {
+      if (n !== job.current) return;
+      setTidyNote(`Not tidied: ${e instanceof Error ? e.message : String(e)} This is the song as read.`);
+      await withTempo(d, n);
+    }
+  };
 
-  const search = () =>
-    run(async () => {
-      setHits(await searchLyrics(query));
+  const fromUrl = async (link: string) => {
+    setBusy("Fetching the page…");
+    const page = await fetchPage(link);
+    await prepare(parsePage(page.body, page.contentType, page.url), {
+      source: page.url,
+      url: page.url,
+      pageText: pageText(page.body, page.contentType),
     });
+  };
 
-  const pick = (h: LyricsHit) =>
-    run(async () => {
-      setSource(`LRCLIB #${h.id}`);
-      await withTempo(parseLyrics(h.lyrics, { title: h.title, artist: h.artist }));
-    });
+  const findSongs = () => run("Searching…", async () => setSongHits(await searchSongs(query.trim())));
+  const pickSong = (h: SongHit) => run("Fetching the page…", () => fromUrl(h.url));
+  const fromLink = () => run("Fetching the page…", () => fromUrl(url.trim()));
+  const findLyrics = () => run("Searching…", async () => setLyricHits(await searchLyrics(query.trim())));
+  const pickLyrics = (h: LyricsHit) =>
+    run("Reading…", () => prepare(parseLyrics(h.lyrics, { title: h.title, artist: h.artist }), { source: `LRCLIB #${h.id}` }));
+  const fromPaste = () => run("Reading…", () => prepare(parseText(paste), { source: "Pasted", pageText: paste }));
 
-  const fromPaste = () =>
-    run(async () => {
-      const d = parseText(paste);
-      if (!d.sections.length) throw new Error("Nothing to read there yet.");
-      setSource("Pasted");
-      await withTempo(d);
-    });
+  const startAgain = () => {
+    job.current++;
+    setDraft(null);
+    setTidyNote("");
+    setTempoNote("");
+    setBusy("");
+  };
 
-  const chordCount = draft?.sections.reduce((n, s) => n + s.lines.reduce((m, l) => m + l.chords.length, 0), 0) ?? 0;
+  const searchForm = (onSubmit: () => void, placeholder: string) => (
+    <form
+      className="field"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (query.trim()) onSubmit();
+      }}
+    >
+      <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={placeholder} aria-label="Song to look for" />
+      <button className="btn" disabled={!!busy || !query.trim()}>
+        Search
+      </button>
+    </form>
+  );
+
+  const tidying = busy === "Tidying with Claude…";
 
   return (
-    <div className="scrim" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="import-title">
-        <div className="dialog-head">
-          <h2 id="import-title">Add a song</h2>
-          <button className="icon-btn" aria-label="Close" onClick={onClose}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-        </div>
-        <div className="tabs" role="tablist">
-          {(
-            [
-              ["link", "From a link"],
-              ["search", "Search lyrics"],
-              ["paste", "Paste"],
-            ] as const
-          ).map(([id, name]) => (
-            <button
-              key={id}
-              role="tab"
-              aria-selected={tab === id}
-              className={tab === id ? "on" : ""}
-              onClick={() => {
-                setTab(id);
-                setError("");
-              }}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-        <div className="dialog-body">
-          {tab === "link" && (
-            <>
-              <form
-                className="field"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (url.trim()) void fromLink();
-                }}
-              >
-                <input
-                  autoFocus
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  placeholder="https://… a page with the song's chords"
-                  aria-label="Link"
-                />
-                <button className="btn" disabled={busy || !url.trim()}>
-                  {busy ? "Fetching…" : "Fetch"}
-                </button>
-              </form>
-              <p className="note">
-                Works with Ultimate Guitar, most chord sites, and ChordPro files. Don't have a link?{" "}
-                <a
-                  href={chordSearchUrl(query || "worship song", "")}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{ color: "var(--verse-ink)" }}
-                >
-                  Search the web for chords
-                </a>{" "}
-                and paste the page's address here.
-              </p>
-            </>
-          )}
-          {tab === "search" && (
-            <>
-              <form
-                className="field"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (query.trim()) void search();
-                }}
-              >
-                <input
-                  autoFocus
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Song title, and the artist if you know it"
-                  aria-label="Search"
-                />
-                <button className="btn" disabled={busy || !query.trim()}>
-                  {busy ? "Searching…" : "Search"}
-                </button>
-              </form>
-              <p className="note">
-                Lyrics come from LRCLIB, without chords; add the chords on the song screen, or{" "}
-                <a href={chordSearchUrl(query, "")} target="_blank" rel="noreferrer" style={{ color: "var(--verse-ink)" }}>
-                  find a chord page
-                </a>{" "}
-                and use From a link.
-              </p>
-              {hits && !draft && (
-                <div className="results">
-                  {hits.length === 0 && <p className="note">Nothing found. Try fewer words, or the artist's name.</p>}
-                  {hits.map((h) => (
-                    <button key={h.id} className="result" onClick={() => void pick(h)}>
-                      <strong>{h.title}</strong>
-                      <small>
-                        {h.duration ? `${Math.floor(h.duration / 60)}:${String(Math.round(h.duration % 60)).padStart(2, "0")}` : ""}
-                      </small>
-                      <small>
-                        {h.artist}
-                        {h.album ? ` · ${h.album}` : ""}
-                      </small>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-          {tab === "paste" && (
-            <>
-              <textarea
-                autoFocus
-                value={paste}
-                onChange={(e) => setPaste(e.target.value)}
-                aria-label="Song text"
-                placeholder={
-                  "Paste a chord sheet or ChordPro.\n\nAmazing Grace - John Newton\n\n[Verse 1]\nG          G7       C       G\nAmazing grace, how sweet the sound"
-                }
-              />
-              <div>
-                <button className="btn" disabled={!paste.trim() || busy} onClick={() => void fromPaste()}>
-                  Read it
-                </button>
-              </div>
-            </>
-          )}
-          {error && <p className="error">{error}</p>}
+    <Dialog
+      title="Add a song"
+      className="import"
+      onClose={onClose}
+      foot={
+        <>
           {draft && (
-            <div className="preview">
-              <div className="preview-grid">
-                <label>
-                  Title
-                  <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
-                </label>
-                <label>
-                  Artist
-                  <input value={draft.artist} onChange={(e) => setDraft({ ...draft, artist: e.target.value })} />
-                </label>
-                <label>
-                  Key
-                  <input value={draft.key} onChange={(e) => setDraft({ ...draft, key: e.target.value })} />
-                </label>
-                <label>
-                  BPM
-                  <input
-                    inputMode="numeric"
-                    value={draft.bpm ?? ""}
-                    onChange={(e) => setDraft({ ...draft, bpm: parseInt(e.target.value) || null })}
-                  />
-                </label>
-              </div>
-              <div className="preview-secs">
-                {draft.order.map((id, i) => {
-                  const s = draft.sections.find((x) => x.id === id)!;
-                  return (
-                    <span className="chip" key={i}>
-                      <span className="swatch" style={{ background: KIND_COLOUR[s.kind] }} />
-                      {s.label}
-                    </span>
-                  );
-                })}
-              </div>
-              {draft.bpm && (
-                <div className="controls">
-                  <span className="note">Tempo counted at double or half time?</span>
-                  <button className="btn ghost small" onClick={() => setDraft({ ...draft, bpm: Math.round(draft.bpm! / 2) })}>
-                    Halve to {Math.round(draft.bpm / 2)}
-                  </button>
-                  <button className="btn ghost small" onClick={() => setDraft({ ...draft, bpm: Math.min(300, draft.bpm! * 2) })}>
-                    Double to {Math.min(300, draft.bpm * 2)}
-                  </button>
-                </div>
-              )}
-              <p className="note">
-                {draft.format} · {draft.sections.length} sections · {chordCount} chords
-                {tempoNote ? ` · ${tempoNote}` : ""}
-              </p>
-            </div>
-          )}
-        </div>
-        <div className="dialog-foot">
-          {draft && (
-            <button className="btn ghost" onClick={() => setDraft(null)}>
-              Start again
+            <button className="btn ghost" onClick={startAgain}>
+              {tab === "find" && songHits ? "Back to results" : "Start again"}
             </button>
           )}
           <button className="btn ghost" onClick={onClose}>
@@ -283,7 +171,8 @@ export function ImportDialog({ onClose, onAdd }: Props) {
           </button>
           <button
             className="btn"
-            disabled={!draft}
+            disabled={!draft || tidying}
+            data-tip={tidying ? "Wait for Claude to finish tidying" : undefined}
             onClick={() => {
               if (!draft) return;
               onAdd(fromDraft(draft, source));
@@ -292,8 +181,181 @@ export function ImportDialog({ onClose, onAdd }: Props) {
           >
             Add to library
           </button>
-        </div>
+        </>
+      }
+    >
+      <div className="tabs" role="tablist">
+        {TABS.map(([id, name]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={tab === id}
+            className={tab === id ? "on" : ""}
+            onClick={() => {
+              setTab(id);
+              setError("");
+            }}
+          >
+            {name}
+          </button>
+        ))}
       </div>
-    </div>
+      <div className="dialog-body">
+        {!draft && tab === "find" && (
+          <>
+            {searchForm(() => void findSongs(), "Song title, and the artist if you know it")}
+            {!songHits && <p className="note">Finds chord sheets on Ultimate Guitar and other chord sites. Pick one to read it in.</p>}
+            {songHits && (
+              <div className="results">
+                {songHits.length === 0 && <p className="note">No chord pages found. Try fewer words, or the artist's name.</p>}
+                {songHits.map((h) => (
+                  <button key={h.url} className="result hit" disabled={!!busy} onClick={() => void pickSong(h)}>
+                    <strong>{h.title}</strong>
+                    <span className={`kind ${h.kind}`}>{KIND_NAME[h.kind]}</span>
+                    <small className="site">{h.site}</small>
+                    {h.snippet && <small className="snippet">{h.snippet}</small>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+        {!draft && tab === "link" && (
+          <>
+            <form
+              className="field"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (url.trim()) void fromLink();
+              }}
+            >
+              <input
+                autoFocus
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://… a page with the song's chords"
+                aria-label="Link"
+              />
+              <button className="btn" disabled={!!busy || !url.trim()}>
+                Fetch
+              </button>
+            </form>
+            <p className="note">Works with Ultimate Guitar, most chord sites, and ChordPro files.</p>
+          </>
+        )}
+        {!draft && tab === "lyrics" && (
+          <>
+            {searchForm(() => void findLyrics(), "Song title, and the artist if you know it")}
+            <p className="note">Words only, from LRCLIB. Add the chords on the song screen.</p>
+            {lyricHits && (
+              <div className="results">
+                {lyricHits.length === 0 && <p className="note">Nothing found. Try fewer words, or the artist's name.</p>}
+                {lyricHits.map((h) => (
+                  <button key={h.id} className="result" disabled={!!busy} onClick={() => void pickLyrics(h)}>
+                    <strong>{h.title}</strong>
+                    <small>
+                      {h.duration ? `${Math.floor(h.duration / 60)}:${String(Math.round(h.duration % 60)).padStart(2, "0")}` : ""}
+                    </small>
+                    <small>
+                      {h.artist}
+                      {h.album ? ` · ${h.album}` : ""}
+                    </small>
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+        {!draft && tab === "paste" && (
+          <>
+            <textarea
+              autoFocus
+              value={paste}
+              onChange={(e) => setPaste(e.target.value)}
+              aria-label="Song text"
+              placeholder={
+                "Paste a chord sheet or ChordPro.\n\nAmazing Grace - John Newton\n\n[Verse 1]\nG          G7       C       G\nAmazing grace, how sweet the sound"
+              }
+            />
+            <div>
+              <button className="btn" disabled={!paste.trim() || !!busy} onClick={() => void fromPaste()}>
+                Read it
+              </button>
+            </div>
+          </>
+        )}
+        {!draft && (
+          <label className="check">
+            <input type="checkbox" checked={tidyOn} onChange={(e) => setTidyOn(e.target.checked)} />
+            Tidy with Claude: take out what isn't the song, name the sections and fold the repeats
+          </label>
+        )}
+        {busy && (
+          <p className="note busy" role="status">
+            <span className="spinner" aria-hidden="true" />
+            {busy}
+            {tidying && " This takes up to half a minute."}
+          </p>
+        )}
+        {error && <p className="error">{error}</p>}
+        {draft && (
+          <div className={`preview${tidying ? " pending" : ""}`}>
+            <div className="preview-grid">
+              <label>
+                Title
+                <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+              </label>
+              <label>
+                Artist
+                <input value={draft.artist} onChange={(e) => setDraft({ ...draft, artist: e.target.value })} />
+              </label>
+              <label>
+                Key
+                <input value={draft.key} onChange={(e) => setDraft({ ...draft, key: e.target.value })} />
+              </label>
+              <label>
+                BPM
+                <input
+                  inputMode="numeric"
+                  value={draft.bpm ?? ""}
+                  onChange={(e) => setDraft({ ...draft, bpm: parseInt(e.target.value) || null })}
+                />
+              </label>
+            </div>
+            <div className="preview-secs">
+              {draft.order.map((id, i) => {
+                const s = draft.sections.find((x) => x.id === id)!;
+                return (
+                  <span className="chip" key={i}>
+                    <span className="swatch" style={{ background: KIND_COLOUR[s.kind] }} />
+                    {s.label}
+                  </span>
+                );
+              })}
+            </div>
+            {draft.bpm && !tidying && (
+              <div className="controls">
+                <span className="note">Tempo counted at double or half time?</span>
+                <button className="btn ghost small" onClick={() => setDraft({ ...draft, bpm: Math.round(draft.bpm! / 2) })}>
+                  Halve to {Math.round(draft.bpm / 2)}
+                </button>
+                <button className="btn ghost small" onClick={() => setDraft({ ...draft, bpm: Math.min(300, draft.bpm! * 2) })}>
+                  Double to {Math.min(300, draft.bpm * 2)}
+                </button>
+              </div>
+            )}
+            {tidyNote && <p className="note warn">{tidyNote}</p>}
+            <p className="note">
+              {draft.format} · {draft.sections.length} sections · {chordsIn(draft)} chords
+              {tempoNote ? ` · ${tempoNote}` : ""}
+            </p>
+            <details className="sheet-peek">
+              <summary>Show the sheet</summary>
+              <pre>{toChordPro(draft)}</pre>
+            </details>
+          </div>
+        )}
+      </div>
+    </Dialog>
   );
 }

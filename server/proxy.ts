@@ -3,7 +3,11 @@
 //
 //   /api/page?url=…            the page at a link the user pasted (http/https only, no private addresses)
 //   /api/lyrics?q=…            LRCLIB search: plain lyrics
-//   /api/tempo?title=…&artist=…  Deezer search, then the track's BPM
+//   /api/tempo?title=…&artist=…  the song's BPM, from SongBPM or Deezer
+//   /api/search?q=…            chord pages for a song (server/search.ts)
+//   POST /api/tidy             a song tidied by the Claude CLI (server/tidy.ts)
+import { firstOnSite, searchChords } from "./search";
+import { tidy, type TidyInput } from "./tidy";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
@@ -119,12 +123,36 @@ function norm(s: string): string {
     .trim();
 }
 
-/** The tempo of the song from Deezer: the median BPM of the tracks whose title matches (Deezer leaves
- *  many at 0, and often counts ballads at double time, which the import screen lets the user halve). */
+const slug = (s: string) => norm(s).replace(/ /g, "-");
+const BROWSER_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
+
+/** The tempo from SongBPM: its page for the song (at /@artist/title, or found by a search), which
+ *  states "Tempo (BPM) 128". Null when there's no page. */
+async function songBpm(title: string, artist: string): Promise<number | null> {
+  const read = async (url: string) => {
+    const r = await fetch(url, { headers: { "User-Agent": BROWSER_UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!r.ok) return null;
+    const text = (await r.text()).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    const bpm = Number(text.match(/Tempo \(BPM\)\s*(\d{2,3})/)?.[1] ?? text.match(/with a tempo of\s*(\d{2,3})\s*BPM/)?.[1]);
+    return bpm > 30 ? bpm : null;
+  };
+  if (artist) {
+    const direct = await read(`https://songbpm.com/@${slug(artist)}/${slug(title)}`).catch(() => null);
+    if (direct) return direct;
+  }
+  const found = await firstOnSite(`${title} ${artist} bpm`.trim(), "songbpm.com").catch(() => null);
+  return found && /songbpm\.com\/@/.test(found) ? read(found).catch(() => null) : null;
+}
+
+/** The tempo of the song: SongBPM first, then Deezer (which leaves it at 0 for most recent songs). Both
+ *  often count ballads at double time, which the import screen lets the user halve. Deezer's is the
+ *  median of the tracks whose title matches. */
 async function tempo(q: URLSearchParams) {
   const title = (q.get("title") ?? "").trim();
   const artist = (q.get("artist") ?? "").trim();
   if (!title) throw new Error("A title is needed to look up the tempo.");
+  const sb = await songBpm(title, artist);
+  if (sb) return { bpm: sb, source: "SongBPM" };
   const s = await get(`https://api.deezer.com/search?q=${encodeURIComponent(`${title} ${artist}`.trim())}&limit=10`, "application/json");
   const found = ((await s.json()) as { data?: { id: number; title: string; title_short?: string }[] }).data ?? [];
   const want = norm(title);
@@ -139,19 +167,46 @@ async function tempo(q: URLSearchParams) {
       if (track.bpm && track.bpm > 30) bpms.push(track.bpm);
     }),
   );
-  if (!bpms.length) return { bpm: null, tracks: matching.length };
+  if (!bpms.length) return { bpm: null, source: null };
   bpms.sort((a, b) => a - b);
-  return { bpm: Math.round(bpms[Math.floor(bpms.length / 2)]), tracks: bpms.length };
+  return { bpm: Math.round(bpms[Math.floor(bpms.length / 2)]), source: "Deezer" };
 }
 
-const routes: Record<string, (q: URLSearchParams) => Promise<unknown>> = { "/api/page": page, "/api/lyrics": lyrics, "/api/tempo": tempo };
+async function search(q: URLSearchParams) {
+  const term = (q.get("q") ?? "").trim();
+  if (!term) throw new Error("Type a song title to search for.");
+  return searchChords(term);
+}
+
+const routes: Record<string, (q: URLSearchParams) => Promise<unknown>> = {
+  "/api/page": page,
+  "/api/lyrics": lyrics,
+  "/api/tempo": tempo,
+  "/api/search": search,
+};
+
+function readBody(req: IncomingMessage): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let body = "";
+    req.on("data", (d) => {
+      body += d;
+      if (body.length > MAX_BYTES) reject(new Error("Too much text."));
+    });
+    req.on("end", () => resolve(body));
+    req.on("error", reject);
+  });
+}
 
 export function proxy(req: IncomingMessage, res: ServerResponse, next: Next) {
   const url = new URL(req.url ?? "/", "http://localhost");
+  const fail = (err: unknown) => send(res, 400, { error: err instanceof Error ? err.message : String(err) });
+  if (url.pathname === "/api/tidy" && req.method === "POST") {
+    readBody(req)
+      .then((b) => tidy(JSON.parse(b) as TidyInput))
+      .then((body) => send(res, 200, body), fail);
+    return;
+  }
   const route = routes[url.pathname];
   if (!route) return next();
-  route(url.searchParams).then(
-    (body) => send(res, 200, body),
-    (err: unknown) => send(res, 400, { error: err instanceof Error ? err.message : String(err) }),
-  );
+  route(url.searchParams).then((body) => send(res, 200, body), fail);
 }

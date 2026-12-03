@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isChordLine, parseChordPro, parseLyrics, parsePage, parseText } from "../src/parse";
+import { isChordLine, parseChordPro, parseLyrics, parsePage, parseText, toChordPro } from "../src/parse";
 import { SAMPLES } from "../src/samples";
 
 const labels = (d: { sections: { id: string; label: string }[]; order: string[] }) =>
@@ -100,5 +100,19 @@ describe("lyrics in one run", () => {
   it("splits into verses of four lines", () => {
     const d = parseLyrics(Array.from({ length: 8 }, (_, i) => `line ${i}`).join("\n"), { title: "T" });
     expect(labels(d)).toEqual(["Verse 1", "Verse 2"]);
+  });
+});
+
+describe("toChordPro", () => {
+  it("writes each section once, with {repeat:} where it's played again, and reads back the same", () => {
+    const d = parseChordPro(SAMPLES[0]);
+    const text = toChordPro(d);
+    expect(text).toMatch(/\{repeat: [^}]+\}/);
+    const back = parseChordPro(text);
+    expect(back.order.length).toBe(d.order.length);
+    expect(back.sections.map((s) => s.label)).toEqual(d.sections.map((s) => s.label));
+    const chords = (x: typeof d) => x.sections.flatMap((s) => s.lines.flatMap((l) => l.chords.map((c) => `${c.at}:${c.chord}`)));
+    expect(chords(back)).toEqual(chords(d));
+    expect(back.key).toBe(d.key);
   });
 });

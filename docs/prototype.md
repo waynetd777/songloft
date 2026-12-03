@@ -6,12 +6,11 @@ Songloft starts as a browser prototype (`make dev`), so the song screen can be t
 
 | What | Where | Replaced by |
 | --- | --- | --- |
-| The dev server's fetch proxy | `server/proxy.ts`, the `fetchProxy` plugin in `vite.config.ts` | Rust commands for fetching a page, LRCLIB and Deezer (same three calls, same private-address checks) |
+| The dev server's fetch proxy | `server/proxy.ts`, the `fetchProxy` plugin in `vite.config.ts` | Rust commands for fetching a page, LRCLIB, the tempo (SongBPM, then Deezer) and the chord-page search (same calls, same private-address checks). The search reads DuckDuckGo's HTML page, which answers Node's `fetch` with a bot check: use a plain HTTPS client in Rust too |
 | `fetch("/api/…")` calls | `src/api.ts` | `invoke()` of those commands; keep the function names so callers don't change |
 | The library in `localStorage` | `src/store.ts` (`load`, the `useEffect` that saves) | The library kept on the Mac by the Rust side, with backups, synced to tablets |
 | Other `localStorage` keys | `songloft.open`, `songloft.theme` in `src/App.tsx` | The app's settings store |
-| `window.confirm` for Delete song | `src/SongScreen.tsx` | An in-place confirm (WebKit in Tauri doesn't show `confirm`), as two-edged-sword does |
-| Links opened with `target="_blank"` | `src/ImportDialog.tsx` | The opener plugin |
+| Tidying with the Claude CLI | `server/tidy.ts` (`POST /api/tidy`) | A Rust command that runs `claude -p` the same way (no tools, no MCP, no settings, an empty folder). On the Mac only: tablets get songs already tidied, by sync. Decide whether a missing CLI hides the tick box or explains it |
 | Port 5181 / 5182 | `vite.config.ts`, `Makefile` | The Tauri dev URL (a fixed port, like two-edged-sword's) |
 | Browser full screen while playing (`requestFullscreen`) | `play` and `stop` in `src/SongScreen.tsx` | The window's own full screen (`setFullscreen`), so the title bar and Dock go too |
 | The Playwright driver | `tools/drive.mjs`, the `playwright` dev dependency | Screenshot mode in the app, as two-edged-sword has it (`tools/screenshots.py`, scenes) |

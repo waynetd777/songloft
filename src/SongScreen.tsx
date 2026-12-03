@@ -6,10 +6,12 @@ import { RouteMap } from "./RouteMap";
 import { Sheet } from "./Sheet";
 import type { Song } from "./song";
 import { momentAt, startOf, timeline } from "./timeline";
+import { useConfirm } from "./ui";
 
 type Props = { song: Song; onChange: (song: Song) => void; onDelete: () => void; menuButton: React.ReactNode };
 
 export function SongScreen({ song, onChange, onDelete, menuButton }: Props) {
+  const confirm = useConfirm();
   const [current, setCurrent] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [click, setClick] = useState(false);
@@ -111,7 +113,7 @@ export function SongScreen({ song, onChange, onDelete, menuButton }: Props) {
           </div>
         </div>
         <div className="controls">
-          <label className="fact">
+          <label className="fact" data-tip="Play it in another key: every chord moves with it">
             <span>Key</span>
             <select value={played} onChange={(e) => setKey(e.target.value)} aria-label="Key">
               {keyChoices.map((k) => (
@@ -121,10 +123,15 @@ export function SongScreen({ song, onChange, onDelete, menuButton }: Props) {
               ))}
             </select>
           </label>
-          <button className="btn ghost" disabled={song.transpose === 0} onClick={() => onChange({ ...song, transpose: 0 })}>
+          <button
+            className="btn ghost"
+            disabled={song.transpose === 0}
+            data-tip={`The key it was written in`}
+            onClick={() => onChange({ ...song, transpose: 0 })}
+          >
             Back to {song.key}
           </button>
-          <label className="fact">
+          <label className="fact" data-tip="Beats per minute">
             <span>Tempo</span>
             <input
               inputMode="numeric"
@@ -134,7 +141,7 @@ export function SongScreen({ song, onChange, onDelete, menuButton }: Props) {
               onChange={(e) => onChange({ ...song, bpm: Math.min(300, parseInt(e.target.value) || 0) || null })}
             />
           </label>
-          <label className="fact">
+          <label className="fact" data-tip="Beats in a bar">
             <span>Time</span>
             <select value={song.beats} onChange={(e) => onChange({ ...song, beats: Number(e.target.value) })} aria-label="Beats in a bar">
               {[2, 3, 4, 6].map((b) => (
@@ -144,14 +151,17 @@ export function SongScreen({ song, onChange, onDelete, menuButton }: Props) {
               ))}
             </select>
           </label>
-          <button className="btn ghost small" onClick={tap} title="Tap along to set the tempo">
+          <button className="btn ghost small" onClick={tap} data-tip="Tap along in time to set the tempo">
             Tap
           </button>
           <button
             className={`btn${playing ? " on" : ""}`}
             disabled={!song.bpm}
             onClick={toggle}
-            title={song.bpm ? "Space" : "Set a tempo to play"}
+            data-tip={
+              song.bpm ? (playing ? "Stop, and leave full screen" : "Play along, full screen, from this section") : "Set a tempo to play"
+            }
+            data-key={song.bpm ? "Space" : undefined}
           >
             {playing ? "Stop" : "Play"}
           </button>
@@ -172,19 +182,39 @@ export function SongScreen({ song, onChange, onDelete, menuButton }: Props) {
         onOrder={(order) => onChange({ ...song, order })}
       />
       <div className="controls sheet-tools">
-        <button className={`btn small${click ? " on" : " ghost"}`} onClick={() => setClick((c) => !c)} aria-pressed={click}>
+        <button
+          className={`btn small${click ? " on" : " ghost"}`}
+          onClick={() => setClick((c) => !c)}
+          aria-pressed={click}
+          data-tip="A click on every beat"
+        >
           Click {click ? "on" : "off"}
         </button>
-        <button className={`btn small${editing ? " on" : " ghost"}`} onClick={() => setEditing((v) => !v)} aria-pressed={editing}>
+        <button
+          className={`btn small${editing ? " on" : " ghost"}`}
+          onClick={() => setEditing((v) => !v)}
+          aria-pressed={editing}
+          data-tip={editing ? "Stop editing chords" : "Click a syllable to add a chord, or a chord to change it"}
+        >
           {editing ? "Done editing" : "Edit chords"}
         </button>
-        <button className="btn ghost small" onClick={() => setSize((s) => Math.max(16, s - 2))} aria-label="Smaller text">
+        <button
+          className="btn ghost small"
+          onClick={() => setSize((s) => Math.max(16, s - 2))}
+          aria-label="Smaller text"
+          data-tip="Smaller words"
+        >
           A−
         </button>
-        <button className="btn ghost small" onClick={() => setSize((s) => Math.min(44, s + 2))} aria-label="Larger text">
+        <button
+          className="btn ghost small"
+          onClick={() => setSize((s) => Math.min(44, s + 2))}
+          aria-label="Larger text"
+          data-tip="Larger words"
+        >
           A+
         </button>
-        <button className="btn ghost small" onClick={() => setAddRequest((n) => n + 1)}>
+        <button className="btn ghost small" onClick={() => setAddRequest((n) => n + 1)} data-tip="Play a section again, or add a new one">
           Add a section
         </button>
         <span className="tools-hint">Drag a station to move it, or down to take it out. Drag a chord to move it.</span>
@@ -192,7 +222,15 @@ export function SongScreen({ song, onChange, onDelete, menuButton }: Props) {
         <button
           className="btn ghost small"
           style={{ color: "var(--danger)" }}
-          onClick={() => window.confirm(`Delete “${song.title}” from the library?`) && onDelete()}
+          data-tip="Remove it from this library"
+          onClick={() =>
+            void confirm({
+              title: `Delete “${song.title}”?`,
+              body: <p className="note">It goes from the library on this device. Its sections, chords and tempo can't be got back.</p>,
+              ok: "Delete song",
+              danger: true,
+            }).then((yes) => yes && onDelete())
+          }
         >
           Delete song
         </button>

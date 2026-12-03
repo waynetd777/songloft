@@ -223,8 +223,8 @@ export function parseChordPro(text: string): Draft {
         const kind = name.replace(/^start_of_|^so/, "");
         cur.label = value || titleCase({ c: "chorus", v: "verse", b: "bridge" }[kind] ?? kind);
       } else if (/^(end_of_|eo)/.test(name)) flush();
-      else if (name === "chorus") {
-        // {chorus}: play the chorus again.
+      else if (name === "chorus" || name === "repeat") {
+        // {chorus} and {repeat: Verse 1}: play that section again.
         flush();
         blocks.push({ label: value || "Chorus", lines: [] });
       } else if (name === "comment" || name === "c" || name === "ci" || name === "comment_italic") {
@@ -289,6 +289,51 @@ export function parseText(text: string): Draft {
     }
   }
   return parseChordSheet(lines.join("\n"), meta, "Pasted text");
+}
+
+/** A draft as ChordPro: each section written once, in playing order, and {repeat: …} where it's
+ *  played again. What the Claude tidy-up reads and writes. */
+export function toChordPro(d: Draft): string {
+  const out = [`{title: ${d.title}}`];
+  if (d.artist) out.push(`{artist: ${d.artist}}`);
+  out.push(`{key: ${d.key}}`);
+  if (d.bpm) out.push(`{tempo: ${d.bpm}}`);
+  if (d.beats !== 4) out.push(`{time: ${d.beats}/4}`);
+  const written = new Set<string>();
+  for (const id of d.order) {
+    const s = d.sections.find((x) => x.id === id);
+    if (!s) continue;
+    out.push("");
+    if (written.has(id)) {
+      out.push(`{repeat: ${s.label}}`);
+      continue;
+    }
+    written.add(id);
+    const env = s.kind === "verse" || s.kind === "chorus" || s.kind === "bridge" ? s.kind : "part";
+    out.push(`{start_of_${env}: ${s.label}}`);
+    for (const l of s.lines) out.push(inlineText(l));
+    out.push(`{end_of_${env}}`);
+  }
+  return out.join("\n") + "\n";
+}
+
+function inlineText(l: Line): string {
+  const chords = [...l.chords].sort((a, b) => a.at - b.at);
+  if (!l.text.trim()) return chords.map((c) => `[${c.chord}]`).join(" ");
+  let text = l.text.padEnd(chords.length ? chords[chords.length - 1].at : 0);
+  for (const c of [...chords].reverse()) text = `${text.slice(0, c.at)}[${c.chord}]${text.slice(c.at)}`;
+  return text.replace(/\s+$/, "");
+}
+
+/** The words on a page, for the tidy-up to check what the reading missed (tempo, key, a lost line). */
+export function pageText(body: string, contentType: string): string {
+  if (!/html/i.test(contentType) && !/<html|<body|<div/i.test(body.slice(0, 2000))) return body;
+  const html = body.replace(/<(script|style|noscript|svg|head|nav|footer)[\s\S]*?<\/\1>/gi, "");
+  return stripTags(html)
+    .split("\n")
+    .map((l) => l.replace(/\s+$/, ""))
+    .filter((l, i, all) => l.trim() || all[i - 1]?.trim())
+    .join("\n");
 }
 
 // --- Web pages ---------------------------------------------------------------------------------

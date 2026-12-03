@@ -1,5 +1,5 @@
 // Reaching the web through the dev server's fetch proxy (server/proxy.ts). The Tauri app will answer
-// the same three questions from Rust.
+// the same questions from Rust.
 
 async function ask<T>(path: string, params: Record<string, string>): Promise<T> {
   const r = await fetch(`${path}?${new URLSearchParams(params)}`);
@@ -13,9 +13,17 @@ export type LyricsHit = { id: number; title: string; artist: string; album: stri
 
 export const fetchPage = (url: string) => ask<FetchedPage>("/api/page", { url });
 export const searchLyrics = (q: string) => ask<LyricsHit[]>("/api/lyrics", { q });
-export const lookUpTempo = (title: string, artist: string) => ask<{ bpm: number | null }>("/api/tempo", { title, artist });
+export const lookUpTempo = (title: string, artist: string) =>
+  ask<{ bpm: number | null; source: string | null }>("/api/tempo", { title, artist });
 
-/** A web search for chord pages for a song, opened in the browser. */
-export function chordSearchUrl(title: string, artist: string): string {
-  return `https://duckduckgo.com/?q=${encodeURIComponent(`${title} ${artist} chords`.trim())}`;
+export type SongHit = { title: string; url: string; site: string; snippet: string; kind: "chords" | "tab" | "page" };
+export const searchSongs = (q: string) => ask<SongHit[]>("/api/search", { q });
+
+export type TidyInput = { chordpro: string; pageText?: string; title?: string; artist?: string; url?: string };
+/** The song tidied by the Claude CLI on the dev server: junk out, sections named, repeats folded. */
+export async function tidySong(input: TidyInput): Promise<{ chordpro: string; model: string; seconds: number }> {
+  const r = await fetch("/api/tidy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
+  const body = (await r.json()) as { chordpro: string; model: string; seconds: number; error?: string };
+  if (!r.ok) throw new Error(body.error ?? `Tidying failed (${r.status}).`);
+  return body;
 }

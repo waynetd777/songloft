@@ -39,7 +39,7 @@ export function App() {
   const open = songs.find((s) => s.id === openId) ?? sorted[0];
 
   const menuButton = (
-    <button className="icon-btn menu-toggle" aria-label="Songs" onClick={() => setDrawer(true)}>
+    <button className="icon-btn menu-toggle" aria-label="Songs" data-tip="Your songs" onClick={() => setDrawer(true)}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
         <path d="M4 7h16M4 12h16M4 17h16" />
       </svg>
@@ -101,7 +101,7 @@ export function App() {
           <button
             className="icon-btn"
             aria-label={theme === "dark" ? "Use the light theme" : "Use the dark theme"}
-            title={theme === "dark" ? "Light theme" : "Dark theme"}
+            data-tip={theme === "dark" ? "Porcelain, the light theme" : "Graphite, the dark theme"}
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -132,7 +132,7 @@ export function App() {
         <main className="main">
           <div className="empty">
             {menuButton}
-            Your library is empty. Use Add a song to fetch one from a link, search for lyrics, or paste a chord sheet.
+            Your library is empty. Use Add a song to find one on the web, or paste a chord sheet.
           </div>
         </main>
       )}
