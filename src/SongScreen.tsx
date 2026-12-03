@@ -80,6 +80,27 @@ export function SongScreen({ song, onChange, onDelete, menuButton, inSet, onTogg
   useEffect(() => {
     if (now && now.order !== currentRef.current) setCurrent(now.order);
   }, [now]);
+  // The screen stays on while playing (a tablet on a stand must not lock mid-song). The lock is let go
+  // when the page is hidden, so it's asked for again on coming back.
+  useEffect(() => {
+    if (!playing || !("wakeLock" in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let done = false;
+    const ask = () => {
+      if (document.visibilityState !== "visible") return;
+      navigator.wakeLock
+        .request("screen")
+        .then((l) => (done ? void l.release() : (lock = l)))
+        .catch(() => {});
+    };
+    ask();
+    document.addEventListener("visibilitychange", ask);
+    return () => {
+      done = true;
+      document.removeEventListener("visibilitychange", ask);
+      void lock?.release();
+    };
+  }, [playing]);
   useEffect(() => {
     document.body.classList.toggle("stage", playing);
     return () => document.body.classList.remove("stage");

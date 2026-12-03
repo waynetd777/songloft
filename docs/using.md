@@ -43,6 +43,7 @@ Press **Play** (or the space bar) to play from the section you've chosen. The sc
 - The strip at the top shows where you are, and which bar of the section.
 - For now each chord lasts one bar, and a line of words with no chords lasts two.
 - **Sound on** adds a click on every beat.
+- The screen stays on while the song plays.
 - Press **Stop**, the space bar or Esc to stop. Playing stops by itself at the end of the song.
 
 ## Today's set

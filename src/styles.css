@@ -1381,6 +1381,10 @@ body.stage .song-head .by {
   opacity: 0.55;
   transition: opacity 200ms;
 }
+/* on the light ground the faded chords would drop under 3:1; fade less */
+[data-theme="light"] .sheet.following .line {
+  opacity: 0.7;
+}
 .sheet.following .sec.now .line {
   opacity: 0.85;
 }
@@ -1453,7 +1457,8 @@ body.stage .song-head .by {
 .guide li {
   margin: 0;
   line-height: 1.55;
-  max-width: 68ch;
+  max-width: 52ch;
+  text-wrap: pretty;
 }
 .guide ul {
   margin: 0;
