@@ -1,0 +1,32 @@
+---
+version: 1
+slug: "src-songscreen-tsx"
+primary_target: "src/SongScreen.tsx"
+related_targets: []
+---
+
+# Song screen
+
+Scope: the song screen on Mac and tablet (library rail, song, arrangement map, key and tempo). Mode: Operate.
+
+Audience and job: a home player or a worship-team musician reading a song from a desk or a music stand, hands often on an instrument. They play the song in time, in the chosen key, in the chosen order, and change any of those directly.
+
+Constraints: legible at arm's length; portrait and landscape tablets; dark for the stage, light for daytime; sample songs are public-domain hymns.
+
+Chosen direction: Midnight Line (catalog world wayfinding-cartography-signage-midnight-transit-diagram), Graphite palette for dark and Porcelain for light. Memorable moment: the arrangement drawn as a metro line that you drag stations along to reroute the song, with the station you're on lit on the beat.
+
+Unresolved: set lists' own screen; tablet portrait layout of the map; bridge and tag line colours; edit-mode chord dragging details.
+
+## Direction contract
+
+THESIS: A song's arrangement is a route. Sections are stations on coloured lines (verse, refrain, bridge, tag), and you reroute the song by dragging stations. Refuses the category default of a toolbar over a white chord sheet.
+
+OWN-WORLD: Dark theme Graphite: near-black #121417 ground, #1a1d21 rail, hairline #30353c, porcelain text #f2f2ef; lines sky #1aa3e8 (verse) and red #e8412c (refrain), with amber and green held for bridge and tag; yellow #ffd23f marks only where you are now. Light theme Porcelain: #f4f1ea ground, navy #0f1d3d text, cobalt and scarlet lines, deep amber for now. Overpass, a highway-signage humanist sans, for everything; chords in heavy weight in their line's colour. Pill buttons, round station markers, 45° and 90° bends only.
+
+STORY: The player sees the song, its key, tempo and where they are at a glance; plays along with the beat; drags a station to change the order; changes key and returns to the original in one press.
+
+FIRST VIEWPORT: Left rail (286px): wordmark, search, today's set with played/current/next station dots, library. Top of main: title and byline left; key, Back to original key, tempo, time, Play/Stop pill and four beat dots right. Below: the route map panel full width (about 150px tall), current station ringed in yellow with "bar 3 of 16". Below: lyrics in two columns, chords above in line colours, about 24–26px text.
+
+FORM: Midnight transit diagram, dealt in the bolder re-roll as a competitive challenger and chosen by the user over the leader; seed: ad1290ff7186100b.
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
