@@ -1,7 +1,9 @@
 // The arrangement drawn as a metro line: each time a section is played is a station, at the height of its
-// kind's line. Drag a station along the line to move it, or down off the line to take it out.
+// kind's line. Drag a station along the line to move it, or down into the drop zone to take it out.
+// While the song plays, the map shrinks to a strip that shows where you are.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { KIND_NAMES, type Section, type SectionKind, type Song } from "./song";
+import { KIND_NAMES, shortLabel, type Section, type SectionKind, type Song } from "./song";
+import { Menu, type MenuItem } from "./ui";
 
 export const KIND_COLOUR: Record<SectionKind, string> = {
   verse: "var(--verse)",
@@ -25,22 +27,28 @@ export const KIND_INK: Record<SectionKind, string> = {
 };
 
 // Choruses run along the top, bridges and pre-choruses through the middle, verses and the rest along the bottom.
-const ROW: Record<SectionKind, number> = { chorus: 46, bridge: 72, pre: 72, verse: 98, intro: 98, outro: 98, tag: 98, other: 98 };
-const PAD = 56;
-const MIN_STEP = 96;
-const REMOVE_DY = 56;
+const ROW: Record<SectionKind, number> = { chorus: 0, bridge: 1, pre: 1, verse: 2, intro: 2, outro: 2, tag: 2, other: 2 };
+const GAP = 28;
+const PAD = 48;
+const MIN_STEP = 76;
+const ZONE = 56;
+const LONG_PRESS_MS = 550;
 
 type Props = {
-  /** Bumped by the Add a section button outside the map, to open its menu. */
-  addRequest: number;
   song: Song;
   current: number;
   pulse: boolean;
+  /** The strip shown while playing. */
+  compact: boolean;
+  /** The bar playing in the current section, while playing. */
+  progress: { bar: number; bars: number } | null;
+  /** A request from the Add a section button to open the add menu at a point. */
+  addAt: { x: number; y: number; n: number } | null;
   onSelect: (index: number) => void;
-  onOrder: (order: string[]) => void;
+  onOrder: (order: string[], label: string, announce?: boolean) => void;
 };
 
-type Drag = { from: number; to: number; startX: number; startY: number; dx: number; dy: number; moved: boolean };
+type Drag = { from: number; to: number; startX: number; startY: number; dx: number; dy: number; moved: boolean; removing: boolean };
 
 function path(points: { x: number; y: number }[], step: number): string[] {
   // Each station owns the line from halfway back to halfway on, changing height on a 45° diagonal.
@@ -54,23 +62,31 @@ function path(points: { x: number; y: number }[], step: number): string[] {
       const mid = p.x - half;
       if (dy) d += `M${mid} ${prev.y + dy / 2} L${mid + Math.abs(dy) / 2} ${p.y} `;
       else d += `M${mid} ${p.y} `;
-    } else d += `M${p.x - 18} ${p.y} `;
+    } else d += `M${p.x} ${p.y} `;
     d += `L${p.x} ${p.y} `;
     if (next) {
       const dy = next.y - p.y;
       const mid = p.x + half;
       if (dy) d += `L${mid - Math.abs(dy) / 2} ${p.y} L${mid} ${p.y + dy / 2}`;
       else d += `L${mid} ${p.y}`;
-    } else d += `L${p.x + 18} ${p.y}`;
+    }
     return d;
   });
 }
 
-export function RouteMap({ addRequest, song, current, pulse, onSelect, onOrder }: Props) {
+export function RouteMap({ song, current, pulse, compact, progress, addAt, onSelect, onOrder }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(800);
-  const [drag, setDrag] = useState<Drag | null>(null);
+  // The drag lives in a ref as well as state: pointer events can arrive before React has re-rendered,
+  // and must see the drag as it is now (or gone), never a stale copy.
+  const dragRef = useRef<Drag | null>(null);
+  const [drag, setDragState] = useState<Drag | null>(null);
+  const setDrag = (d: Drag | null) => {
+    dragRef.current = d;
+    setDragState(d);
+  };
   const [menu, setMenu] = useState<{ x: number; y: number; at: number | null } | null>(null);
+  const press = useRef(0);
 
   useLayoutEffect(() => {
     const el = box.current;
@@ -81,89 +97,131 @@ export function RouteMap({ addRequest, song, current, pulse, onSelect, onOrder }
   }, []);
 
   useEffect(() => {
-    if (addRequest) setMenu({ x: Math.max(0, (box.current?.clientWidth ?? 400) - 230), y: 10, at: null });
-  }, [addRequest]);
-
-  useEffect(() => {
-    if (!menu) return;
-    const close = (e: PointerEvent) => !(e.target as Element).closest(".menu") && setMenu(null);
-    window.addEventListener("pointerdown", close);
-    return () => window.removeEventListener("pointerdown", close);
-  }, [menu]);
+    if (addAt) setMenu({ x: addAt.x, y: addAt.y, at: null });
+  }, [addAt]);
 
   const byId = new Map(song.sections.map((s) => [s.id, s]));
   const stops = song.order.map((id) => byId.get(id)).filter((s): s is Section => !!s);
   const n = stops.length;
-  const step = Math.max(MIN_STEP, n > 1 ? (width - PAD * 2 - 60) / (n - 1) : 0);
-  const inner = Math.max(width, PAD * 2 + 60 + step * Math.max(0, n - 1));
+  const pad = compact ? 28 : PAD;
+  const step = n > 1 ? Math.max(compact ? 24 : MIN_STEP, (width - pad * 2) / (n - 1)) : 0;
+  const inner = Math.max(width, pad * 2 + step * Math.max(0, n - 1));
+
+  // Only the lines the song uses take up height; labels sit above the top line and below the others.
+  const rows = stops.map((s) => ROW[s.kind]);
+  const minRow = Math.min(...rows, 2);
+  const maxRow = Math.max(...rows, minRow);
+  const gap = compact ? 9 : GAP;
+  const top = compact ? 16 : minRow === 0 ? 50 : 26;
+  const yOf = (k: SectionKind) => top + (ROW[k] - minRow) * gap;
+  const lineBottom = top + (maxRow - minRow) * gap;
+  const height = compact ? lineBottom + 34 : lineBottom + (stops.some((s) => s.kind !== "chorus") ? 56 : 30);
 
   // While dragging, the stations show the order they'd have if dropped now.
   const shown = stops.map((s, i) => ({ s, i }));
-  if (drag && drag.moved && drag.dy < REMOVE_DY) {
+  if (drag && drag.moved && !drag.removing) {
     const moving = shown.splice(drag.from, 1)[0];
     shown.splice(drag.to, 0, moving);
   }
-  const points = shown.map(({ s }, k) => ({ x: PAD + k * step, y: ROW[s.kind] }));
+  const points = shown.map(({ s }, k) => ({ x: pad + k * step, y: yOf(s.kind) }));
   const paths = path(points, step);
 
+  const remove = (i: number) => {
+    const order = song.order.filter((_, j) => j !== i);
+    onOrder(order, `${stops[i].label} taken out`, true);
+    if (current >= order.length) onSelect(Math.max(0, order.length - 1));
+  };
+  const swap = (i: number, to: number) => {
+    if (to < 0 || to >= n) return;
+    const order = [...song.order];
+    const [id] = order.splice(i, 1);
+    order.splice(to, 0, id);
+    onOrder(order, "Order changed");
+    if (i === current) onSelect(to);
+  };
+
   const down = (e: React.PointerEvent, i: number) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || compact) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    setDrag({ from: i, to: i, startX: e.clientX, startY: e.clientY, dx: 0, dy: 0, moved: false });
+    setDrag({ from: i, to: i, startX: e.clientX, startY: e.clientY, dx: 0, dy: 0, moved: false, removing: false });
+    // A long press on a touch screen opens the station's menu, as a right-click does.
+    clearTimeout(press.current);
+    if (e.pointerType !== "mouse") {
+      const { clientX: x, clientY: y } = e;
+      press.current = window.setTimeout(() => {
+        if (dragRef.current && !dragRef.current.moved) {
+          setDrag(null);
+          setMenu({ x, y, at: i });
+        }
+      }, LONG_PRESS_MS);
+    }
   };
   const move = (e: React.PointerEvent) => {
-    if (!drag) return;
-    const dx = e.clientX - drag.startX;
-    const dy = Math.max(0, e.clientY - drag.startY);
-    const moved = drag.moved || Math.abs(dx) > 6 || dy > 12;
-    const to = Math.min(n - 1, Math.max(0, Math.round(drag.from + dx / step)));
-    setDrag({ ...drag, dx, dy, to, moved });
+    const d = dragRef.current;
+    if (!d || !e.buttons) return;
+    const dx = e.clientX - d.startX;
+    const dy = Math.max(0, e.clientY - d.startY);
+    const moved = d.moved || Math.abs(dx) > 6 || dy > 10;
+    if (moved) clearTimeout(press.current);
+    const to = Math.min(n - 1, Math.max(0, Math.round(d.from + dx / (step || 1))));
+    const rect = box.current!.getBoundingClientRect();
+    const removing = moved && e.clientY - rect.top > height - 4;
+    setDrag({ ...d, dx, dy, to, moved, removing });
   };
-  const up = (e: React.PointerEvent) => {
-    if (!drag) return;
-    const d = drag;
+  const up = () => {
+    clearTimeout(press.current);
+    const d = dragRef.current;
+    if (!d) return;
     setDrag(null);
-    if (!d.moved) {
-      onSelect(d.from);
-      return;
-    }
-    const order = [...song.order];
-    if (d.dy >= REMOVE_DY) {
-      order.splice(d.from, 1);
-      onOrder(order);
-      if (current >= order.length) onSelect(Math.max(0, order.length - 1));
-      return;
-    }
-    const [id] = order.splice(d.from, 1);
-    order.splice(d.to, 0, id);
-    onOrder(order);
-    if (d.from === current) onSelect(d.to);
-    e.preventDefault();
+    if (!d.moved) return onSelect(d.from);
+    if (d.removing) return remove(d.from);
+    if (d.to !== d.from) swap(d.from, d.to);
   };
-  const contextMenu = (e: React.MouseEvent, at: number | null) => {
-    e.preventDefault();
-    const r = box.current!.getBoundingClientRect();
-    setMenu({ x: Math.min(e.clientX - r.left, r.width - 220), y: e.clientY - r.top, at });
+  const cancel = () => {
+    clearTimeout(press.current);
+    setDrag(null);
   };
 
-  const insert = (id: string, at: number | null) => {
-    const order = [...song.order];
-    order.splice(at === null ? order.length : at + 1, 0, id);
-    onOrder(order);
-    setMenu(null);
+  const menuItems = (at: number | null): MenuItem[] => {
+    const insert = (id: string) => {
+      const order = [...song.order];
+      order.splice(at === null ? order.length : at + 1, 0, id);
+      onOrder(order, "Section added");
+    };
+    const items: MenuItem[] = [{ heading: at === null ? "Play again at the end" : "Then play" }];
+    for (const s of song.sections) items.push({ label: s.label, swatch: KIND_COLOUR[s.kind], onSelect: () => insert(s.id) });
+    if (at !== null) {
+      items.push({ separator: true });
+      if (at > 0) items.push({ label: "Move earlier", hint: "←", onSelect: () => swap(at, at - 1) });
+      if (at < n - 1) items.push({ label: "Move later", hint: "→", onSelect: () => swap(at, at + 1) });
+      items.push({ label: "Take this one out", hint: "⌫", danger: true, onSelect: () => remove(at) });
+    }
+    return items;
   };
+
+  const removingNow = drag?.moved && drag.removing;
 
   return (
-    <div className="route" ref={box} onContextMenu={(e) => contextMenu(e, null)}>
-      <div className="route-inner" style={{ width: inner }}>
-        <svg width={inner} height={150} aria-hidden="true">
+    <div
+      className={`route${compact ? " compact" : ""}${drag?.moved ? " dragging" : ""}`}
+      ref={box}
+      role="group"
+      aria-label={`Song order: ${stops.map((s) => s.label).join(", ")}`}
+      onContextMenu={(e) => {
+        if (compact) return;
+        e.preventDefault();
+        setMenu({ x: e.clientX, y: e.clientY, at: null });
+      }}
+    >
+      <div className="route-inner" style={{ width: inner, height: height + (drag?.moved ? ZONE : 0) }}>
+        <svg width={inner} height={height} aria-hidden="true">
           {paths.map((d, k) => (
             <path
               key={k}
               d={d}
               fill="none"
               stroke={KIND_COLOUR[shown[k].s.kind]}
-              strokeWidth={12}
+              strokeWidth={compact ? 6 : 12}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -171,70 +229,71 @@ export function RouteMap({ addRequest, song, current, pulse, onSelect, onOrder }
         </svg>
         {shown.map(({ s, i }, k) => {
           const dragging = drag?.from === i && drag.moved;
-          const removing = dragging && drag.dy >= REMOVE_DY;
-          const x = dragging ? PAD + drag.from * step + drag.dx : points[k].x;
-          const y = dragging ? ROW[s.kind] + Math.min(drag.dy, 90) : points[k].y;
+          const removing = dragging && drag.removing;
+          const x = dragging ? pad + drag.from * step + drag.dx : points[k].x;
+          const y = dragging ? yOf(s.kind) + Math.min(drag.dy, height + ZONE - yOf(s.kind) - 24) : points[k].y;
           const above = s.kind === "chorus";
+          const isNow = i === current;
+          const label = isNow && progress ? `${s.label} · bar ${progress.bar} of ${progress.bars}` : s.label;
           return (
             <button
               key={`${s.id}-${i}`}
-              className={`station${i === current ? " now" : ""}${i === current && pulse ? " pulse" : ""}${dragging ? " dragging" : ""}${removing ? " removing" : ""}`}
-              style={{ left: x, top: y }}
-              aria-label={`${s.label}, ${KIND_NAMES[s.kind]}, position ${i + 1} of ${n}`}
-              aria-current={i === current ? "step" : undefined}
+              className={`station${isNow ? " now" : ""}${isNow && pulse ? " pulse" : ""}${dragging ? " dragging" : ""}${removing ? " removing" : ""}`}
+              style={{ left: x, top: y, ["--line" as string]: KIND_COLOUR[s.kind] }}
+              tabIndex={compact ? -1 : 0}
+              aria-label={`${s.label}, ${KIND_NAMES[s.kind]}, ${i + 1} of ${n}`}
+              aria-current={isNow ? "step" : undefined}
+              data-tip={compact || drag ? undefined : "Drag to move it, or down to take it out. Right-click for more."}
               onPointerDown={(e) => down(e, i)}
               onPointerMove={move}
               onPointerUp={up}
-              onPointerCancel={() => setDrag(null)}
+              onPointerCancel={cancel}
+              onLostPointerCapture={() => dragRef.current && up()}
               onContextMenu={(e) => {
+                e.preventDefault();
                 e.stopPropagation();
-                contextMenu(e, i);
+                if (!compact) setMenu({ x: e.clientX, y: e.clientY, at: i });
               }}
               onKeyDown={(e) => {
                 if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-                  const to = i + (e.key === "ArrowLeft" ? -1 : 1);
-                  if (to < 0 || to >= n) return;
-                  const order = [...song.order];
-                  [order[i], order[to]] = [order[to], order[i]];
-                  onOrder(order);
-                  onSelect(to);
                   e.preventDefault();
+                  swap(i, i + (e.key === "ArrowLeft" ? -1 : 1));
                 } else if (e.key === "Backspace" || e.key === "Delete") {
-                  onOrder(song.order.filter((_, j) => j !== i));
+                  e.preventDefault();
+                  remove(i);
+                } else if (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) {
+                  e.preventDefault();
+                  const r = e.currentTarget.getBoundingClientRect();
+                  setMenu({ x: r.left, y: r.bottom + 8, at: i });
                 }
               }}
             >
-              <span className="disc" />
-              <span className={`name ${above ? "above" : "below"}`} style={removing ? { color: "var(--danger)" } : undefined}>
-                {removing ? "Release to take out" : s.label}
-              </span>
+              <span className="disc">{compact ? null : shortLabel(s)}</span>
+              {(!compact || isNow) && (
+                // Labels at the ends of the line line up with the end, so they're never cut off.
+                <span
+                  className={`name ${above && !compact ? "above" : "below"}${k === 0 && n > 1 ? " start" : k === n - 1 && n > 1 ? " end" : ""}`}
+                >
+                  {label}
+                </span>
+              )}
             </button>
           );
         })}
+        {drag?.moved && (
+          <div className={`drop-zone${removingNow ? " over" : ""}`} style={{ top: height }}>
+            {removingNow ? "Let go to take it out" : "Drag here to take it out"}
+          </div>
+        )}
       </div>
       {menu && (
-        <div className="menu" style={{ left: menu.x, top: Math.min(menu.y, 40) }}>
-          {song.sections.map((s) => (
-            <button key={s.id} onClick={() => insert(s.id, menu.at)}>
-              <span className="swatch" style={{ background: KIND_COLOUR[s.kind] }} />
-              {menu.at === null ? "Play " : "Then "}
-              {s.label}
-            </button>
-          ))}
-          {menu.at !== null && (
-            <>
-              <hr />
-              <button
-                onClick={() => {
-                  onOrder(song.order.filter((_, j) => j !== menu.at));
-                  setMenu(null);
-                }}
-              >
-                Take this one out
-              </button>
-            </>
-          )}
-        </div>
+        <Menu
+          x={menu.x}
+          y={menu.y}
+          label={menu.at === null ? "Add a section" : `${stops[menu.at]?.label ?? "Section"}`}
+          items={menuItems(menu.at)}
+          onClose={() => setMenu(null)}
+        />
       )}
     </div>
   );

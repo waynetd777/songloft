@@ -51,7 +51,7 @@ async function checkUrl(raw: string): Promise<URL> {
   try {
     url = new URL(raw);
   } catch {
-    throw new Error("That isn't a web address.");
+    throw new Error("That isn't a web address. Paste the whole link, starting with https://");
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("Only http and https links can be fetched.");
   const host = url.hostname.replace(/^\[|\]$/g, "");

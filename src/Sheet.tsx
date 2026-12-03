@@ -1,5 +1,6 @@
 // The song's words with their chords, in playing order. Drag a chord to another syllable (on any line);
-// with Edit chords on, click a letter to add one. Click a chord to change or remove it.
+// with Edit chords on, click a letter to add one. Click a chord to change or remove it; with the keyboard,
+// Tab to a chord, then the arrow keys move it, Enter changes it and Delete takes it out.
 import { useEffect, useRef, useState } from "react";
 import { transposeChord, transposeKey } from "./chords";
 import { KIND_COLOUR, KIND_INK } from "./RouteMap";
@@ -14,23 +15,39 @@ type Props = {
   now: Moment | null;
   editing: boolean;
   size: number;
-  onChange: (song: Song) => void;
+  /** Size the words to fill the width (while playing, read from a music stand). */
+  fit: boolean;
+  onChange: (song: Song, label: string, announce?: boolean) => void;
   onCurrent: (i: number) => void;
 };
 
 const TAIL = 6; // spaces after the words, so a chord can go past the last syllable
 
-function segments(line: Line) {
+type Seg = { start: number; end: number; text: string; chords: Placed[] };
+
+/** A line cut into words, and each word into pieces at its chords. A long line wraps between words,
+ *  so a chord always stays over its syllable and a word is never split across lines. */
+function words(line: Line): Seg[][] {
   const chords = [...line.chords].sort((a, b) => a.at - b.at);
   const end = Math.max(line.text.length, ...chords.map((c) => c.at + 1)) + TAIL;
   const text = line.text.padEnd(end, " ");
-  const cuts = [0, ...chords.map((c) => c.at)].filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b);
-  return cuts.map((start, k) => ({
-    start,
-    end: cuts[k + 1] ?? end,
-    text,
-    chords: chords.filter((c) => c.at === start),
-  }));
+  const starts = new Set([0]);
+  for (let i = 1; i < end; i++) if (text[i] !== " " && text[i - 1] === " ") starts.add(i);
+  const cuts = [...new Set([...starts, ...chords.map((c) => c.at)])].sort((a, b) => a - b);
+  const out: Seg[][] = [];
+  cuts.forEach((start, k) => {
+    const seg = { start, end: cuts[k + 1] ?? end, text, chords: chords.filter((c) => c.at === start) };
+    if (starts.has(start) || !out.length) out.push([seg]);
+    else out[out.length - 1].push(seg);
+  });
+  return out;
+}
+
+/** The longest line, in characters, for sizing the words to the width. */
+function longest(song: Song): number {
+  let n = 12;
+  for (const s of song.sections) for (const l of s.lines) n = Math.max(n, l.text.trimEnd().length);
+  return n;
 }
 
 function spotAt(x: number, y: number): Spot | null {
@@ -49,7 +66,7 @@ function spotBelow(x: number, y: number): Spot | null {
   return spotAt(x, y) ?? spotAt(x, y + 22) ?? spotAt(x, y + 36);
 }
 
-export function Sheet({ song, current, now, editing, size, onChange, onCurrent }: Props) {
+export function Sheet({ song, current, now, editing, size, fit, onChange, onCurrent }: Props) {
   const played = transposeKey(song.key, song.transpose);
   const show = (c: string) => transposeChord(c, song.transpose, song.key);
   const toOriginal = (c: string) => transposeChord(c, -song.transpose, played);
@@ -68,6 +85,29 @@ export function Sheet({ song, current, now, editing, size, onChange, onCurrent }
   const refs = useRef<(HTMLElement | null)[]>([]);
 
   const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(900);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  // Overpass runs at about half an em a character; the longest line fills the width, within reason.
+  const chars = longest(song);
+  const lyricSize = fit ? Math.round(Math.min(56, Math.max(size, (width - 120) / (chars * 0.52)))) : size;
+  // Two columns only when the longest line fits in one, so lines never wrap just to make columns.
+  const lineWidth = chars * 0.52 * lyricSize + 40;
+  const columns = !fit && width - 80 >= lineWidth * 2 + 64 ? 2 : 1;
+
+  // After a chord is moved with the keyboard, it keeps the focus in its new place.
+  const refocus = useRef<string | null>(null);
+  useEffect(() => {
+    if (!refocus.current) return;
+    box.current?.querySelector<HTMLElement>(`[data-chord="${refocus.current}"]`)?.focus();
+    refocus.current = null;
+  });
+
   useEffect(() => {
     if (!now) refs.current[current]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [current, now]);
@@ -90,7 +130,8 @@ export function Sheet({ song, current, now, editing, size, onChange, onCurrent }
   const byId = new Map(song.sections.map((s) => [s.id, s]));
   const seen = new Set<string>();
 
-  const edit = (fn: (sections: Section[]) => Section[]) => onChange({ ...song, sections: fn(song.sections) });
+  const edit = (fn: (sections: Section[]) => Section[], label: string, announce = false) =>
+    onChange({ ...song, sections: fn(song.sections) }, label, announce);
 
   const moveChord = (id: string, to: Spot) =>
     edit((sections) => {
@@ -114,26 +155,46 @@ export function Sheet({ song, current, now, editing, size, onChange, onCurrent }
               lines: s.lines.map((l, i) => (i === to.line ? { ...l, chords: [...l.chords.filter((c) => c.at !== to.at), moved] } : l)),
             },
       );
-    });
+    }, "Chord moved");
 
   const setChord = (spot: Spot, id: string | null, value: string) =>
-    edit((sections) =>
-      sections.map((s) =>
-        s.id !== spot.section
-          ? s
-          : {
-              ...s,
-              lines: s.lines.map((l, i) => {
-                if (i !== spot.line) return l;
-                const rest = l.chords.filter((c) => c.id !== id && (id !== null || c.at !== spot.at));
-                return {
-                  ...l,
-                  chords: value.trim() ? [...rest, { id: id ?? uid("c"), at: spot.at, chord: toOriginal(value.trim()) }] : rest,
-                };
-              }),
-            },
-      ),
+    edit(
+      (sections) =>
+        sections.map((s) =>
+          s.id !== spot.section
+            ? s
+            : {
+                ...s,
+                lines: s.lines.map((l, i) => {
+                  if (i !== spot.line) return l;
+                  const rest = l.chords.filter((c) => c.id !== id && (id !== null || c.at !== spot.at));
+                  return {
+                    ...l,
+                    chords: value.trim() ? [...rest, { id: id ?? uid("c"), at: spot.at, chord: toOriginal(value.trim()) }] : rest,
+                  };
+                }),
+              },
+        ),
+      !value.trim() ? "Chord taken out" : id ? "Chord changed" : "Chord added",
+      !value.trim(),
     );
+
+  const chordKey = (e: React.KeyboardEvent, c: Placed, spot: Spot) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      const at = Math.max(0, c.at + (e.key === "ArrowLeft" ? -1 : 1));
+      if (at === c.at) return;
+      refocus.current = c.id;
+      moveChord(c.id, { ...spot, at });
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      const r = e.currentTarget.getBoundingClientRect();
+      setPop({ x: r.left, y: r.top, spot: { ...spot, at: c.at }, id: c.id, value: show(c.chord) });
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      setChord({ ...spot, at: c.at }, c.id, "");
+    }
+  };
 
   const chordDown = (e: React.PointerEvent, c: Placed) => {
     if (e.button !== 0) return;
@@ -153,7 +214,8 @@ export function Sheet({ song, current, now, editing, size, onChange, onCurrent }
     setTarget(null);
     if (!d) return;
     if (!d.moved) {
-      setPop({ x: e.clientX, y: e.clientY, spot: { ...spot, at: c.at }, id: c.id, value: show(c.chord) });
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      setPop({ x: r.left, y: r.top, spot: { ...spot, at: c.at }, id: c.id, value: show(c.chord) });
       return;
     }
     const to = spotBelow(e.clientX, e.clientY);
@@ -164,9 +226,9 @@ export function Sheet({ song, current, now, editing, size, onChange, onCurrent }
     <div
       ref={box}
       className={`sheet${editing ? " editing" : ""}${drag?.moved ? " dragging" : ""}${now ? " following" : ""}`}
-      style={{ ["--lyric-size" as string]: `${size}px` }}
+      style={{ ["--lyric-size" as string]: `${lyricSize}px` }}
     >
-      <div className="sheet-cols">
+      <div className="sheet-cols" style={{ columns }}>
         {song.order.map((id, i) => {
           const s = byId.get(id);
           if (!s) return null;
@@ -196,47 +258,61 @@ export function Sheet({ song, current, now, editing, size, onChange, onCurrent }
                     data-line={li}
                     data-occ={i}
                   >
-                    {segments(line).map((seg) => (
-                      <span className="seg" key={seg.start}>
-                        <span className="chord-row">
-                          {seg.chords.length ? (
-                            seg.chords.map((c) => (
-                              <span
-                                key={c.id}
-                                className={`chord${drag?.id === c.id && drag.moved ? " lifted" : ""}${now?.order === i && now.chord === c.id ? " playing" : ""}`}
-                                onPointerDown={(e) => chordDown(e, c)}
-                                onPointerMove={chordMove}
-                                onPointerUp={(e) => chordUp(e, c, { section: s.id, line: li, at: c.at })}
-                                onPointerCancel={() => setDrag(null)}
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                {show(c.chord)}
-                              </span>
-                            ))
-                          ) : (
-                            <span className="chord" />
-                          )}
-                        </span>
-                        <span>
-                          {[...seg.text.slice(seg.start, seg.end)].map((ch, k) => {
-                            const at = seg.start + k;
-                            const isTarget = target && target.section === s.id && target.line === li && target.at === at;
-                            return (
-                              <span
-                                key={k}
-                                className={`ch${isTarget ? " target" : ""}`}
-                                data-at={at}
-                                onClick={(e) => {
-                                  if (!editing) return;
-                                  e.stopPropagation();
-                                  setPop({ x: e.clientX, y: e.clientY, spot: { section: s.id, line: li, at }, id: null, value: "" });
-                                }}
-                              >
-                                {ch}
-                              </span>
-                            );
-                          })}
-                        </span>
+                    {words(line).map((word) => (
+                      <span className="word" key={word[0].start}>
+                        {word.map((seg) => (
+                          <span className="seg" key={seg.start}>
+                            <span className="chord-row">
+                              {seg.chords.length ? (
+                                seg.chords.map((c) => (
+                                  <span
+                                    key={c.id}
+                                    data-chord={c.id}
+                                    className={`chord${drag?.id === c.id && drag.moved ? " lifted" : ""}${now?.order === i && now.chord === c.id ? " playing" : ""}`}
+                                    tabIndex={editing ? 0 : undefined}
+                                    role={editing ? "button" : undefined}
+                                    aria-label={
+                                      editing
+                                        ? `Chord ${show(c.chord)}: arrow keys move it, Enter changes it, Delete takes it out`
+                                        : undefined
+                                    }
+                                    onKeyDown={editing ? (e) => chordKey(e, c, { section: s.id, line: li, at: c.at }) : undefined}
+                                    onPointerDown={(e) => chordDown(e, c)}
+                                    onPointerMove={chordMove}
+                                    onPointerUp={(e) => chordUp(e, c, { section: s.id, line: li, at: c.at })}
+                                    onPointerCancel={() => setDrag(null)}
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    {show(c.chord)}
+                                  </span>
+                                ))
+                              ) : (
+                                <span className="chord" />
+                              )}
+                            </span>
+                            <span>
+                              {[...seg.text.slice(seg.start, seg.end)].map((ch, k) => {
+                                const at = seg.start + k;
+                                const isTarget = target && target.section === s.id && target.line === li && target.at === at;
+                                return (
+                                  <span
+                                    key={k}
+                                    className={`ch${isTarget ? " target" : ""}`}
+                                    data-at={at}
+                                    onClick={(e) => {
+                                      if (!editing) return;
+                                      e.stopPropagation();
+                                      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                                      setPop({ x: r.left, y: r.top, spot: { section: s.id, line: li, at }, id: null, value: "" });
+                                    }}
+                                  >
+                                    {ch}
+                                  </span>
+                                );
+                              })}
+                            </span>
+                          </span>
+                        ))}
                       </span>
                     ))}
                   </div>
@@ -273,7 +349,14 @@ function ChordPopover({
     return () => window.removeEventListener("pointerdown", close);
   }, [onClose]);
   return (
-    <div className="popover" ref={box} style={{ left: Math.min(pop.x - 20, window.innerWidth - 300), top: pop.y + 16 }}>
+    <div
+      className="popover"
+      ref={box}
+      role="dialog"
+      aria-label={pop.id ? "Change the chord" : "Add a chord"}
+      // Above the syllable, so the line it's on and the one below stay in view (and clear of a tablet's keyboard).
+      style={{ left: Math.max(8, Math.min(pop.x - 20, window.innerWidth - 300)), top: Math.max(8, pop.y - 64) }}
+    >
       <input
         autoFocus
         value={value}

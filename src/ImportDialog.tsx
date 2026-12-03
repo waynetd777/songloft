@@ -1,15 +1,16 @@
-// Getting songs in: search for a song and pick a chord page, a link, a lyrics search, or pasted text.
+// Getting songs in: search for a song and pick a chord page, a link, a lyrics search, a file, or pasted text.
 // Whatever comes in is read by code (which places the chords exactly), then tidied by Claude (junk out,
 // sections named, repeats folded), and shown before it's added, with the tempo looked up if none was given.
 import { useRef, useState } from "react";
 import { fetchPage, lookUpTempo, searchLyrics, searchSongs, tidySong, type LyricsHit, type SongHit } from "./api";
 import { pageText, parseChordPro, parseLyrics, parsePage, parseText, toChordPro, type Draft } from "./parse";
+import { keyName, parseKey } from "./chords";
 import { KIND_COLOUR } from "./RouteMap";
 import { fromDraft } from "./store";
 import type { Song } from "./song";
 import { Dialog, SearchInput } from "./ui";
 
-type Tab = "find" | "link" | "lyrics" | "paste";
+type Tab = "find" | "link" | "lyrics" | "file" | "paste";
 type Props = { onClose: () => void; onAdd: (song: Song) => void };
 type Origin = { source: string; pageText?: string; url?: string };
 
@@ -17,10 +18,18 @@ const TABS: [Tab, string][] = [
   ["find", "Find a song"],
   ["link", "From a link"],
   ["lyrics", "Lyrics only"],
+  ["file", "File"],
   ["paste", "Paste"],
 ];
 const KIND_NAME = { chords: "Chords", tab: "Tab", page: "Page" } as const;
 const MAX_PAGE_TEXT = 15_000;
+const MAX_FILE = 2_000_000;
+// Every key, major and minor, spelled as the app spells it.
+const KEY_CHOICES = [...Array.from({ length: 12 }, (_, i) => keyName(i)), ...Array.from({ length: 12 }, (_, i) => keyName(i, true))];
+const normalKey = (k: string) => {
+  const p = parseKey(k.replace("♭", "b").replace("♯", "#"));
+  return p ? keyName(p.tonic, p.minor) : "C";
+};
 
 const chordsIn = (d: Draft) => d.sections.reduce((n, s) => n + s.lines.reduce((m, l) => m + l.chords.length, 0), 0);
 // Chords as played, so folding a repeat into {repeat: …} doesn't look like chords lost.
@@ -80,7 +89,7 @@ export function ImportDialog({ onClose, onAdd }: Props) {
     setDraft(d);
     setTidyNote("");
     if (!tidyOn) {
-      await withTempo(d, n);
+      void withTempo(d, n);
       return;
     }
     setBusy("Tidying with Claude…");
@@ -103,11 +112,11 @@ export function ImportDialog({ onClose, onAdd }: Props) {
         lost > 4 ? `Claude's version has ${lost} fewer chords than the page. Check it, or turn off tidying and read it again.` : "",
       );
       setDraft(tidied);
-      await withTempo(tidied, n);
+      void withTempo(tidied, n);
     } catch (e) {
       if (n !== job.current) return;
       setTidyNote(`Not tidied: ${e instanceof Error ? e.message : String(e)} This is the song as read.`);
-      await withTempo(d, n);
+      void withTempo(d, n);
     }
   };
 
@@ -126,8 +135,29 @@ export function ImportDialog({ onClose, onAdd }: Props) {
   const fromLink = () => run("Fetching the page…", () => fromUrl(url.trim()));
   const findLyrics = () => run("Searching…", async () => setLyricHits(await searchLyrics(query.trim())));
   const pickLyrics = (h: LyricsHit) =>
-    run("Reading…", () => prepare(parseLyrics(h.lyrics, { title: h.title, artist: h.artist }), { source: `LRCLIB #${h.id}` }));
+    run("Reading…", () => prepare(parseLyrics(h.lyrics, { title: h.title, artist: h.artist }), { source: `LRCLIB lyrics #${h.id}` }));
   const fromPaste = () => run("Reading…", () => prepare(parseText(paste), { source: "Pasted", pageText: paste }));
+
+  const fromFile = (file: File) =>
+    run("Reading…", async () => {
+      if (/\.pdf$/i.test(file.name) || file.type === "application/pdf")
+        throw new Error("PDFs can't be read yet. Open it, copy the song's text, and use Paste.");
+      if (file.size > MAX_FILE) throw new Error("That file is too large to be a song.");
+      const text = await file.text();
+      const d = parseText(text);
+      if (d.title === "Untitled") d.title = file.name.replace(/\.[^.]+$/, "");
+      await prepare(d, { source: file.name, pageText: text });
+    });
+
+  const switchTab = (id: Tab) => {
+    setTab(id);
+    setError("");
+    // The words typed carry over: search with them straight away.
+    if (query.trim() && !busy) {
+      if (id === "find" && !songHits) void findSongs();
+      if (id === "lyrics" && !lyricHits) void findLyrics();
+    }
+  };
 
   const startAgain = () => {
     job.current++;
@@ -176,33 +206,25 @@ export function ImportDialog({ onClose, onAdd }: Props) {
           <button className="btn ghost" onClick={onClose}>
             Cancel
           </button>
-          <button
-            className="btn"
-            disabled={!draft || tidying}
-            data-tip={tidying ? "Wait for Claude to finish tidying" : undefined}
-            onClick={() => {
-              if (!draft) return;
-              onAdd(fromDraft(draft, source));
-              onClose();
-            }}
-          >
-            Add to library
-          </button>
+          {draft && (
+            <button
+              className="btn"
+              data-tip={tidying ? "Add the song as it was read, without waiting for Claude" : undefined}
+              onClick={() => {
+                job.current++;
+                onAdd(fromDraft(draft, source));
+                onClose();
+              }}
+            >
+              {tidying ? "Add without tidying" : "Add to library"}
+            </button>
+          )}
         </>
       }
     >
       <div className="tabs" role="tablist">
         {TABS.map(([id, name]) => (
-          <button
-            key={id}
-            role="tab"
-            aria-selected={tab === id}
-            className={tab === id ? "on" : ""}
-            onClick={() => {
-              setTab(id);
-              setError("");
-            }}
-          >
+          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => switchTab(id)}>
             {name}
           </button>
         ))}
@@ -220,7 +242,6 @@ export function ImportDialog({ onClose, onAdd }: Props) {
                     <strong>{h.title}</strong>
                     <span className={`kind ${h.kind}`}>{KIND_NAME[h.kind]}</span>
                     <small className="site">{h.site}</small>
-                    {h.snippet && <small className="snippet">{h.snippet}</small>}
                   </button>
                 ))}
               </div>
@@ -253,7 +274,7 @@ export function ImportDialog({ onClose, onAdd }: Props) {
         {!draft && tab === "lyrics" && (
           <>
             {searchForm(() => void findLyrics(), "Song title, and the artist if you know it")}
-            <p className="note">Words only, from LRCLIB. Add the chords on the song screen.</p>
+            <p className="note">Words only, from a free lyrics library. Add the chords on the song screen.</p>
             {lyricHits && (
               <div className="results">
                 {lyricHits.length === 0 && <p className="note">Nothing found. Try fewer words, or the artist's name.</p>}
@@ -272,6 +293,29 @@ export function ImportDialog({ onClose, onAdd }: Props) {
               </div>
             )}
           </>
+        )}
+        {!draft && tab === "file" && (
+          <label
+            className="drop"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              const f = e.dataTransfer.files[0];
+              if (f) void fromFile(f);
+            }}
+          >
+            <input
+              type="file"
+              accept=".cho,.chopro,.chordpro,.crd,.pro,.onsong,.txt,text/plain"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void fromFile(f);
+                e.target.value = "";
+              }}
+            />
+            <strong>Choose a file, or drop one here</strong>
+            <span className="note">ChordPro, OnSong or a plain-text chord sheet.</span>
+          </label>
         )}
         {!draft && tab === "paste" && (
           <>
@@ -294,7 +338,7 @@ export function ImportDialog({ onClose, onAdd }: Props) {
         {!draft && (
           <label className="check">
             <input type="checkbox" checked={tidyOn} onChange={(e) => setTidyOn(e.target.checked)} />
-            Tidy with Claude: take out what isn't the song, name the sections and fold the repeats
+            Tidy with Claude: take out ads and notes, name the sections, and mark the repeats
           </label>
         )}
         {busy && (
@@ -318,7 +362,13 @@ export function ImportDialog({ onClose, onAdd }: Props) {
               </label>
               <label>
                 Key
-                <input value={draft.key} onChange={(e) => setDraft({ ...draft, key: e.target.value })} />
+                <select value={normalKey(draft.key)} onChange={(e) => setDraft({ ...draft, key: e.target.value })}>
+                  {KEY_CHOICES.map((k) => (
+                    <option key={k} value={k}>
+                      {k}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label>
                 BPM

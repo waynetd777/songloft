@@ -21,8 +21,10 @@
   --other: #7d8794;
   --other-ink: #b9c1cc;
   --now: #ffd23f;
-  --press: #f2f2ef;
-  --press-ink: #121417;
+  --now-ink: #ffd23f;
+  /* the primary button: the route's blue, not a white slab on the dark ground */
+  --press: #1d6ad0;
+  --press-ink: #ffffff;
   --danger: #ff6b5a;
   --shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.7);
   color-scheme: dark;
@@ -34,7 +36,7 @@
   --raised: #ddd6c6;
   --hair: #cfc6b2;
   --text: #0f1d3d;
-  --mute: #56617a;
+  --mute: #4a5470;
   --ghost: #8c96ad;
   --verse: #2257c4;
   --verse-ink: #1f4fb3;
@@ -47,6 +49,7 @@
   --other: #6b7383;
   --other-ink: #4f5666;
   --now: #d98a00;
+  --now-ink: #8a5000;
   --press: #0f1d3d;
   --press-ink: #f4f1ea;
   --danger: #c41e35;
@@ -74,8 +77,29 @@ body {
   background: color-mix(in srgb, var(--verse) 45%, transparent);
 }
 :focus-visible {
-  outline: 2px solid var(--now);
+  outline: 2px solid var(--text);
   outline-offset: 2px;
+}
+input,
+textarea {
+  caret-color: var(--verse);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+kbd {
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 800;
+  padding: 1px 6px 0;
+  border-radius: 4px;
+  border: 1px solid var(--hair);
+  background: var(--raised);
 }
 button,
 input,
@@ -166,8 +190,9 @@ textarea {
   border-radius: 999px;
   padding: 9px 14px;
 }
-.search input::placeholder {
+::placeholder {
   color: var(--mute);
+  opacity: 1;
 }
 .songs {
   flex: 1;
@@ -175,10 +200,30 @@ textarea {
   padding: 0 8px 12px;
 }
 .group {
-  font-size: 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  margin: 16px 10px 6px;
+}
+.group span {
+  color: var(--mute);
+  font-weight: 700;
+}
+.group .link {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  padding: 2px 4px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--mute);
-  margin: 12px 10px 4px;
+  cursor: pointer;
+}
+.group .link:hover {
+  color: var(--text);
 }
 .song-item {
   width: 100%;
@@ -207,7 +252,49 @@ textarea {
 }
 .song-item.on .dot {
   border-color: var(--text);
-  background: var(--chorus);
+  background: var(--text);
+}
+/* today's set: the songs as stations on one line, done, now, next and the rest */
+.set-line {
+  position: relative;
+}
+.set-line::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  top: 18px;
+  bottom: 18px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--hair);
+}
+.set-item {
+  position: relative;
+  touch-action: pan-x;
+}
+.set-item.lifted {
+  opacity: 0.6;
+}
+.set .song-item .dot {
+  position: relative;
+  border-color: var(--text);
+  background: var(--rail);
+}
+.set .song-item.played .dot {
+  border-color: var(--mute);
+  background: var(--mute);
+}
+.set .song-item.now .dot {
+  background: var(--text);
+  box-shadow:
+    0 0 0 2px var(--rail),
+    0 0 0 4px var(--now);
+}
+.set .song-item.next .dot {
+  border-color: var(--text);
+}
+.set .song-item.played {
+  color: var(--mute);
 }
 .song-item .k {
   font-weight: 700;
@@ -254,13 +341,32 @@ textarea {
 .btn.wide {
   flex: 1;
 }
-.btn:disabled {
-  opacity: 0.45;
+.btn:disabled,
+.fact-btn:disabled {
+  opacity: 0.55;
   cursor: default;
 }
-.btn.on {
-  background: var(--now);
-  color: #121417;
+.btn .ico {
+  width: 15px;
+  height: 15px;
+  margin: -2px 6px -2px -2px;
+  vertical-align: middle;
+}
+.btn.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 24px 12px 20px;
+  font-size: 16px;
+}
+.btn.play svg {
+  width: 16px;
+  height: 16px;
+}
+.btn.play.stop {
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1.5px var(--ghost);
 }
 .icon-btn {
   width: 36px;
@@ -288,12 +394,93 @@ textarea {
   padding: 6px 12px 5px;
   display: flex;
   flex-direction: column;
-  min-width: 70px;
+  min-width: 64px;
 }
-.fact > span {
-  font-size: 11.5px;
+.fact > span:first-child,
+.fact-btn > span {
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--mute);
+}
+.fact-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: transparent;
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  padding: 6px 12px 5px;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+  cursor: pointer;
+}
+.fact-btn:not(:disabled):hover {
+  border-color: var(--mute);
+}
+.select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.fact .select-wrap select {
+  padding-right: 20px;
+}
+.select-wrap svg {
+  position: absolute;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  color: var(--mute);
+  pointer-events: none;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.stepper button {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--raised);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.stepper button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.stepper input {
+  text-align: center;
+}
+/* two halves of one pill: the ring and the divider are the container showing through */
+.segmented {
+  display: inline-flex;
+  gap: 1.5px;
+  padding: 1.5px;
+  border-radius: 999px;
+  background: var(--ghost);
+}
+.segmented button {
+  border: 0;
+  background: var(--ground);
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.segmented button:first-child {
+  border-radius: 999px 0 0 999px;
+}
+.segmented button:last-child {
+  border-radius: 0 999px 999px 0;
+}
+.segmented button:hover {
+  background: var(--raised);
 }
 .fact select,
 .fact input {
@@ -308,7 +495,7 @@ textarea {
   cursor: pointer;
 }
 .fact input {
-  width: 3.2ch;
+  width: 3.4ch;
   cursor: text;
 }
 .fact input::-webkit-inner-spin-button {
@@ -325,15 +512,23 @@ textarea {
   margin-left: 4px;
 }
 .beats i {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: var(--raised);
+  box-shadow: inset 0 0 0 2px var(--ghost);
   transition: background 60ms;
+}
+.beats.live {
+  gap: 10px;
+}
+.beats.live i {
+  width: 30px;
+  height: 30px;
 }
 .beats i.on {
   background: var(--now);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--now) 25%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--now) 25%, transparent);
 }
 .beats i.on.one {
   transform: scale(1.25);
@@ -354,6 +549,12 @@ textarea {
   gap: 24px;
   padding: 24px 40px 12px;
   flex-wrap: wrap;
+}
+.title-block {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-width: 0;
 }
 .song-head h1 {
   font-size: 38px;
@@ -385,9 +586,13 @@ textarea {
   overflow-x: auto;
   overflow-y: hidden;
 }
+.route.compact {
+  margin-top: 0;
+  border-radius: 12px;
+}
 .route-inner {
   position: relative;
-  height: 150px;
+  transition: height 160ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 .route svg {
   position: absolute;
@@ -405,27 +610,53 @@ textarea {
   display: grid;
   place-items: center;
 }
+/* a station is at least 44px to press, whatever its disc */
+.station {
+  min-width: 44px;
+  min-height: 44px;
+}
 .station .disc {
-  width: 22px;
-  height: 22px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: var(--text);
-  border: 4px solid var(--ground);
+  background: var(--ground);
+  border: 4px solid var(--text);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   transition: transform 120ms;
+}
+.route.compact .station .disc {
+  width: 14px;
+  height: 14px;
+  border-width: 3px;
+}
+.route.compact .station.now .disc {
+  width: 20px;
+  height: 20px;
+}
+.route.compact .station .name.below {
+  top: calc(50% + 14px);
+  font-size: 13px;
 }
 .station:hover .disc {
   transform: scale(1.15);
 }
 .station.now .disc {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
+  background: var(--text);
+  color: var(--ground);
   box-shadow:
-    0 0 0 4px var(--rail),
-    0 0 0 7px var(--now);
+    0 0 0 3px var(--rail),
+    0 0 0 6px var(--now);
 }
 .station.now.pulse .disc {
   box-shadow:
-    0 0 0 4px var(--rail),
+    0 0 0 3px var(--rail),
     0 0 0 9px var(--now);
 }
 .station .name {
@@ -436,16 +667,22 @@ textarea {
   pointer-events: none;
 }
 .station .name.below {
-  top: 26px;
+  top: calc(50% + 22px);
+}
+.station .name.start {
+  left: 0;
+}
+.station .name.end {
+  right: 0;
 }
 .station .name.above {
-  bottom: 26px;
+  bottom: calc(50% + 22px);
 }
 .station.now .name.below {
-  top: 34px;
+  top: calc(50% + 28px);
 }
 .station.now .name.above {
-  bottom: 34px;
+  bottom: calc(50% + 28px);
 }
 .station.dragging {
   cursor: grabbing;
@@ -457,10 +694,26 @@ textarea {
 }
 .station.removing .disc {
   background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
 }
-.tools-hint {
-  font-size: 12.5px;
+.drop-zone {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  height: 44px;
+  border: 2px dashed var(--ghost);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 13.5px;
+  font-weight: 700;
   color: var(--mute);
+}
+.drop-zone.over {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 .sheet.dragging,
 .sheet.dragging * {
@@ -468,8 +721,10 @@ textarea {
   cursor: grabbing;
 }
 .menu {
-  position: absolute;
-  z-index: 20;
+  position: fixed;
+  z-index: 45;
+  max-height: calc(100vh - 16px);
+  overflow: auto;
   background: var(--rail);
   border: 1px solid var(--hair);
   border-radius: 12px;
@@ -489,8 +744,25 @@ textarea {
   text-align: left;
   cursor: pointer;
 }
-.menu button:hover {
+.menu button:hover,
+.menu button:focus-visible {
   background: var(--raised);
+  outline: none;
+}
+.menu button.danger {
+  color: var(--danger);
+}
+.menu-label {
+  flex: 1;
+}
+.menu kbd {
+  color: var(--mute);
+}
+.menu-heading {
+  padding: 6px 10px 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--mute);
 }
 .menu hr {
   border: 0;
@@ -520,8 +792,7 @@ textarea {
   padding: 18px 40px 60vh;
 }
 .sheet-cols {
-  columns: 2 600px;
-  column-gap: 56px;
+  column-gap: 64px;
 }
 .sec {
   break-inside: avoid;
@@ -564,6 +835,17 @@ textarea {
   line-height: 1.1;
   padding-top: 4px;
 }
+.word {
+  display: inline-flex;
+  align-items: flex-end;
+}
+/* a line too long for the width wraps with a hanging indent, so it still reads as one line */
+.line {
+  padding-left: 1.2em;
+}
+.line > .word:first-child {
+  margin-left: -1.2em;
+}
 .seg {
   display: inline-flex;
   flex-direction: column;
@@ -601,11 +883,14 @@ textarea {
   cursor: text;
 }
 .editing .ch:hover {
-  background: color-mix(in srgb, var(--now) 30%, transparent);
+  background: color-mix(in srgb, var(--verse) 28%, transparent);
   border-radius: 2px;
 }
 .ch.target {
-  box-shadow: inset 2px 0 0 var(--now);
+  box-shadow: inset 2px 0 0 var(--text);
+}
+.editing .chord:not(:empty) {
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--ink, var(--verse-ink)) 45%, transparent);
 }
 .ghost-chord {
   position: fixed;
@@ -792,7 +1077,7 @@ textarea {
 }
 .tabs button.on {
   color: var(--text);
-  border-bottom-color: var(--now);
+  border-bottom-color: var(--text);
 }
 .dialog-body {
   padding: 18px 22px;
@@ -897,7 +1182,7 @@ textarea {
 .check input {
   width: 17px;
   height: 17px;
-  accent-color: var(--now);
+  accent-color: var(--press);
 }
 .note.busy {
   display: flex;
@@ -910,7 +1195,7 @@ textarea {
   height: 15px;
   border-radius: 50%;
   border: 2px solid var(--hair);
-  border-top-color: var(--now);
+  border-top-color: var(--text);
   animation: spin 0.8s linear infinite;
   flex: none;
 }
@@ -926,8 +1211,10 @@ textarea {
 }
 .note.warn {
   color: var(--text);
-  border-left: 3px solid var(--now);
-  padding-left: 10px;
+  background: color-mix(in srgb, var(--now) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--now-ink) 40%, transparent);
+  border-radius: 8px;
+  padding: 8px 12px;
 }
 .preview.pending {
   opacity: 0.55;
@@ -972,6 +1259,7 @@ textarea {
   font-weight: 700;
   color: var(--mute);
 }
+.preview-grid select,
 .preview-grid input {
   background: var(--ground);
   border: 1px solid var(--hair);
@@ -1030,7 +1318,8 @@ textarea {
     z-index: 24;
     background: rgba(8, 10, 12, 0.45);
   }
-  .menu-toggle {
+  .menu-toggle,
+  .drawer-close {
     display: grid;
   }
   .song-head,
@@ -1049,11 +1338,16 @@ textarea {
 }
 
 /* playing: the stage view, full screen, following the beat */
+/* the count-in has its own space, so nothing moves when it appears */
 .count-in {
   font-weight: 800;
-  color: var(--now);
-  font-size: 14px;
-  min-width: 82px;
+  color: var(--now-ink);
+  font-size: 15px;
+  width: 92px;
+  text-align: center;
+}
+.main:not(.playing) .count-in {
+  display: none;
 }
 body.stage .app {
   grid-template-columns: 1fr;
@@ -1066,7 +1360,22 @@ body.stage .drawer-scrim {
 }
 body.stage .sheet-cols {
   columns: 1;
-  max-width: 1100px;
+}
+body.stage .song-head {
+  padding-top: 14px;
+  padding-bottom: 10px;
+  align-items: center;
+}
+body.stage .song-head h1 {
+  font-size: 30px;
+}
+body.stage .song-head .by {
+  margin-top: 4px;
+}
+.next-song {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .sheet.following .line {
   opacity: 0.55;
@@ -1099,4 +1408,127 @@ body.stage .sheet-cols {
 .chord.playing {
   padding: 0 0.25em;
   margin: 0 0.2em 0 -0.25em;
+}
+
+/* the undo notice */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 8px 8px 18px;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--hair);
+  font-weight: 700;
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.45);
+  animation: toast-in 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+
+/* the guide */
+.dialog.help {
+  width: min(720px, calc(100vw - 40px));
+}
+.guide h3 {
+  margin: 18px 0 2px;
+  font-size: 17px;
+  font-weight: 800;
+}
+.guide h3:first-child {
+  margin-top: 0;
+}
+.guide p,
+.guide li {
+  margin: 0;
+  line-height: 1.55;
+  max-width: 68ch;
+}
+.guide ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.guide li + li {
+  margin-top: 4px;
+}
+
+/* a file to read */
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 40px 20px;
+  border: 2px dashed var(--ghost);
+  border-radius: 14px;
+  cursor: pointer;
+  text-align: center;
+}
+.drop:hover {
+  border-color: var(--mute);
+}
+.drop input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.dialog.import {
+  min-height: min(640px, calc(100vh - 60px));
+}
+.dialog.import .dialog-body {
+  flex: 1;
+}
+
+.drawer-close {
+  display: none;
+  margin-left: auto;
+}
+
+/* touch screens: everything pressable is at least 44px */
+@media (pointer: coarse) {
+  .btn.small,
+  .segmented button {
+    min-height: 44px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .icon-btn,
+  .stepper button {
+    width: 44px;
+    height: 44px;
+  }
+  .fact,
+  .fact-btn {
+    min-height: 56px;
+  }
+  .song-item {
+    min-height: 52px;
+  }
+  .menu button {
+    min-height: 44px;
+  }
+}
+
+/* the song-list button on tablets: big enough to hit from the stand, level with the title */
+.icon-btn.menu-toggle {
+  width: 48px;
+  height: 48px;
+  margin: -4px 2px 0 -10px;
+  color: var(--text);
+}
+.icon-btn.menu-toggle svg {
+  width: 30px;
+  height: 30px;
 }

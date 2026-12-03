@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { HelpDialog } from "./Help";
 import { ImportDialog } from "./ImportDialog";
 import { SongScreen } from "./SongScreen";
 import { transposeKey } from "./chords";
 import { useLibrary } from "./store";
-import { SearchInput } from "./ui";
+import { SearchInput, Toast } from "./ui";
+import type { Song } from "./song";
 
 type Theme = "dark" | "light";
 
@@ -17,7 +19,9 @@ function Logo() {
 }
 
 export function App() {
-  const { songs, add, update, remove } = useLibrary();
+  const { songs, set, add, update, remove, setSet, undo, redo, notice, clearNotice } = useLibrary();
+  const [help, setHelp] = useState(false);
+  const search = useRef<HTMLInputElement>(null);
   const [openId, setOpenId] = useState<string | null>(() => localStorage.getItem("songloft.open"));
   const [filter, setFilter] = useState("");
   const [importing, setImporting] = useState(false);
@@ -35,14 +39,60 @@ export function App() {
     if (openId) localStorage.setItem("songloft.open", openId);
   }, [openId]);
 
+  // ⌘Z and ⇧⌘Z undo and redo (in a text box they're the box's own); / or ⌘K goes to the search;
+  // ? opens the guide.
+  useEffect(() => {
+    const keys = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      const typing = !!t.closest?.("input, textarea, select, [contenteditable]");
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key.toLowerCase() === "z" && !typing) {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+      } else if ((mod && e.key.toLowerCase() === "k") || (e.key === "/" && !typing)) {
+        e.preventDefault();
+        setDrawer(true);
+        search.current?.focus();
+      } else if (e.key === "?" && !typing) {
+        e.preventDefault();
+        setHelp(true);
+      }
+    };
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  }, [undo, redo]);
+
   const sorted = useMemo(() => [...songs].sort((a, b) => a.title.localeCompare(b.title)), [songs]);
   const shown = sorted.filter((s) => `${s.title} ${s.artist}`.toLowerCase().includes(filter.toLowerCase()));
   const open = songs.find((s) => s.id === openId) ?? sorted[0];
+  const setSongs = set.map((id) => songs.find((s) => s.id === id)).filter((s): s is Song => !!s);
+  const at = open ? set.indexOf(open.id) : -1;
+  const nextInSet = at >= 0 ? setSongs[at + 1] : undefined;
+  const openSong = (id: string) => {
+    setOpenId(id);
+    setDrawer(false);
+  };
+
+  const songButton = (s: Song, state?: "played" | "now" | "next" | "later") => (
+    <button key={s.id} className={`song-item${open?.id === s.id ? " on" : ""}${state ? ` ${state}` : ""}`} onClick={() => openSong(s.id)}>
+      <span className="dot" />
+      <span>
+        {s.title}
+        <small>
+          {s.bpm ? `${s.bpm} BPM · ` : ""}
+          {s.beats}/{s.beats === 6 ? 8 : 4}
+          {s.transpose ? ` · from ${s.key}` : ""}
+        </small>
+      </span>
+      <span className="k">{transposeKey(s.key, s.transpose)}</span>
+    </button>
+  );
 
   const menuButton = (
     <button className="icon-btn menu-toggle" aria-label="Songs" data-tip="Your songs" onClick={() => setDrawer(true)}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-        <path d="M4 7h16M4 12h16M4 17h16" />
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+        <path d="M4 6.5h16M4 12h16M4 17.5h16" />
       </svg>
     </button>
   );
@@ -55,40 +105,37 @@ export function App() {
           <div className="brand">
             <Logo />
             Songloft
+            <button className="icon-btn drawer-close" aria-label="Close the song list" onClick={() => setDrawer(false)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
           </div>
           <SearchInput
+            ref={search}
             className="search"
             value={filter}
             onChange={setFilter}
             placeholder="Search your songs"
             aria-label="Search your songs"
+            data-tip="Search your songs"
+            data-key="/"
           />
         </div>
         <div className="songs">
-          <div className="group">
-            Library · {songs.length} {songs.length === 1 ? "song" : "songs"}
-          </div>
-          {shown.map((s) => (
-            <button
-              key={s.id}
-              className={`song-item${open?.id === s.id ? " on" : ""}`}
-              onClick={() => {
-                setOpenId(s.id);
-                setDrawer(false);
-              }}
-            >
-              <span className="dot" />
-              <span>
-                {s.title}
-                <small>
-                  {s.bpm ? `${s.bpm} BPM · ` : ""}
-                  {s.beats}/{s.beats === 6 ? 8 : 4}
-                  {s.transpose ? ` · from ${s.key}` : ""}
-                </small>
-              </span>
-              <span className="k">{transposeKey(s.key, s.transpose)}</span>
-            </button>
-          ))}
+          {setSongs.length > 0 && !filter && (
+            <SetList
+              songs={setSongs}
+              openId={open?.id ?? null}
+              button={songButton}
+              onReorder={(ids) => setSet(ids, "Set reordered")}
+              onClear={() => setSet([], "Set cleared")}
+            />
+          )}
+          <h2 className="group">
+            Library <span>{songs.length}</span>
+          </h2>
+          {shown.map((s) => songButton(s))}
           {shown.length === 0 && (
             <p className="note" style={{ padding: "8px 12px" }}>
               No songs match “{filter}”.
@@ -98,6 +145,19 @@ export function App() {
         <div className="rail-foot">
           <button className="btn wide" onClick={() => setImporting(true)}>
             Add a song
+          </button>
+          <button
+            className="icon-btn"
+            aria-label="How to use Songloft"
+            data-tip="How to use Songloft"
+            data-key="?"
+            onClick={() => setHelp(true)}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6" />
+              <circle cx="12" cy="17" r="0.6" fill="currentColor" />
+            </svg>
           </button>
           <button
             className="icon-btn"
@@ -123,11 +183,18 @@ export function App() {
           key={open.id}
           song={open}
           onChange={update}
-          onDelete={() => {
-            remove(open.id);
-            setOpenId(null);
-          }}
+          onDelete={() => remove(open.id)}
           menuButton={menuButton}
+          inSet={set.includes(open.id)}
+          onToggleSet={() =>
+            set.includes(open.id)
+              ? setSet(
+                  set.filter((id) => id !== open.id),
+                  "Taken out of today's set",
+                )
+              : setSet([...set, open.id], "Added to today's set")
+          }
+          next={nextInSet ? { title: nextInSet.title, open: () => openSong(nextInSet.id) } : null}
         />
       ) : (
         <main className="main">
@@ -137,6 +204,8 @@ export function App() {
           </div>
         </main>
       )}
+      {help && <HelpDialog onClose={() => setHelp(false)} />}
+      {notice && <Toast key={notice.n} n={notice.n} text={notice.label} onUndo={() => undo()} onDone={clearNotice} />}
       {importing && (
         <ImportDialog
           onClose={() => setImporting(false)}
@@ -147,5 +216,84 @@ export function App() {
         />
       )}
     </div>
+  );
+}
+
+/** Today's set, in the order it's played: done, now, next, and the rest, as stations on a line.
+ *  Drag a song up or down to move it. */
+function SetList({
+  songs,
+  openId,
+  button,
+  onReorder,
+  onClear,
+}: {
+  songs: Song[];
+  openId: string | null;
+  button: (s: Song, state: "played" | "now" | "next" | "later") => React.ReactNode;
+  onReorder: (ids: string[]) => void;
+  onClear: () => void;
+}) {
+  const at = songs.findIndex((s) => s.id === openId);
+  // A press becomes a drag only once it has moved, so a plain click still opens the song.
+  const [drag, setDrag] = useState<{ from: number; to: number; y: number; h: number; moved: boolean } | null>(null);
+  const dragged = useRef(false);
+  const shown = [...songs];
+  if (drag?.moved) shown.splice(drag.to, 0, shown.splice(drag.from, 1)[0]);
+  const state = (i: number) => (at < 0 ? "later" : i < at ? "played" : i === at ? "now" : i === at + 1 ? "next" : "later");
+  return (
+    <section className="set" aria-label="Today's set">
+      <h2 className="group">
+        Today's set <span>{songs.length}</span>
+        <button className="link" onClick={onClear} data-tip="Empty today's set; the songs stay in the library">
+          Clear
+        </button>
+      </h2>
+      <div className="set-line">
+        {shown.map((s) => {
+          const i = songs.indexOf(s);
+          return (
+            <div
+              key={s.id}
+              className={`set-item${drag?.moved && drag.from === i ? " lifted" : ""}`}
+              onPointerDown={(e) => {
+                if (e.button !== 0) return;
+                setDrag({ from: i, to: i, y: e.clientY, h: (e.currentTarget as HTMLElement).offsetHeight, moved: false });
+              }}
+              onPointerMove={(e) => {
+                if (!drag || !e.buttons) return;
+                const dy = e.clientY - drag.y;
+                if (!drag.moved && Math.abs(dy) < 6) return;
+                if (!drag.moved) (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+                const to = Math.min(songs.length - 1, Math.max(0, drag.from + Math.round(dy / drag.h)));
+                setDrag({ ...drag, to, moved: true });
+              }}
+              onPointerUp={() => {
+                dragged.current = !!drag?.moved;
+                if (drag?.moved && drag.to !== drag.from) onReorder(shown.map((x) => x.id));
+                setDrag(null);
+              }}
+              onClickCapture={(e) => {
+                // The click that ends a drag doesn't open the song.
+                if (dragged.current) e.stopPropagation();
+                dragged.current = false;
+              }}
+              onPointerCancel={() => setDrag(null)}
+              onKeyDown={(e) => {
+                if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+                e.preventDefault();
+                const to = i + (e.key === "ArrowUp" ? -1 : 1);
+                if (to < 0 || to >= songs.length) return;
+                const ids = songs.map((x) => x.id);
+                [ids[i], ids[to]] = [ids[to], ids[i]];
+                onReorder(ids);
+              }}
+            >
+              {button(s, state(i))}
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

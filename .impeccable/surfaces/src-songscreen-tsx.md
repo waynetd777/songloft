@@ -15,7 +15,9 @@ Constraints: legible at arm's length; portrait and landscape tablets; dark for t
 
 Chosen direction: Midnight Line (catalog world wayfinding-cartography-signage-midnight-transit-diagram), Graphite palette for dark and Porcelain for light. Memorable moment: the arrangement drawn as a metro line that you drag stations along to reroute the song, with the station you're on lit on the beat.
 
-Unresolved: set lists' own screen; tablet portrait layout of the map; bridge and tag line colours; edit-mode chord dragging details.
+Decided in build (2026-12-05): bridge is green and pre-chorus violet, intro, outro and tag slate; amber is not used for a line, because it reads as the yellow "now" marker. Yellow marks only the current station, the current section, the playing chord, the beat and today's current song; focus rings, toggles and tabs use the text colour. Primary buttons are the route blue in Graphite and navy in Porcelain. While playing, the map becomes a strip with the bar count under the current station, and the header keeps only the key, the beat and Stop. Today's set is in the rail, above the library.
+
+Unresolved: set lists' own screen (sets beyond today's); edit-mode chord dragging details.
 
 ## Direction contract
 

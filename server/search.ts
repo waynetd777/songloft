@@ -62,6 +62,24 @@ function realUrl(href: string): string | null {
   }
 }
 
+// Site names and labels a result's title carries besides the song: "… (Chords) - Ultimate-Guitar.Com".
+const SITE_WORDS =
+  /ultimate[- ]?guitar(\.com)?|worship ?chords|worship together|pnwchords|e-chords|psalmnote|chordie|cifra club|chords easy|guitaretab|reawaken hymns|essential worship/i;
+
+/** A result's title as a song name: the site name and "(Chords)" taken off, and "Artist - Title" turned round. */
+export function cleanTitle(raw: string): string {
+  // Site names after a spaced separator at the end: " - Ultimate-Guitar.Com", " | E-CHORDS".
+  const parts = raw.split(/\s+[-|–—·]\s+/);
+  while (parts.length > 1 && (SITE_WORDS.test(parts[parts.length - 1]) || /^ver(sion)? ?\d+$/i.test(parts[parts.length - 1]))) parts.pop();
+  const t = parts
+    .join(" - ")
+    .replace(/\s*\((chords?|acordes|tabs?|ver(sion)? ?\d+)\)/gi, "")
+    .replace(/\s+(chords?(\s*(&|and)\s*lyrics)?|lyrics and chords|tabs?)\b/gi, "")
+    .replace(/\s+-\s+ver(sion)? ?\d+$/i, "")
+    .trim();
+  return t || raw;
+}
+
 function rank(site: string): number {
   const i = CHORD_SITES.findIndex((s) => site === s || site.endsWith("." + s));
   return i < 0 ? CHORD_SITES.length : i;
@@ -121,10 +139,12 @@ export async function searchChords(query: string): Promise<Hit[]> {
     if (SKIP.some((s) => host.includes(s)) || /\.pdf($|\?)/i.test(url)) continue;
     // Ultimate Guitar's paid "Pro" and "Official" versions aren't readable.
     if (host.endsWith("ultimate-guitar.com") && !/\/tab\//.test(url)) continue;
+    // Translated copies of a site ("es.ultimate-guitar.com") hold the same sheet with foreign labels.
+    if (/^(es|de|fr|pt|it|ru|pl|ja|ko|zh)\./.test(host)) continue;
     seen.add(url);
     const snippet = decode(block.match(/class="result__snippet"[^>]*>([\s\S]*?)<\/a>/)?.[1] ?? "");
     const kind = /-chords-\d+|\/chords?\b|chords/i.test(url) ? "chords" : /-tabs?-\d+|\/tabs?\//i.test(url) ? "tab" : "page";
-    hits.push({ title: decode(a[2]), url, site: host, snippet, kind });
+    hits.push({ title: cleanTitle(decode(a[2])), url, site: host, snippet, kind });
   }
   // Chord sheets before tabs, and known chord sites before the rest; otherwise the search's order.
   return hits

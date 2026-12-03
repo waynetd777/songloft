@@ -9,8 +9,10 @@ import {
   useRef,
   useState,
   type InputHTMLAttributes,
+  type Ref,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 
 // --- Dialogs -----------------------------------------------------------------------------------
 
@@ -107,10 +109,14 @@ export function DialogHost({ children }: { children: ReactNode }) {
           onClose={() => answer(false)}
           foot={
             <>
-              <button className="btn ghost" onClick={() => answer(false)}>
+              <button className="btn ghost" data-autofocus={pending.danger ? true : undefined} onClick={() => answer(false)}>
                 Cancel
               </button>
-              <button className={`btn${pending.danger ? " danger" : ""}`} data-autofocus onClick={() => answer(true)}>
+              <button
+                className={`btn${pending.danger ? " danger" : ""}`}
+                data-autofocus={pending.danger ? undefined : true}
+                onClick={() => answer(true)}
+              >
                 {pending.ok}
               </button>
             </>
@@ -125,6 +131,111 @@ export function DialogHost({ children }: { children: ReactNode }) {
 
 export const useConfirm = () => useContext(ConfirmContext);
 
+// --- Menus -------------------------------------------------------------------------------------
+
+export type MenuItem =
+  { label: string; onSelect: () => void; swatch?: string; danger?: boolean; hint?: string } | { separator: true } | { heading: string };
+
+/** A menu at a point on the screen, drawn over everything (so a panel's edge never cuts it off) and
+ *  kept inside the window. Arrow keys move through it; Esc or a press outside closes it. */
+export function Menu({ x, y, items, onClose, label }: { x: number; y: number; items: MenuItem[]; onClose: () => void; label: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const r = el.getBoundingClientRect();
+    const left = Math.max(8, Math.min(x, window.innerWidth - r.width - 8));
+    // Below the point if it fits, otherwise above it, otherwise as high as the window allows.
+    const top = y + r.height + 8 <= window.innerHeight ? y : Math.max(8, Math.min(y - r.height, window.innerHeight - r.height - 8));
+    el.style.left = `${left}px`;
+    el.style.top = `${top}px`;
+    el.querySelector<HTMLElement>("button")?.focus();
+  }, [x, y]);
+
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    const outside = (e: PointerEvent) => !box.current?.contains(e.target as Node) && close.current();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        close.current();
+      }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        e.stopPropagation();
+        const all = [...box.current!.querySelectorAll<HTMLElement>("button")];
+        const i = all.indexOf(document.activeElement as HTMLElement);
+        all[(i + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length]?.focus();
+      }
+    };
+    window.addEventListener("pointerdown", outside, true);
+    window.addEventListener("keydown", key, true);
+    return () => {
+      window.removeEventListener("pointerdown", outside, true);
+      window.removeEventListener("keydown", key, true);
+      if (before?.isConnected) before.focus();
+    };
+  }, []);
+
+  return createPortal(
+    <div className="menu" role="menu" aria-label={label} ref={box} style={{ left: x, top: y }}>
+      {items.map((it, i) =>
+        "separator" in it ? (
+          <hr key={i} />
+        ) : "heading" in it ? (
+          <div key={i} className="menu-heading">
+            {it.heading}
+          </div>
+        ) : (
+          <button
+            key={i}
+            role="menuitem"
+            className={it.danger ? "danger" : undefined}
+            onClick={() => {
+              close.current();
+              it.onSelect();
+            }}
+          >
+            {it.swatch && <span className="swatch" style={{ background: it.swatch }} />}
+            <span className="menu-label">{it.label}</span>
+            {it.hint && <kbd>{it.hint}</kbd>}
+          </button>
+        ),
+      )}
+    </div>,
+    document.body,
+  );
+}
+
+/** Where to open a menu for a button: just under it, lined up with its left edge. */
+export function below(el: Element): { x: number; y: number } {
+  const r = el.getBoundingClientRect();
+  return { x: r.left, y: r.bottom + 6 };
+}
+
+// --- Notices -------------------------------------------------------------------------------------
+
+/** A short message at the bottom of the window, with Undo, for a change made by a slip of the finger
+ *  as easily as on purpose. It goes after a few seconds. */
+export function Toast({ text, n, onUndo, onDone }: { text: string; n: number; onUndo: () => void; onDone: () => void }) {
+  const done = useRef(onDone);
+  done.current = onDone;
+  useEffect(() => {
+    const t = window.setTimeout(() => done.current(), 6000);
+    return () => clearTimeout(t);
+  }, [n]);
+  return (
+    <div className="toast" role="status">
+      <span>{text}</span>
+      <button className="btn small" onClick={onUndo} data-tip="Put it back" data-key="⌘Z">
+        Undo
+      </button>
+    </div>
+  );
+}
+
 // --- Search boxes ------------------------------------------------------------------------------
 
 type SearchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> & {
@@ -132,11 +243,17 @@ type SearchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChan
   onChange: (value: string) => void;
   /** Also called when the box is cleared, for anything that goes with what was typed (results). */
   onClear?: () => void;
+  ref?: Ref<HTMLInputElement>;
 };
 
 /** A text box with an × that clears it; Esc clears it too, while there's something in it. */
-export function SearchInput({ value, onChange, onClear, className, ...rest }: SearchProps) {
+export function SearchInput({ value, onChange, onClear, className, ref, ...rest }: SearchProps) {
   const input = useRef<HTMLInputElement>(null);
+  const setRef = (el: HTMLInputElement | null) => {
+    input.current = el;
+    if (typeof ref === "function") ref(el);
+    else if (ref) ref.current = el;
+  };
   const clear = () => {
     onChange("");
     onClear?.();
@@ -145,7 +262,7 @@ export function SearchInput({ value, onChange, onClear, className, ...rest }: Se
   return (
     <span className={`clearable${className ? ` ${className}` : ""}`}>
       <input
-        ref={input}
+        ref={setRef}
         {...rest}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -187,6 +304,8 @@ export function Tips() {
     let timer = 0;
     let shownAt = 0;
     let current: HTMLElement | null = null;
+    // A control just pressed shows no tooltip again until the pointer has been somewhere else.
+    let pressed: HTMLElement | null = null;
     const find = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>("[data-tip]") : null);
     const show = (el: HTMLElement) => {
       const text = el.dataset.tip;
@@ -203,6 +322,8 @@ export function Tips() {
       setTip(null);
     };
     const enter = (el: HTMLElement | null, now: boolean) => {
+      if (el !== pressed) pressed = null;
+      if (el && (el === pressed || document.body.classList.contains("stage"))) el = null;
       if (el === current) return;
       clearTimeout(timer);
       current = el;
@@ -219,7 +340,11 @@ export function Tips() {
       if (el?.matches(":focus-visible")) enter(el, true);
     };
     window.addEventListener("pointerover", over);
-    window.addEventListener("pointerdown", hide, true);
+    const press = (e: PointerEvent) => {
+      pressed = find(e.target);
+      hide();
+    };
+    window.addEventListener("pointerdown", press, true);
     window.addEventListener("focusin", focus);
     window.addEventListener("focusout", hide);
     window.addEventListener("scroll", hide, true);
@@ -229,7 +354,7 @@ export function Tips() {
     return () => {
       clearTimeout(timer);
       window.removeEventListener("pointerover", over);
-      window.removeEventListener("pointerdown", hide, true);
+      window.removeEventListener("pointerdown", press, true);
       window.removeEventListener("focusin", focus);
       window.removeEventListener("focusout", hide);
       window.removeEventListener("scroll", hide, true);
