@@ -13,6 +13,10 @@ With **Tidy with Claude** ticked, Claude then cleans up what was read: it takes 
 
 Before adding, check the title, artist, key and tempo. **Show the sheet** shows the whole song. The tempo is looked up on SongBPM (or Deezer) when the source has none. These often count slow songs at double time: if it feels twice as fast as the recording, press **Halve**.
 
+## Find a song in your library
+
+Type in **Search your songs** at the top of the list. Press × or Esc to clear it. This works in every search box.
+
 ## Get help on a control
 
 Rest the pointer on a control to see what it does, and its shortcut if it has one.

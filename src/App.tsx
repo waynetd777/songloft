@@ -3,6 +3,7 @@ import { ImportDialog } from "./ImportDialog";
 import { SongScreen } from "./SongScreen";
 import { transposeKey } from "./chords";
 import { useLibrary } from "./store";
+import { SearchInput } from "./ui";
 
 type Theme = "dark" | "light";
 
@@ -55,10 +56,10 @@ export function App() {
             <Logo />
             Songloft
           </div>
-          <input
+          <SearchInput
             className="search"
             value={filter}
-            onChange={(e) => setFilter(e.target.value)}
+            onChange={setFilter}
             placeholder="Search your songs"
             aria-label="Search your songs"
           />

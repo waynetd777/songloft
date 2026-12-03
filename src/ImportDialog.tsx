@@ -7,7 +7,7 @@ import { pageText, parseChordPro, parseLyrics, parsePage, parseText, toChordPro,
 import { KIND_COLOUR } from "./RouteMap";
 import { fromDraft } from "./store";
 import type { Song } from "./song";
-import { Dialog } from "./ui";
+import { Dialog, SearchInput } from "./ui";
 
 type Tab = "find" | "link" | "lyrics" | "paste";
 type Props = { onClose: () => void; onAdd: (song: Song) => void };
@@ -145,7 +145,14 @@ export function ImportDialog({ onClose, onAdd }: Props) {
         if (query.trim()) onSubmit();
       }}
     >
-      <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={placeholder} aria-label="Song to look for" />
+      <SearchInput
+        autoFocus
+        value={query}
+        onChange={setQuery}
+        onClear={() => (tab === "find" ? setSongHits(null) : setLyricHits(null))}
+        placeholder={placeholder}
+        aria-label="Song to look for"
+      />
       <button className="btn" disabled={!!busy || !query.trim()}>
         Search
       </button>

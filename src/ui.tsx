@@ -1,6 +1,16 @@
 // Shared pieces: the dialog shell every dialog uses, a confirm dialog in place of the browser's, and
 // tooltips. A tooltip is any element's data-tip (with data-key for its shortcut); one <Tips /> shows them.
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type InputHTMLAttributes,
+  type ReactNode,
+} from "react";
 
 // --- Dialogs -----------------------------------------------------------------------------------
 
@@ -27,6 +37,9 @@ export function Dialog({ title, onClose, children, foot, className, role = "dial
     if (!el.contains(document.activeElement)) (el.querySelector<HTMLElement>("[autofocus], [data-autofocus]") ?? el).focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // Esc in a search box with something in it clears the box first (SearchInput does that).
+        const t = e.target;
+        if (t instanceof HTMLInputElement && t.closest(".clearable") && t.value) return;
         e.stopPropagation();
         close.current();
       }
@@ -111,6 +124,50 @@ export function DialogHost({ children }: { children: ReactNode }) {
 }
 
 export const useConfirm = () => useContext(ConfirmContext);
+
+// --- Search boxes ------------------------------------------------------------------------------
+
+type SearchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> & {
+  value: string;
+  onChange: (value: string) => void;
+  /** Also called when the box is cleared, for anything that goes with what was typed (results). */
+  onClear?: () => void;
+};
+
+/** A text box with an × that clears it; Esc clears it too, while there's something in it. */
+export function SearchInput({ value, onChange, onClear, className, ...rest }: SearchProps) {
+  const input = useRef<HTMLInputElement>(null);
+  const clear = () => {
+    onChange("");
+    onClear?.();
+    input.current?.focus();
+  };
+  return (
+    <span className={`clearable${className ? ` ${className}` : ""}`}>
+      <input
+        ref={input}
+        {...rest}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && value) {
+            e.preventDefault();
+            e.stopPropagation();
+            clear();
+          }
+          rest.onKeyDown?.(e);
+        }}
+      />
+      {value && (
+        <button type="button" className="clear" aria-label="Clear" data-tip="Clear" data-key="Esc" onClick={clear}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <path d="M8 8l8 8M16 8l-8 8" />
+          </svg>
+        </button>
+      )}
+    </span>
+  );
+}
 
 // --- Tooltips ----------------------------------------------------------------------------------
 
