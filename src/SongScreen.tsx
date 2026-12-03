@@ -1,0 +1,158 @@
+// One song: its key and tempo, the route of its arrangement, and the sheet.
+import { useEffect, useState } from "react";
+import { interval, KEYS, parseKey, transposeKey } from "./chords";
+import { tapTempo, useMetronome } from "./metronome";
+import { RouteMap } from "./RouteMap";
+import { Sheet } from "./Sheet";
+import type { Song } from "./song";
+
+type Props = { song: Song; onChange: (song: Song) => void; onDelete: () => void; menuButton: React.ReactNode };
+
+export function SongScreen({ song, onChange, onDelete, menuButton }: Props) {
+  const [current, setCurrent] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [click, setClick] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [size, setSize] = useState(25);
+  const [taps, setTaps] = useState<number[]>([]);
+  const [addRequest, setAddRequest] = useState(0);
+  const beat = useMetronome(song.bpm, song.beats, playing, click);
+
+  useEffect(() => {
+    setCurrent(0);
+    setPlaying(false);
+    setEditing(false);
+  }, [song.id]);
+
+  // Space starts and stops the beat; the arrow keys go to the next or previous section.
+  useEffect(() => {
+    const keys = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.closest("input, textarea, select, [contenteditable]")) return;
+      if (e.key === " " && !t.closest("button")) {
+        e.preventDefault();
+        setPlaying((p) => !p);
+      } else if (e.key === "PageDown" || (e.key === "ArrowDown" && !t.closest(".station"))) {
+        e.preventDefault();
+        setCurrent((c) => Math.min(song.order.length - 1, c + 1));
+      } else if (e.key === "PageUp" || (e.key === "ArrowUp" && !t.closest(".station"))) {
+        e.preventDefault();
+        setCurrent((c) => Math.max(0, c - 1));
+      }
+    };
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  }, [song.order.length]);
+
+  const minor = parseKey(song.key)?.minor ?? false;
+  const played = transposeKey(song.key, song.transpose);
+  const keyChoices = KEYS.map((k) => transposeKey(k + (minor ? "m" : ""), 0));
+  const setKey = (k: string) => onChange({ ...song, transpose: interval(song.key, k) });
+
+  const tap = () => {
+    const now = performance.now();
+    const recent = [...taps.filter((t) => now - t < 3000), now];
+    setTaps(recent);
+    const bpm = tapTempo(recent);
+    if (bpm) onChange({ ...song, bpm });
+  };
+
+  return (
+    <main className="main">
+      <header className="song-head">
+        <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+          {menuButton}
+          <div>
+            <h1>{song.title}</h1>
+            <div className="by">{song.artist || "Unknown artist"}</div>
+          </div>
+        </div>
+        <div className="controls">
+          <label className="fact">
+            <span>Key</span>
+            <select value={played} onChange={(e) => setKey(e.target.value)} aria-label="Key">
+              {keyChoices.map((k) => (
+                <option key={k} value={k}>
+                  {k}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="btn ghost" disabled={song.transpose === 0} onClick={() => onChange({ ...song, transpose: 0 })}>
+            Back to {song.key}
+          </button>
+          <label className="fact">
+            <span>Tempo</span>
+            <input
+              inputMode="numeric"
+              value={song.bpm ?? ""}
+              placeholder="–"
+              aria-label="Tempo in beats per minute"
+              onChange={(e) => onChange({ ...song, bpm: Math.min(300, parseInt(e.target.value) || 0) || null })}
+            />
+          </label>
+          <label className="fact">
+            <span>Time</span>
+            <select value={song.beats} onChange={(e) => onChange({ ...song, beats: Number(e.target.value) })} aria-label="Beats in a bar">
+              {[2, 3, 4, 6].map((b) => (
+                <option key={b} value={b}>
+                  {b}/{b === 6 ? 8 : 4}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="btn ghost small" onClick={tap} title="Tap along to set the tempo">
+            Tap
+          </button>
+          <button className={`btn${playing ? " on" : ""}`} disabled={!song.bpm} onClick={() => setPlaying((p) => !p)}>
+            {playing ? "Stop" : "Play"}
+          </button>
+          <div className="beats" aria-hidden="true">
+            {Array.from({ length: song.beats }, (_, i) => (
+              <i key={i} className={`${beat === i ? "on" : ""}${i === 0 ? " one" : ""}`} />
+            ))}
+          </div>
+        </div>
+      </header>
+      <RouteMap
+        addRequest={addRequest}
+        song={song}
+        current={current}
+        pulse={playing && beat === 0}
+        onSelect={setCurrent}
+        onOrder={(order) => onChange({ ...song, order })}
+      />
+      <div className="controls sheet-tools">
+        <button className={`btn small${click ? " on" : " ghost"}`} onClick={() => setClick((c) => !c)} aria-pressed={click}>
+          Click {click ? "on" : "off"}
+        </button>
+        <button className={`btn small${editing ? " on" : " ghost"}`} onClick={() => setEditing((v) => !v)} aria-pressed={editing}>
+          {editing ? "Done editing" : "Edit chords"}
+        </button>
+        <button className="btn ghost small" onClick={() => setSize((s) => Math.max(16, s - 2))} aria-label="Smaller text">
+          A−
+        </button>
+        <button className="btn ghost small" onClick={() => setSize((s) => Math.min(44, s + 2))} aria-label="Larger text">
+          A+
+        </button>
+        <button className="btn ghost small" onClick={() => setAddRequest((n) => n + 1)}>
+          Add a section
+        </button>
+        <span className="tools-hint">Drag a station to move it, or down to take it out. Drag a chord to move it.</span>
+        <span style={{ flex: 1 }} />
+        <button
+          className="btn ghost small"
+          style={{ color: "var(--danger)" }}
+          onClick={() => window.confirm(`Delete “${song.title}” from the library?`) && onDelete()}
+        >
+          Delete song
+        </button>
+      </div>
+      {song.order.length ? (
+        <Sheet song={song} current={current} editing={editing} size={size} onChange={onChange} onCurrent={setCurrent} />
+      ) : (
+        <div className="empty">This song has no sections in its order. Use Add a section on the route above.</div>
+      )}
+    </main>
+  );
+}

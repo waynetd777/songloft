@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+import { isChordLine, parseChordPro, parseLyrics, parsePage, parseText } from "../src/parse";
+import { SAMPLES } from "../src/samples";
+
+const labels = (d: { sections: { id: string; label: string }[]; order: string[] }) =>
+  d.order.map((id) => d.sections.find((s) => s.id === id)!.label);
+
+describe("parsing", () => {
+  it("spots chord lines", () => {
+    expect(isChordLine("G          G7       C       G")).toBe(true);
+    expect(isChordLine("| G  D | Em  C |")).toBe(true);
+    expect(isChordLine("Amazing grace how sweet")).toBe(false);
+  });
+
+  it("reads ChordPro, repeating {chorus}", () => {
+    const d = parseChordPro(SAMPLES[0]);
+    expect(d.title).toBe("It Is Well with My Soul");
+    expect(d.key).toBe("C");
+    expect(d.bpm).toBe(72);
+    expect(labels(d)).toEqual(["Verse 1", "Refrain", "Verse 2", "Refrain", "Verse 3", "Refrain", "Verse 4", "Refrain"]);
+    const v1 = d.sections[0].lines[0];
+    expect(v1.text).toBe("When peace like a river attendeth my way,");
+    expect(v1.chords.map((c) => [c.at, c.chord])).toEqual([
+      [5, "C"],
+      [18, "F"],
+      [26, "C"],
+      [37, "G"],
+    ]);
+  });
+
+  it("reads chords written over the words", () => {
+    const d = parseText(`Amazing Grace - John Newton
+
+[Verse 1]
+G          G7       C       G
+Amazing grace, how sweet the sound
+         Em        D
+That saved a wretch like me
+
+[Chorus]
+C              G
+Praise the Lord
+
+[Verse 2]
+G
+'Twas grace
+
+[Chorus]`);
+    expect(d.title).toBe("Amazing Grace");
+    expect(d.artist).toBe("John Newton");
+    expect(d.key).toBe("G");
+    expect(labels(d)).toEqual(["Verse 1", "Chorus", "Verse 2", "Chorus"]);
+    expect(d.sections[0].lines[0].chords.map((c) => c.at)).toEqual([0, 11, 20, 28]);
+  });
+
+  it("finds the chorus in plain lyrics", () => {
+    const d = parseLyrics("one\ntwo\n\nsing it\nagain\n\nthree\nfour\n\nsing it\nagain", { title: "T", artist: "A" });
+    expect(labels(d)).toEqual(["Verse 1", "Chorus", "Verse 2", "Chorus"]);
+  });
+
+  it("reads Ultimate Guitar's page data", () => {
+    const store = {
+      store: {
+        page: {
+          data: {
+            tab: { song_name: "Test Song", artist_name: "Someone", tonality_name: "D" },
+            tab_view: {
+              wiki_tab: {
+                content: "[Verse 1]\n[tab][ch]D[/ch]       [ch]G[/ch]\nHello there friend[/tab]\n\n[Chorus]\n[tab][ch]A[/ch]\nSing[/tab]",
+              },
+            },
+          },
+        },
+      },
+    };
+    const html = `<html><body><div class="js-store" data-content="${JSON.stringify(store).replace(/"/g, "&quot;")}"></div></body></html>`;
+    const d = parsePage(html, "text/html", "https://tabs.ultimate-guitar.com/tab/x");
+    expect(d.format).toBe("Ultimate Guitar");
+    expect(d.title).toBe("Test Song");
+    expect(d.key).toBe("D");
+    expect(labels(d)).toEqual(["Verse 1", "Chorus"]);
+    expect(d.sections[0].lines[0].chords.map((c) => [c.at, c.chord])).toEqual([
+      [0, "D"],
+      [8, "G"],
+    ]);
+  });
+
+  it("reads a sheet in a page's <pre>", () => {
+    const html = `<html><head><title>Be Thou My Vision Chords | Site</title></head><body><nav>Home</nav><pre>[Verse 1]
+D        G     D
+Be Thou my Vision
+</pre></body></html>`;
+    const d = parsePage(html, "text/html", "https://example.com/x");
+    expect(d.title).toBe("Be Thou My Vision");
+    expect(d.sections).toHaveLength(1);
+  });
+});
+
+describe("lyrics in one run", () => {
+  it("splits into verses of four lines", () => {
+    const d = parseLyrics(Array.from({ length: 8 }, (_, i) => `line ${i}`).join("\n"), { title: "T" });
+    expect(labels(d)).toEqual(["Verse 1", "Verse 2"]);
+  });
+});

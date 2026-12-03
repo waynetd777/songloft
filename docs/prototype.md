@@ -1,0 +1,28 @@
+# The browser prototype, and what goes when the app arrives
+
+Songloft starts as a browser prototype (`make dev`), so the song screen can be tried and changed quickly. The front end is the app's own: React and TypeScript, as two-edged-sword's is. The full app wraps it in Tauri, with Rust, the tablet app and sync. This note lists what the prototype has that the app replaces, so it can be taken out in one go.
+
+## Remove or replace
+
+| What | Where | Replaced by |
+| --- | --- | --- |
+| The dev server's fetch proxy | `server/proxy.ts`, the `fetchProxy` plugin in `vite.config.ts` | Rust commands for fetching a page, LRCLIB and Deezer (same three calls, same private-address checks) |
+| `fetch("/api/…")` calls | `src/api.ts` | `invoke()` of those commands; keep the function names so callers don't change |
+| The library in `localStorage` | `src/store.ts` (`load`, the `useEffect` that saves) | The library kept on the Mac by the Rust side, with backups, synced to tablets |
+| Other `localStorage` keys | `songloft.open`, `songloft.theme` in `src/App.tsx` | The app's settings store |
+| `window.confirm` for Delete song | `src/SongScreen.tsx` | An in-place confirm (WebKit in Tauri doesn't show `confirm`), as two-edged-sword does |
+| Links opened with `target="_blank"` | `src/ImportDialog.tsx` | The opener plugin |
+| Port 5181 / 5182 | `vite.config.ts`, `Makefile` | The Tauri dev URL (a fixed port, like two-edged-sword's) |
+| The Playwright driver | `tools/drive.mjs`, the `playwright` dev dependency | Screenshot mode in the app, as two-edged-sword has it (`tools/screenshots.py`, scenes) |
+
+## Keep
+
+Everything else in `src/` is the app's: the song model (`song.ts`), chords and transposing (`chords.ts`), parsing (`parse.ts`), the metronome, the route map, the sheet and the import dialog, and the tests in `tests/`.
+
+## Bring over from two-edged-sword when the app shell goes in
+
+- `make lint` in full: rustfmt and clippy with `-D warnings`, for desktop and the tablet app, beside Prettier and ESLint.
+- The release build settings: path remapping, the lld workaround for macOS 27's linker, signing from `signing.local`, the version bump.
+- Sync as two-edged-sword does it: Bonjour, SPAKE2 pairing with a six-digit code, AES-GCM, a ledger where the newer change wins and removals spread, and its guards against mass deletion (backups before a sync writes, a cap on removals, an empty side never taken for deletions).
+- Screenshot mode for checking screens, and the help drawer built from `docs/`.
+- `panic = "unwind"` in the release profile, so the tablet app survives WebKit's dropped-request exception.

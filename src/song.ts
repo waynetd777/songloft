@@ -1,0 +1,79 @@
+// A song: its sections (each kept once), the order they're played in, its key and its tempo.
+
+export type SectionKind = "verse" | "chorus" | "bridge" | "pre" | "intro" | "outro" | "tag" | "other";
+
+/** A chord placed on a lyric line, at a character position (may be past the end of the words). */
+export type Placed = { id: string; at: number; chord: string };
+export type Line = { text: string; chords: Placed[] };
+export type Section = { id: string; kind: SectionKind; label: string; lines: Line[] };
+
+export type Song = {
+  id: string;
+  title: string;
+  artist: string;
+  /** The key the song was written in, as imported; "Back to …" returns here. */
+  key: string;
+  /** Semitones from the original key to the key it's played in. */
+  transpose: number;
+  bpm: number | null;
+  /** Beats in a bar. */
+  beats: number;
+  sections: Section[];
+  /** Section ids in playing order; a section can appear more than once. */
+  order: string[];
+  source?: string;
+  added: string;
+};
+
+let n = 0;
+export function uid(prefix = "x"): string {
+  n += 1;
+  return `${prefix}${Date.now().toString(36)}${n.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
+/** Works out a section's kind from a heading like "Verse 2", "CHORUS", "Pre-Chorus" or "Bridge". */
+export function kindOf(label: string): SectionKind {
+  const l = label.toLowerCase();
+  if (/pre[- ]?chorus/.test(l)) return "pre";
+  if (/chorus|refrain/.test(l)) return "chorus";
+  if (/bridge/.test(l)) return "bridge";
+  if (/intro/.test(l)) return "intro";
+  if (/outro|ending|end/.test(l)) return "outro";
+  if (/tag|coda/.test(l)) return "tag";
+  if (/verse|^v\d/.test(l)) return "verse";
+  return "other";
+}
+
+export const KIND_NAMES: Record<SectionKind, string> = {
+  verse: "Verse",
+  chorus: "Chorus",
+  bridge: "Bridge",
+  pre: "Pre-chorus",
+  intro: "Intro",
+  outro: "Outro",
+  tag: "Tag",
+  other: "Section",
+};
+
+/** The short name shown on a station: "V1", "C", "B". */
+export function shortLabel(s: Section): string {
+  const num = s.label.match(/\d+/)?.[0] ?? "";
+  const letter = { verse: "V", chorus: "C", bridge: "B", pre: "P", intro: "In", outro: "Out", tag: "T", other: "S" }[s.kind];
+  return letter + num;
+}
+
+export function allChords(song: Song): string[] {
+  return song.sections.flatMap((s) => s.lines.flatMap((l) => [...l.chords].sort((a, b) => a.at - b.at).map((c) => c.chord)));
+}
+
+export function playedKey(song: Song, transposeKey: (k: string, n: number) => string): string {
+  return transposeKey(song.key, song.transpose);
+}
+
+/** A copy of the song with one section's line replaced. */
+export function withLine(song: Song, sectionId: string, lineIndex: number, line: Line): Song {
+  return {
+    ...song,
+    sections: song.sections.map((s) => (s.id === sectionId ? { ...s, lines: s.lines.map((l, i) => (i === lineIndex ? line : l)) } : s)),
+  };
+}
