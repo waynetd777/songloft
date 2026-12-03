@@ -280,7 +280,8 @@ export function parseText(text: string): Draft {
   if (first >= 0) {
     const l = lines[first].trim();
     const byMatch = l.match(/^(.+?)\s+(?:-|–|—|by)\s+(.+)$/i);
-    if (!isChordLine(l) && !headingOf(l) && l.length < 70 && lines[first + 1]?.trim() === "") {
+    // "Title - Artist" can run long; a bare line that long is more likely the words.
+    if (!isChordLine(l) && !headingOf(l) && l.length < (byMatch ? 140 : 70) && lines[first + 1]?.trim() === "") {
       if (byMatch) {
         meta.title = byMatch[1];
         meta.artist = byMatch[2];

@@ -350,7 +350,8 @@ export function Tips() {
     };
     const focus = (e: FocusEvent) => {
       const el = find(e.target);
-      if (el?.matches(":focus-visible")) enter(el, true);
+      // A text box keeps the focus while it's typed in: its tooltip would sit over the results.
+      if (el?.matches(":focus-visible") && !el.matches("input, textarea")) enter(el, true);
     };
     window.addEventListener("pointerover", over);
     const press = (e: PointerEvent) => {

@@ -1,6 +1,14 @@
 /* Songloft · Midnight Line. Graphite (dark, for the stage) and Porcelain (light, for daytime). */
 @import "@fontsource-variable/overpass";
 
+/* Overpass draws the middle dot with no width, so "Spafford · Bliss" runs together. The dot alone
+   comes from the system's sans; everything else stays Overpass. */
+@font-face {
+  font-family: "Songloft Dot";
+  src: local("Helvetica Neue"), local("HelveticaNeue"), local("Roboto"), local("Arial");
+  unicode-range: U+00B7;
+}
+
 :root,
 [data-theme="dark"] {
   --ground: #121417;
@@ -30,6 +38,8 @@
   --press: #1d6ad0;
   --press-ink: #ffffff;
   --danger: #ff6b5a;
+  /* the coral is bright for text on the dark ground, so a filled danger button takes dark text */
+  --danger-ink: #121417;
   --shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.7);
   color-scheme: dark;
 }
@@ -61,6 +71,7 @@
   --press: #0f1d3d;
   --press-ink: #f4f1ea;
   --danger: #c41e35;
+  --danger-ink: #ffffff;
   --shadow: 0 14px 30px -14px rgba(15, 29, 61, 0.35);
   color-scheme: light;
 }
@@ -77,7 +88,7 @@ body,
 body {
   background: var(--ground);
   color: var(--text);
-  font-family: "Overpass Variable", system-ui, sans-serif;
+  font-family: "Songloft Dot", "Overpass Variable", system-ui, sans-serif;
   font-size: 15px;
   -webkit-font-smoothing: antialiased;
 }
@@ -131,6 +142,8 @@ textarea {
 .app {
   display: grid;
   grid-template-columns: 286px 1fr;
+  /* one row, the window's height: a tall header scrolls the sheet, never the page */
+  grid-template-rows: minmax(0, 1fr);
   height: 100%;
 }
 .rail {
@@ -277,6 +290,9 @@ textarea {
   border-radius: 2px;
   background: var(--hair);
 }
+.set-empty {
+  margin: 0 10px 4px;
+}
 .set-item {
   position: relative;
   touch-action: pan-x;
@@ -309,6 +325,13 @@ textarea {
   font-weight: 700;
   color: var(--mute);
   font-size: 14px;
+}
+/* a long title takes two lines at most; its tooltip has the rest */
+.song-item .title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .song-item small {
   display: block;
@@ -349,6 +372,11 @@ textarea {
 .btn.small {
   padding: 6px 12px;
   font-size: 13px;
+}
+/* a toggle that's on is in the text colour: the route blue is kept for the one primary action */
+.btn[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--ground);
 }
 .btn.wide {
   flex: 1;
@@ -545,6 +573,20 @@ textarea {
 .beats i.on.one {
   transform: scale(1.25);
 }
+/* the count-in: each beat's number in its dot, so the bar to come is counted where the beat is */
+.beats.live i {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  padding-top: 2px;
+  color: var(--mute);
+}
+.beats.live i.on {
+  color: #121417;
+}
 
 /* ---- song screen ---- */
 .main {
@@ -574,6 +616,7 @@ textarea {
   letter-spacing: -0.015em;
   line-height: 1.05;
   margin: 0;
+  text-wrap: balance;
 }
 .song-head .by {
   color: var(--mute);
@@ -650,9 +693,22 @@ textarea {
   width: 20px;
   height: 20px;
 }
-.route.compact .station .name.below {
-  top: calc(50% + 14px);
-  font-size: 13px;
+.route.compact .station .name.below,
+.route.compact .station.now .name.below {
+  top: calc(50% + 15px);
+  font-size: 14px;
+  font-weight: 800;
+}
+/* the focus ring goes round the station's disc, not square round its press area */
+.station:focus-visible {
+  outline: none;
+}
+.station:focus-visible .disc {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.station.now:focus-visible .disc {
+  outline-offset: 8px;
 }
 .station:hover .disc {
   transform: scale(1.15);
@@ -707,7 +763,7 @@ textarea {
 .station.removing .disc {
   background: var(--danger);
   border-color: var(--danger);
-  color: #fff;
+  color: var(--danger-ink);
 }
 .drop-zone {
   position: absolute;
@@ -801,10 +857,13 @@ textarea {
 .sheet {
   flex: 1;
   overflow: auto;
-  padding: 18px 40px 60vh;
+  padding: 18px 40px 0;
 }
+/* room under the last line so it can scroll up while playing; inside the scroller, because padding on
+   the scroller itself can't shrink and would push the window past its height under a tall header */
 .sheet-cols {
   column-gap: 64px;
+  padding-bottom: 60vh;
 }
 .sec {
   break-inside: avoid;
@@ -819,11 +878,6 @@ textarea {
   font-weight: 700;
   color: var(--mute);
   margin-bottom: 2px;
-}
-.sec-label i {
-  width: 22px;
-  height: 6px;
-  border-radius: 3px;
 }
 .sec.now .sec-label {
   color: var(--text);
@@ -989,7 +1043,7 @@ textarea {
 .btn.danger {
   background: var(--danger);
   border-color: var(--danger);
-  color: #fff;
+  color: var(--danger-ink);
 }
 
 /* tooltips: one bubble, placed under (or over) the control it explains */
@@ -1093,6 +1147,7 @@ textarea {
 }
 .dialog-head h2 {
   margin: 0;
+  text-wrap: balance;
   font-size: 22px;
   font-weight: 800;
 }
@@ -1256,11 +1311,35 @@ textarea {
   opacity: 0.55;
   pointer-events: none;
 }
+/* the same chevron as the help tray's folds, not the browser's triangle */
 .sheet-peek summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  list-style: none;
   cursor: pointer;
   font-size: 13px;
   font-weight: 700;
   color: var(--mute);
+}
+.sheet-peek summary::-webkit-details-marker {
+  display: none;
+}
+.sheet-peek summary::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4.5 3l3 3-3 3' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transition: transform 0.15s ease-out;
+}
+.sheet-peek[open] summary::before {
+  transform: rotate(90deg);
+}
+.sheet-peek summary:hover {
+  color: var(--text);
 }
 .sheet-peek pre {
   margin: 8px 0 0;
@@ -1297,6 +1376,7 @@ textarea {
 }
 .preview-grid select,
 .preview-grid input {
+  height: 36px;
   background: var(--ground);
   border: 1px solid var(--hair);
   border-radius: 8px;
@@ -1304,6 +1384,27 @@ textarea {
   font-size: 15px;
   font-weight: 600;
   color: var(--text);
+}
+/* the key: the header's own chevron, not the system's stepper arrows */
+.preview-grid select {
+  appearance: none;
+  padding-right: 28px;
+  cursor: pointer;
+}
+.preview-grid label:has(select) {
+  position: relative;
+}
+.preview-grid label:has(select)::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+  width: 12px;
+  height: 12px;
+  background: var(--mute);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  pointer-events: none;
 }
 .preview-secs {
   display: flex;
@@ -1374,17 +1475,6 @@ textarea {
 }
 
 /* playing: the stage view, full screen, following the beat */
-/* the count-in has its own space, so nothing moves when it appears */
-.count-in {
-  font-weight: 800;
-  color: var(--now-ink);
-  font-size: 15px;
-  width: 92px;
-  text-align: center;
-}
-.main:not(.playing) .count-in {
-  display: none;
-}
 body.stage .app {
   grid-template-columns: 1fr;
 }
@@ -1408,24 +1498,32 @@ body.stage .song-head h1 {
 body.stage .song-head .by {
   margin-top: 4px;
 }
-.next-song {
-  max-width: 260px;
+/* the same size as Stop beside it, so the pair reads as one row */
+.btn.next-song {
+  max-width: 280px;
   overflow: hidden;
   text-overflow: ellipsis;
+  padding: 13px 20px 12px;
+  font-size: 15px;
 }
+/* the sections to come fade, but not so far that their chords lose their line's colour */
+/* the words fade toward the ground and the chords keep their line's hue (an opacity fade would turn
+   the refrain's red to brown), so what's coming still reads by colour */
 .sheet.following .line {
-  opacity: 0.55;
-  transition: opacity 200ms;
+  color: color-mix(in srgb, var(--text) 62%, var(--ground));
+  transition: color 200ms;
 }
-/* on the light ground the faded chords would drop under 3:1; fade less */
-[data-theme="light"] .sheet.following .line {
-  opacity: 0.7;
+.sheet.following .line .chord:not(.playing) {
+  color: color-mix(in srgb, var(--ink, var(--verse-ink)) 82%, var(--ground));
 }
 .sheet.following .sec.now .line {
-  opacity: 0.85;
+  color: color-mix(in srgb, var(--text) 85%, var(--ground));
 }
 .sheet.following .line.playing {
-  opacity: 1;
+  color: var(--text);
+}
+.sheet.following .line.playing .chord:not(.playing) {
+  color: var(--ink, var(--verse-ink));
 }
 .chord.playing {
   background: var(--now);
@@ -1456,7 +1554,8 @@ body.stage .song-head .by {
   left: 50%;
   bottom: 24px;
   transform: translateX(-50%);
-  z-index: 55;
+  /* under a dialog's dimmed page: the dialog has the floor while it's open */
+  z-index: 29;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1659,6 +1758,11 @@ body.stage .song-head .by {
   }
   .menu button {
     min-height: 44px;
+  }
+  .group .link {
+    min-height: 44px;
+    margin: -14px -4px -14px auto;
+    padding: 0 10px;
   }
 }
 

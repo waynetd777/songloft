@@ -85,7 +85,11 @@ export function useLibrary() {
   );
   const remove = useCallback(
     (id: string) =>
-      change((s) => ({ songs: s.songs.filter((x) => x.id !== id), set: s.set.filter((x) => x !== id) }), "Song deleted", true),
+      change(
+        (s) => ({ songs: s.songs.filter((x) => x.id !== id), set: s.set.filter((x) => x !== id) }),
+        `“${ref.current.songs.find((x) => x.id === id)?.title ?? "Song"}” deleted`,
+        true,
+      ),
     [change],
   );
   const setSet = useCallback((set: string[], label: string) => change((s) => ({ ...s, set }), label), [change]);

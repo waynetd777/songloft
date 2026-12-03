@@ -6,7 +6,7 @@ import { RouteMap } from "./RouteMap";
 import { Sheet } from "./Sheet";
 import type { Song } from "./song";
 import { momentAt, startOf, timeline } from "./timeline";
-import { below, Menu, useConfirm } from "./ui";
+import { below, Menu } from "./ui";
 
 type Props = {
   song: Song;
@@ -25,7 +25,6 @@ const MIN_BPM = 30;
 const MAX_BPM = 300;
 
 export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSet, onToggleSet, next }: Props) {
-  const confirm = useConfirm();
   const [current, setCurrent] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [click, setClick] = useState(false);
@@ -161,14 +160,6 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
     if (bpm) setBpm(bpm);
   };
 
-  const askDelete = () =>
-    void confirm({
-      title: `Delete “${song.title}”?`,
-      body: <p className="note">It's taken out of the library. You can undo this straight after.</p>,
-      ok: "Delete song",
-      danger: true,
-    }).then((yes) => yes && onDelete());
-
   const status = counting ? `Count-in, beat ${beat + 1}` : now ? song.sections.find((x) => x.id === song.order[now.order])?.label : "";
 
   return (
@@ -223,7 +214,7 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
                   <input
                     inputMode="numeric"
                     value={song.bpm ?? ""}
-                    placeholder="–"
+                    placeholder="BPM"
                     aria-label="Tempo in beats per minute"
                     onChange={(e) => onChange({ ...song, bpm: Math.min(MAX_BPM, parseInt(e.target.value) || 0) || null }, "Tempo changed")}
                     onBlur={() => song.bpm && song.bpm < MIN_BPM && setBpm(MIN_BPM)}
@@ -270,14 +261,17 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
               </button>
             </>
           )}
-          <div className={`beats${playing ? " live" : ""}`} aria-hidden="true">
+          <div
+            className={`beats${playing ? " live" : ""}`}
+            aria-hidden="true"
+            data-tip={playing ? undefined : "The beat: lights up in time while it plays, after a bar to count in"}
+          >
             {Array.from({ length: song.beats }, (_, i) => (
-              <i key={i} className={`${beat === i ? "on" : ""}${i === 0 ? " one" : ""}`} />
+              <i key={i} className={`${beat === i ? "on" : ""}${i === 0 ? " one" : ""}`}>
+                {counting && i <= beat ? i + 1 : null}
+              </i>
             ))}
           </div>
-          <span className="count-in" aria-hidden="true">
-            {counting ? `Count-in ${beat + 1}` : ""}
-          </span>
           <span className="sr-only" role="status">
             {status}
           </span>
@@ -390,7 +384,7 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
               items={[
                 { label: inSet ? "Take out of today's set" : "Add to today's set", onSelect: onToggleSet },
                 { separator: true },
-                { label: "Delete song…", danger: true, onSelect: askDelete },
+                { label: "Delete song", danger: true, onSelect: onDelete },
               ]}
             />
           )}
@@ -402,7 +396,7 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
           current={current}
           now={now}
           editing={editing}
-          size={playing ? size + 6 : size}
+          size={size}
           fit={playing}
           onChange={(s, label, announce) => onChange(s, label, announce)}
           onCurrent={setCurrent}

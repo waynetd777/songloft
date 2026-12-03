@@ -55,10 +55,11 @@ export const KIND_NAMES: Record<SectionKind, string> = {
   other: "Section",
 };
 
-/** The short name shown on a station: "V1", "C", "B". */
+/** The short name shown on a station: "V1", "Ch", "R", "Br". Never a lone A–G, which would read as a chord. */
 export function shortLabel(s: Section): string {
   const num = s.label.match(/\d+/)?.[0] ?? "";
-  const letter = { verse: "V", chorus: "C", bridge: "B", pre: "P", intro: "In", outro: "Out", tag: "T", other: "S" }[s.kind];
+  const chorus = /^refrain/i.test(s.label) ? "R" : "Ch";
+  const letter = { verse: "V", chorus, bridge: "Br", pre: "P", intro: "In", outro: "Out", tag: "T", other: "S" }[s.kind];
   return letter + num;
 }
 

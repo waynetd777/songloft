@@ -53,6 +53,17 @@ G
     expect(d.sections[0].lines[0].chords.map((c) => c.at)).toEqual([0, 11, 20, 28]);
   });
 
+  it("reads a long title - artist line as the title", () => {
+    const d = parseText(`Be Thou My Vision of the Everlasting Morning Light Beyond All Telling - Traditional Irish
+
+[Verse 1]
+D        G
+Be thou my vision`);
+    expect(d.title).toBe("Be Thou My Vision of the Everlasting Morning Light Beyond All Telling");
+    expect(d.artist).toBe("Traditional Irish");
+    expect(labels(d)).toEqual(["Verse 1"]);
+  });
+
   it("finds the chorus in plain lyrics", () => {
     const d = parseLyrics("one\ntwo\n\nsing it\nagain\n\nthree\nfour\n\nsing it\nagain", { title: "T", artist: "A" });
     expect(labels(d)).toEqual(["Verse 1", "Chorus", "Verse 2", "Chorus"]);

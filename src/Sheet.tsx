@@ -3,7 +3,7 @@
 // Tab to a chord, then the arrow keys move it, Enter changes it and Delete takes it out.
 import { useEffect, useRef, useState } from "react";
 import { transposeChord, transposeKey } from "./chords";
-import { KIND_COLOUR, KIND_INK } from "./RouteMap";
+import { KIND_INK } from "./RouteMap";
 import { uid, type Line, type Placed, type Section, type Song } from "./song";
 import type { Moment } from "./timeline";
 
@@ -245,7 +245,6 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
               onClick={() => onCurrent(i)}
             >
               <div className="sec-label">
-                <i style={{ background: KIND_COLOUR[s.kind] }} />
                 {s.label}
                 {repeat ? " (again)" : ""}
               </div>

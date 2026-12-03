@@ -103,7 +103,7 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
   const byId = new Map(song.sections.map((s) => [s.id, s]));
   const stops = song.order.map((id) => byId.get(id)).filter((s): s is Section => !!s);
   const n = stops.length;
-  const pad = compact ? 28 : PAD;
+  const pad = compact ? 36 : PAD;
   const step = n > 1 ? Math.max(compact ? 24 : MIN_STEP, (width - pad * 2) / (n - 1)) : 0;
   const inner = Math.max(width, pad * 2 + step * Math.max(0, n - 1));
 
@@ -115,7 +115,7 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
   const top = compact ? 16 : minRow === 0 ? 50 : 26;
   const yOf = (k: SectionKind) => top + (ROW[k] - minRow) * gap;
   const lineBottom = top + (maxRow - minRow) * gap;
-  const height = compact ? lineBottom + 34 : lineBottom + (stops.some((s) => s.kind !== "chorus") ? 56 : 30);
+  const height = compact ? lineBottom + 40 : lineBottom + (stops.some((s) => s.kind !== "chorus") ? 56 : 30);
 
   // While dragging, the stations show the order they'd have if dropped now.
   const shown = stops.map((s, i) => ({ s, i }));
@@ -243,7 +243,13 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
               tabIndex={compact ? -1 : 0}
               aria-label={`${s.label}, ${KIND_NAMES[s.kind]}, ${i + 1} of ${n}`}
               aria-current={isNow ? "step" : undefined}
-              data-tip={compact || drag ? undefined : "Drag to move it, or down to take it out. Right-click for more."}
+              data-tip={
+                compact || drag
+                  ? undefined
+                  : "Drag to move it, or down to take it out. With the keys, ← and → move it. Right-click for more."
+              }
+              // the tip goes on the side away from the station's name, so the name stays readable
+              data-tip-place={above && !compact ? "below" : "above"}
               onPointerDown={(e) => down(e, i)}
               onPointerMove={move}
               onPointerUp={up}

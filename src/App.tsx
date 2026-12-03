@@ -101,8 +101,10 @@ export function App() {
     >
       <span className="dot" />
       <span>
-        {s.title}
-        <small>{[s.artist, s.bpm ? `${s.bpm} BPM` : "", s.transpose ? `from ${s.key}` : ""].filter(Boolean).join(" · ")}</small>
+        <span className="title">{s.title}</span>
+        <small>
+          {[s.artist || "Unknown artist", s.bpm ? `${s.bpm} BPM` : "", s.transpose ? `from ${s.key}` : ""].filter(Boolean).join(" · ")}
+        </small>
       </span>
       <span className="k">{transposeKey(s.key, s.transpose)}</span>
     </button>
@@ -178,6 +180,12 @@ export function App() {
           />
         </div>
         <div className="songs">
+          {setSongs.length === 0 && !filter && (
+            <section className="set" aria-label="Today's set">
+              <h2 className="group">Today's set</h2>
+              <p className="note set-empty">Nothing in it yet. Add a song from its More menu, the three dots.</p>
+            </section>
+          )}
           {setSongs.length > 0 && !filter && (
             <SetList
               songs={setSongs}
