@@ -115,8 +115,8 @@ components:
     rounded: "{rounded.pill}"
     padding: "9px 16px"
   button-toggle-on:
-    backgroundColor: "{colors.graphite-text}"
-    textColor: "{colors.graphite-ground}"
+    backgroundColor: "{colors.graphite-raised}"
+    textColor: "{colors.graphite-text}"
     rounded: "{rounded.pill}"
   button-play:
     backgroundColor: "{colors.graphite-press}"
@@ -231,7 +231,7 @@ Two palettes, one set of roles: a near-black graphite and a warm porcelain, each
 - **Rail** (graphite-rail / porcelain-rail): the library rail, the route panel, fact tiles, menus, popovers, the help tray.
 - **Raised** (graphite-raised / porcelain-raised): hover and selected rows, chips, the stop button, the toast.
 - **Hairline** (graphite-hair / porcelain-hair): every 1px border and divider; the set line in the rail.
-- **Text** (graphite-text / porcelain-text): words, station discs, focus rings, toggles that are on, tab underlines.
+- **Text** (graphite-text / porcelain-text): words, station discs, focus rings, the ring of a toggle that is on, tab underlines.
 - **Mute** (graphite-mute / porcelain-mute): bylines, labels, section headings not in play, played songs.
 - **Ghost** (graphite-ghost / porcelain-ghost): ghost-button rings, dashed drop zones, idle beat dots.
 - **Danger** (graphite-danger / porcelain-danger): delete in menus, a station being dragged off the line. In Graphite the coral is bright enough for text, so a filled danger button takes dark text (`graphite-danger-ink`).
@@ -242,7 +242,7 @@ Two palettes, one set of roles: a near-black graphite and a warm porcelain, each
 
 **The Line Carries the Chord Rule.** A chord takes its section's line colour (`--ink`, the `-ink` variant). Section headings carry no coloured dash; the chords under them carry the colour.
 
-**The One Blue Button Rule.** Route Blue is the single primary action in a view. Everything else is a ghost pill; a toggle that is on is filled in the text colour, not blue.
+**The One Blue Button Rule.** Route Blue is the single primary action in a view. Everything else is a ghost pill; a toggle that is on is Raised with a 1.5px Text ring, not blue and never a bright fill.
 
 ## Typography
 
@@ -310,7 +310,7 @@ Dashed 2px borders in Ghost mean "drop here" (the route's remove zone, the file 
 - **Shape:** full pill (999px), 700 weight, 14px; 9px 16px padding, 6px 12px when small.
 - **Primary:** Route Blue with white (Graphite) or porcelain (Porcelain) text. One per view.
 - **Ghost:** transparent with a 1.5px inset ring in Ghost; the ring goes to Mute on hover.
-- **Toggle on** (`aria-pressed="true"`): filled in Text with Ground text.
+- **Toggle on** (`aria-pressed="true"`, and a segmented button that is on): Raised with a 1.5px inset Text ring and Text label. A toggle keeps its label when it changes (Edit stays Edit), so nothing beside it moves.
 - **Play:** a larger primary pill (16px, 13px 24px 12px 20px) with a play glyph. **Stop** is the same size in Raised with a Ghost ring.
 - **Danger:** Danger fill, Danger ink text; used for a confirm that deletes.
 - **Icon button:** a 36px circle (44px on touch), Mute icon, Text and Raised on hover.
@@ -362,7 +362,7 @@ A Raised pill at the bottom centre with an Undo action, rising in over 200ms. De
 ### Don't:
 - **Don't** use yellow or amber for anything but "now": not a line, a focus ring, a toggle or a tab.
 - **Don't** put a coloured dash or bar on section headings at rest.
-- **Don't** use more than one Route Blue button in a view; toggles that are on are Text-filled.
+- **Don't** use more than one Route Blue button in a view; toggles that are on are Raised with a Text ring.
 - **Don't** label a station with a lone A–G.
 - **Don't** add shadow to a surface at rest.
 - **Don't** confirm a delete; do it and offer Undo.

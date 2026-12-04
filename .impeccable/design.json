@@ -866,7 +866,7 @@
       },
       {
         "name": "The One Blue Button Rule",
-        "body": "Route Blue is the single primary action in a view. Everything else is a ghost pill; a toggle that is on is filled in the text colour, not blue.",
+        "body": "Route Blue is the single primary action in a view. Everything else is a ghost pill; a toggle that is on is Raised with a 1.5px Text ring, not blue and never a bright fill.",
         "section": "colors"
       },
       {
@@ -896,7 +896,7 @@
     "donts": [
       "Don't use yellow or amber for anything but \"now\": not a line, a focus ring, a toggle or a tab.",
       "Don't put a coloured dash or bar on section headings at rest.",
-      "Don't use more than one Route Blue button in a view; toggles that are on are Text-filled.",
+      "Don't use more than one Route Blue button in a view; toggles that are on are Raised with a Text ring.",
       "Don't label a station with a lone A–G.",
       "Don't add shadow to a surface at rest.",
       "Don't confirm a delete; do it and offer Undo.",

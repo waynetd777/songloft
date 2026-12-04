@@ -467,7 +467,7 @@ export function SongScreen({
             aria-pressed={editing}
             data-tip={editing ? "Stop editing" : "Change the chords and the words"}
           >
-            {editing ? "Done editing" : "Edit"}
+            Edit
           </button>
           <button
             className="btn ghost small"
