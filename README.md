@@ -13,3 +13,4 @@ make lint     # Prettier and ESLint
 
 - How to use it: [docs/using.md](docs/using.md)
 - What the app will replace: [docs/prototype.md](docs/prototype.md)
+- Where things stand and what's next: [docs/next.md](docs/next.md)

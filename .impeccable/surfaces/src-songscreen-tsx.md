@@ -17,6 +17,10 @@ Chosen direction: Midnight Line (catalog world wayfinding-cartography-signage-mi
 
 Decided in build (2026-12-05): bridge is green and pre-chorus violet, intro, outro and tag slate; amber is not used for a line, because it reads as the yellow "now" marker. Yellow marks only the current station, the current section, the playing chord, the beat and today's current song; focus rings, toggles and tabs use the text colour. Primary buttons are the route blue in Graphite and navy in Porcelain. While playing, the map becomes a strip with the bar count under the current station, and the header keeps only the key, the beat and Stop. Today's set is in the rail, above the library.
 
+Decided in polish (2026-12-04): section headings carry no coloured dash (the user didn't like it); the chords under them carry the line colour. Stations read V1, Ch, R (a section labelled Refrain), Br, P, In, Out, T: never a lone A–G, which reads as a chord. Delete song goes at once with Undo on the notice and ⌘Z, no confirm. Today's set always shows in the rail, with a line on how to add a song when it's empty. The count-in numbers its beats inside the beat dots. While playing, upcoming words fade toward the ground but chords keep their line's hue; the words are sized to fill the width without wrapping. A filled danger button takes dark text in Graphite. Toggles that are on are filled in the text colour.
+
+Open idea from the finish review (not built): name the next station in the playing strip, the transit "next stop", so a player sees what's coming.
+
 Unresolved: set lists' own screen (sets beyond today's); edit-mode chord dragging details.
 
 ## Direction contract

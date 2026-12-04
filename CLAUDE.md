@@ -4,6 +4,8 @@ A songbook for lyrics and chord charts: Mac first, tablets synced from it. Produ
 
 This is the browser prototype stage. `docs/prototype.md` lists what the Tauri app will replace; keep it current when adding anything prototype-only.
 
+`docs/next.md` says where things stand and what's next; read it first in a new session, and update it when an item is done or the plan changes.
+
 ## Commands
 
 - `make dev`: the prototype at http://localhost:5181 (the dev server also runs the fetch proxy in `server/proxy.ts`).
