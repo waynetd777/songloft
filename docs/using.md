@@ -102,6 +102,10 @@ The line across the top is the song's order. Each stop on it is one time a secti
 - In edit mode the song's title and artist, at the top, can be changed in place too.
 - In edit mode a section's name can be changed in place. Naming it Verse, Chorus, Bridge and the like sets its colour.
 
+## Read full screen
+
+Press **Full screen** (or `F`) to see just the words and chords, filling the screen, as when playing but without the beat. The arrows go from section to section. Press **Play** (or `Space`) to play from there; stopping comes back to reading. Press **Leave**, `F` or `Esc` to go back.
+
 ## Listen to a recording
 
 Press **Listen** under the route map, then **Apple Music** or **YouTube**. It searches there for the song's title and artist, in a new tab; pick the recording you want to hear.
@@ -113,9 +117,10 @@ Press the **More** button (the three dots) and choose **Delete song**. It goes a
 ## Keyboard shortcuts
 
 - `Space`: play or stop.
+- `F`: full screen to read, without playing; again to leave.
 - `[` and `]`: the key down or up a semitone.
 - Up and down arrows, or `Page Up` and `Page Down`: the previous or next section.
 - `/` or `⌘K`: search your songs.
 - `⌘Z` and `⇧⌘Z`: undo and redo.
 - `?`: open or close the help.
-- `Esc`: stop playing, clear a search box, or close the help or a dialog.
+- `Esc`: stop playing or leave full screen, clear a search box, or close the help or a dialog.

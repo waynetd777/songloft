@@ -59,6 +59,10 @@ export function SongScreen({
   const [playing, setPlaying] = useState(arrive === "play");
   // On the stage, full screen, waiting for Play: the set's next song.
   const [waiting, setWaiting] = useState(arrive === "ready");
+  // On the stage, full screen, just to read: the words and chords, with Play to hand.
+  const [reading, setReading] = useState(false);
+  const readingRef = useRef(reading);
+  readingRef.current = reading;
   // A song with no words yet (just started) opens ready to type them.
   const [editing, setEditing] = useState(() => song.sections.every((s) => !s.lines.length));
   const [size, setSize] = useState(25);
@@ -109,6 +113,18 @@ export function SongScreen({
   const stop = useCallback(() => {
     setPlaying(false);
     setWaiting(false);
+    // Stopping while reading full screen goes back to reading; otherwise the stage is left.
+    if (!readingRef.current && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  }, []);
+  const read = useCallback(() => {
+    setEditing(false);
+    setReading(true);
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  }, []);
+  const leave = useCallback(() => {
+    setReading(false);
+    setPlaying(false);
+    setWaiting(false);
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   }, []);
   const playingRef = useRef(playing);
@@ -121,6 +137,7 @@ export function SongScreen({
       if (document.fullscreenElement) return;
       setPlaying(false);
       setWaiting(false);
+      setReading(false);
     };
     document.addEventListener("fullscreenchange", left);
     return () => document.removeEventListener("fullscreenchange", left);
@@ -137,7 +154,7 @@ export function SongScreen({
   useEffect(() => {
     if (now && now.order !== currentRef.current) setCurrent(now.order);
   }, [now]);
-  const stage = playing || waiting;
+  const stage = playing || waiting || reading;
   // The screen stays on while playing (a tablet on a stand must not lock mid-song). The lock is let go
   // when the page is hidden, so it's asked for again on coming back.
   useEffect(() => {
@@ -182,6 +199,10 @@ export function SongScreen({
       if (e.key === " " && !t.closest("button")) {
         e.preventDefault();
         toggle();
+      } else if ((e.key === "f" || e.key === "F") && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        if (readingRef.current) leave();
+        else if (!playingRef.current) read();
       } else if ((e.key === "[" || e.key === "]") && !e.metaKey && !e.ctrlKey) {
         e.preventDefault();
         shiftKey(e.key === "]" ? 1 : -1);
@@ -195,7 +216,7 @@ export function SongScreen({
     };
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
-  }, [song.order.length, toggle, shiftKey]);
+  }, [song.order.length, toggle, shiftKey, read, leave]);
 
   const minor = parseKey(song.key)?.minor ?? false;
   const played = transposeKey(song.key, song.transpose);
@@ -378,12 +399,17 @@ export function SongScreen({
           <span className="sr-only" role="status">
             {status}
           </span>
-          {waiting && (
-            <button className="btn ghost next-song" onClick={stop} data-tip="Leave full screen; the set stays in the song list">
+          {(waiting || (reading && !playing)) && (
+            <button
+              className="btn ghost next-song"
+              onClick={leave}
+              data-tip={waiting ? "Leave full screen; the set stays in the song list" : "Leave full screen"}
+              data-key="Esc"
+            >
               Leave
             </button>
           )}
-          {stage && next && (
+          {(playing || waiting) && next && (
             <button className="btn ghost next-song" onClick={next.open} data-tip="Start the next song in the set now">
               Next: {next.title}
             </button>
@@ -442,6 +468,14 @@ export function SongScreen({
             data-tip={editing ? "Stop editing" : "Change the chords and the words"}
           >
             {editing ? "Done editing" : "Edit"}
+          </button>
+          <button
+            className="btn ghost small"
+            onClick={read}
+            data-tip="Just the words and chords, full screen, without playing"
+            data-key="F"
+          >
+            Full screen
           </button>
           <span className="segmented" role="group" aria-label="Text size">
             <button onClick={() => setSize((x) => Math.max(16, x - 2))} aria-label="Smaller words" data-tip="Smaller words">
