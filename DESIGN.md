@@ -272,7 +272,7 @@ The middle dot (U+00B7) is taken from the system sans via a `Songloft Dot` face,
 
 ## Layout
 
-A two-column shell: a 286px rail (wordmark, search, today's set, library, Add a song) and the main column. The main column stacks the song head (title and byline left; key, tempo, time, Tap, Play, beat dots, theme and help right), the route map panel full width (about 150px tall), the sheet tools row, then the sheet. The window never scrolls; the sheet does, with 60vh of room under the last line so it can scroll up while playing.
+A two-column shell: a 286px rail (wordmark, search, today's set, library, Add a song) and the main column. The main column stacks the song head (title and byline left; key, tempo, time, Tap, Play, theme and help right; the beat dots join Play only while playing), the route map panel full width (about 150px tall), the sheet tools row, then the sheet. The window never scrolls; the sheet does, with 60vh of room under the last line so it can scroll up while playing.
 
 Page gutters are 40px (20px at 900px and below). The sheet sets sections in columns with a 64px gap; a section never breaks across columns. Spacing steps are 4, 8, 12, 16, 24 and 40px.
 
@@ -341,7 +341,7 @@ Dashed 2px borders in Ghost mean "drop here" (the route's remove zone, the file 
 The arrangement drawn as a metro line. Rows by kind: refrain on top, bridge and pre-chorus in the middle, verse and the rest below, 28px apart (9px compact); stations at least 76px apart. Each station is a 30px Ground disc with a 4px Text ring and its code at 11px 800; the name sits below or above at 14px 700. The current station is a 34px Text disc with the Now Ring, pulsing on the beat. Drag a station along the line to reorder; drag it to the dashed zone to remove it (it turns Danger). Every station is at least 44px to press, and its focus ring circles the disc, not the press area.
 
 ### Beat dots
-One 14px circle per beat, Raised with a 2px Ghost ring. The beat fills Now with a soft 4px halo; beat one also scales to 1.25. While counting in they grow to 30px and number their beats inside.
+Shown only on the stage (playing, counting in, or a set's next song waiting), after Play/Stop; stopped, the Time fact already says the beats in a bar. One 14px circle per beat, Raised with a 2px Ghost ring. The beat fills Now with a soft 4px halo; beat one also scales to 1.25. While counting in they grow to 30px and number their beats inside.
 
 ### Song sheet
 Section label (14px 700 Mute; Text with an 8px Now dot when current), then lines of words with chords above. Every section's words are full Text, repeats included; only the chords carry the section's colour. While playing, the current section gets a 6px bar in its line colour at the left, the current line stays full Text, upcoming words fade toward the ground while chords keep their hue, and the playing chord is filled Now with dark text.

@@ -329,23 +329,16 @@ export function SongScreen({
             </svg>
             {playing ? "Stop" : "Play"}
           </button>
-          <div
-            className={`beats${playing ? " live" : ""}`}
-            aria-hidden="true"
-            data-tip={
-              stage
-                ? undefined
-                : countIn
-                  ? "The beat: lights up in time while it plays, after two bars to count in"
-                  : "The beat: lights up in time while it plays"
-            }
-          >
-            {Array.from({ length: song.beats }, (_, i) => (
-              <i key={i} className={`${beat === i ? "on" : ""}${i === 0 ? " one" : ""}`}>
-                {counting && i <= beat ? i + 1 : null}
-              </i>
-            ))}
-          </div>
+          {/* The beat dots only on the stage: stopped, the Time box already says how many beats a bar has. */}
+          {stage && (
+            <div className={`beats${playing ? " live" : ""}`} aria-hidden="true">
+              {Array.from({ length: song.beats }, (_, i) => (
+                <i key={i} className={`${beat === i ? "on" : ""}${i === 0 ? " one" : ""}`}>
+                  {counting && i <= beat ? i + 1 : null}
+                </i>
+              ))}
+            </div>
+          )}
           <span className="sr-only" role="status">
             {status}
           </span>

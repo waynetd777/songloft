@@ -35,7 +35,7 @@ OWN-WORLD: Dark theme Graphite: near-black #121417 ground, #1a1d21 rail, hairlin
 
 STORY: The player sees the song, its key, tempo and where they are at a glance; plays along with the beat; drags a station to change the order; changes key and returns to the original in one press.
 
-FIRST VIEWPORT: Left rail (286px): wordmark, search, today's set with played/current/next station dots, library. Top of main: title and byline left; key, Back to original key, tempo, time, Play/Stop pill with the beat dots after it, right. Below: the route map panel full width (about 150px tall), current station ringed in yellow with "bar 3 of 16". Below: lyrics in two columns, chords above in line colours, about 24–26px text.
+FIRST VIEWPORT: Left rail (286px): wordmark, search, today's set with played/current/next station dots, library. Top of main: title and byline left; key, Back to original key, tempo, time, Play/Stop pill right (the beat dots appear after it only while playing). Below: the route map panel full width (about 150px tall), current station ringed in yellow with "bar 3 of 16". Below: lyrics in two columns, chords above in line colours, about 24–26px text.
 
 FORM: Midnight transit diagram, dealt in the bolder re-roll as a competitive challenger and chosen by the user over the leader; seed: ad1290ff7186100b.
 
