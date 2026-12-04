@@ -1,6 +1,7 @@
 // The library, kept in the browser's localStorage for the prototype. The app will keep it on the Mac
 // and sync it to tablets.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { cleanUp } from "./cleanup";
 import { keyName, parseKey } from "./chords";
 import { parseChordPro, type Draft } from "./parse";
 import { SAMPLES } from "./samples";
@@ -105,6 +106,19 @@ export function useLibrary() {
   /** Everything replaced by a backup's songs and sets (Restore). One change: Undo brings the library back. */
   const replaceAll = useCallback(
     (songs: Song[], sets: Setlist[], current: string | null, label: string) => change((s) => ({ ...s, songs, sets, current }), label, true),
+    [change],
+  );
+  /** Every song cleaned up (Tidy up the songs): cues into the order, tempos out of the notes. One change, one Undo. */
+  const tidyAll = useCallback(
+    (label: string) =>
+      change(
+        (s) => {
+          const songs = s.songs.map((x) => cleanUp(x).song);
+          return songs.some((x, i) => x !== s.songs[i]) ? { ...s, songs } : s;
+        },
+        label,
+        true,
+      ),
     [change],
   );
   /** Tempos found for songs that had none (Find tempos): one change, one Undo. A song given a tempo
@@ -228,6 +242,7 @@ export function useLibrary() {
     addMany,
     setTempos,
     replaceAll,
+    tidyAll,
     saveFailed,
     update,
     remove,

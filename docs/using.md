@@ -20,9 +20,10 @@ Before adding, check the title, artist, key and tempo. **Show the sheet** shows 
 In OnSong, make a backup (Utilities, then Backup), and copy the `.backup` file to this Mac. Then press **Add a song**, choose **File**, and choose the backup or drop it on the box.
 
 - Before anything is added, you see how many songs and sets are in it. **Show the songs** lists them.
-- Songs come in with their sections, chords, key, and the order OnSong plays them in (its Flow). OnSong's sticky notes become the song's note (see Add a note): those on the song, and those put on it in a set, each once. They aren't tidied by Claude. Songs with a tempo in OnSong keep it; for the rest, the tempos are looked up straight after (see Set the tempo).
+- Songs come in with their sections, chords, key, and the order OnSong plays them in (its Flow). OnSong's sticky notes become the song's note (see Add a note): those on the song, and those put on it in a set, each once. Songs with a tempo in OnSong keep it; for the rest, the tempos are looked up straight after (see Set the tempo).
 - A song already in your library, with the same title and artist, is left out, and the sets use the one you have. Its OnSong notes are added to its note, so bringing a backup in again brings in notes it didn't have. A set that's already there isn't brought in twice. A song that's in the backup twice comes in once.
 - Sets come in with their names, dates and songs, in order. Untick **Bring in the sets too** to bring in just the songs. A set with no date is dated today.
+- Songs are tidied as they come in (see Tidy up the songs).
 - Songs OnSong deleted, and songs with no words or chords, are left out.
 - Press **Undo** (or ⌘Z) straight after to take the whole lot out again.
 - This prototype keeps your library in the browser, which holds about a thousand songs. If a backup has more than fits, the songs in sets come first, and a note says how many were left out.
@@ -147,6 +148,18 @@ Press the three dots beside **Add a song**.
 
 - **Back up the library** saves every song, set and note to one `.songloft` file, in your Downloads, named with today's date. Keep it somewhere safe, like iCloud Drive.
 - **Restore from a backup…** reads a `.songloft` file and, once you've said yes, replaces your library and sets with what's in it. Press **Undo** (or ⌘Z) straight after to have yours back.
+
+## Tidy up the songs
+
+Press the three dots beside **Add a song**, then **Tidy up the songs**. Songs from an OnSong backup are tidied this way as they come in. Press **Undo** (or ⌘Z) straight after to put them back as they were.
+
+- A cue in the words, like "(Chorus)", "(Repeat chorus 1)" or "(x2)" at the end of a section, goes into the order: the section is played again there, and the cue line comes out. A section that's only a cue becomes the section it names.
+- A heading left in the words, like "Ending Part:" or "Verse 1 (2x):", becomes the section's name.
+- Two sections with the same name that are always played one after the other become one.
+- A line of chords kept as words becomes chords.
+- Copyright lines, the site a song came from, and "END" come out. A capo line moves to the note.
+- In the note, a tempo ("Tempo 120", "90 bpm") sets the song's tempo and comes out; if there are two, the last counts. Only the last "Transpose" line stays, a line written twice is kept once, and OnSong's "Turn on scroll!" comes out. A note left empty goes.
+- Cues for one line, like "(x2)" after a single line, stay as they are.
 
 ## Delete a song
 

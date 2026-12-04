@@ -2,6 +2,7 @@
 // server (server/onsong.ts); here each song's OnSong text is read, songs already in the library are
 // left out (sets use the one already there), and no more is taken than the prototype's storage holds.
 import type { BackupSet, BackupSong } from "./api";
+import { cleanUp, tidyNote } from "./cleanup";
 import { parseOnSong } from "./parse";
 import { isoDay, newSet, type Setlist } from "./sets";
 import { fromDraft } from "./store";
@@ -96,6 +97,8 @@ export function fromBackup(
   const songs: Song[] = [];
   let full = 0;
   for (const r of read) {
+    // Cleaned as it comes in: cues in the words go into the order, a tempo in the note sets the tempo.
+    r.song = cleanUp(r.song).song;
     const size = JSON.stringify(r.song).length + 1;
     if (used + size > room) {
       full++;
@@ -118,5 +121,5 @@ export function fromBackup(
     sets.push(set);
   }
   songs.sort((x, y) => x.title.localeCompare(y.title));
-  return { songs, sets, skipped, noted: [...noted.values()], twins, unread, full };
+  return { songs, sets, skipped, noted: [...noted.values()].map((s) => tidyNote(s).song), twins, unread, full };
 }

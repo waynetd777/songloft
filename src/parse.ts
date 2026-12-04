@@ -31,7 +31,8 @@ export function isChordLine(line: string): boolean {
   for (const t of tokens) {
     const bare = t.replace(/^[([|]+|[)\]|.,]+$/g, "");
     if (isChord(bare)) chords++;
-    else if (!NON_CHORD_TOKENS.has(t.toLowerCase())) return false;
+    // "(x4)", "2x" and the like: how often a run of chords is played.
+    else if (!NON_CHORD_TOKENS.has(t.toLowerCase()) && !/^\(?(x\s*\d+|\d+\s*x)\)?$/i.test(t)) return false;
   }
   return chords > 0;
 }

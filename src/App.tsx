@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { cleanUp } from "./cleanup";
 import { HelpTray } from "./Help";
 import { ImportDialog } from "./ImportDialog";
 import { SetsScreen } from "./SetsScreen";
@@ -45,6 +46,7 @@ export function App() {
     addMany,
     setTempos,
     replaceAll,
+    tidyAll,
     saveFailed,
     update,
     remove,
@@ -95,6 +97,11 @@ export function App() {
     } catch (e) {
       say(e instanceof Error ? e.message : String(e));
     }
+  };
+  const tidyUp = () => {
+    const n = songs.filter((s) => cleanUp(s).changes.length).length;
+    if (!n) return say("Every song is tidy already");
+    tidyAll(`Tidied ${plural(n, "song")}`);
   };
   const noTempo = songs.filter((s) => !s.bpm);
   const [view, setView] = useState<"song" | "sets">("song");
@@ -355,7 +362,7 @@ export function App() {
             className="icon-btn"
             aria-label="Library"
             aria-haspopup="menu"
-            data-tip="Back up or restore the library"
+            data-tip="Back up, restore or tidy the library"
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
               setLibMenu({ x: r.right - 230, y: r.top - 8 });
@@ -387,6 +394,7 @@ export function App() {
               items={[
                 { label: "Back up the library", onSelect: backUp },
                 { label: "Restore from a backup…", onSelect: () => restoreInput.current?.click() },
+                { label: "Tidy up the songs", onSelect: tidyUp },
               ]}
             />
           )}
