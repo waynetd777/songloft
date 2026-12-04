@@ -2637,3 +2637,56 @@ textarea.note-words:focus-visible {
     left: calc(50% + 143px - 210px);
   }
 }
+
+/* the tablet: the toolbar and the header each keep to one row */
+@media (pointer: coarse) {
+  .sheet-tools {
+    column-gap: 12px;
+  }
+  .sheet-tools .btn,
+  .sheet-tools .segmented button {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .sheet-tools .add-section {
+    display: none;
+  }
+}
+/* narrow, the toolbar's buttons show their icons only; the words stay for screen readers */
+@media (max-width: 900px) {
+  .sheet-tools .tool-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sheet-tools .btn:has(.tool-label) {
+    min-width: 44px;
+    justify-content: center;
+  }
+  .sheet-tools .btn:has(.tool-label) .ico {
+    margin: 0;
+  }
+}
+/* theme and help sit in the title's row when the header can't hold them beside the controls */
+@media (pointer: coarse), (max-width: 1100px) {
+  .song-head {
+    position: relative;
+  }
+  .song-head .top-actions {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    margin: 0;
+  }
+  body:not(.stage) .title-block {
+    padding-right: 80px;
+  }
+}
+@media (max-width: 900px) {
+  .song-head .top-actions {
+    right: 10px;
+  }
+}

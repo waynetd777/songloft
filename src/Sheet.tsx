@@ -265,12 +265,15 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
 
   const chordDown = (e: React.PointerEvent, c: Placed) => {
     if (e.button !== 0) return;
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
+    // only edit mode drags a chord; otherwise a press is a click, and a finger can still scroll from it
+    if (editing) {
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
     setDrag({ id: c.id, label: show(c.chord), x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false });
   };
   const chordMove = (e: React.PointerEvent) => {
-    if (!drag) return;
+    if (!drag || !editing) return;
     const moved = drag.moved || Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4;
     setDrag({ ...drag, x: e.clientX, y: e.clientY, moved });
     if (moved) setTarget(spotBelow(e.clientX, e.clientY));

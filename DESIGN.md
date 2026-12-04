@@ -310,7 +310,7 @@ Dashed 2px borders in Ghost mean "drop here" (the route's remove zone, the file 
 - **Shape:** full pill (999px), 700 weight, 14px; 9px 16px padding, 6px 12px when small.
 - **Primary:** Route Blue with white (Graphite) or porcelain (Porcelain) text. One per view.
 - **Ghost:** transparent with a 1.5px inset ring in Ghost; the ring goes to Mute on hover.
-- **Toggle on** (`aria-pressed="true"`, and a segmented button that is on): Raised with a 1.5px inset Text ring and Text label. A toggle keeps its label when it changes (Edit stays Edit), so nothing beside it moves.
+- **Toggle on** (`aria-pressed="true"`, and a segmented button that is on): Raised with a 1.5px inset Text ring and Text label. A toggle keeps its label when it changes (Edit stays Edit), so nothing beside it moves. Under 900px the toolbar's Sound, Count-in, Route and Listen show their icons only (the words stay for screen readers), and on a touch screen Add a section moves into More, so the toolbar is always one row; theme and help sit at the top right of the title's row.
 - **Play:** a larger primary pill (16px, 13px 24px 12px 20px) with a play glyph. **Stop** is the same size in Raised with a Ghost ring.
 - **Danger:** Danger fill, Danger ink text; used for a confirm that deletes.
 - **Icon button:** a 36px circle (44px on touch), Mute icon, Text and Raised on hover.

@@ -32,6 +32,8 @@ In OnSong, make a backup (Utilities, then Backup), and copy the `.backup` file t
 
 Type in **Search your songs** at the top of the list. Press × or Esc to clear it. This works in every search box.
 
+On a tablet, swipe across the words to change song: left for the next one, right for the one before. In a set it goes through the set; otherwise through the library as it's listed. It doesn't while the song is playing or in edit mode.
+
 ## Get help
 
 Rest the pointer on a control to see what it does, and its shortcut if it has one. Press the **?** button at the top right (or the ? key) to open this help beside the song; press it again, or Esc, to close it. Click a heading to open its section, or type in **Search the help** to find every section that mentions a word. Each match is marked; press Enter for the next one and Shift-Enter for the one before.
@@ -93,7 +95,7 @@ The line across the top is the song's order. Each stop on it is one time a secti
 - **Route** in the toolbar hides the line, for more room for the words, and shows it again. It stays hidden for every song until you turn it back on, except while you're editing.
 - Drag a stop left or right to move it.
 - Drag a stop down into the box that appears below the line to take it out.
-- **Add a section** plays a section again, at the end.
+- **Add a section** plays a section again, at the end. On a tablet it's in the **More** menu (⋯).
 - Right-click a stop (or press and hold on a tablet) to add a section after it, move it, or take it out.
 - A line under the map says how it works, until you've dragged a stop once.
 
@@ -109,7 +111,7 @@ The line across the top is the song's order. Each stop on it is one time a secti
 
 ## Edit the chords and words
 
-- Drag a chord to another letter, on the same line or any other. In edit mode each chord is outlined, to show it can be picked up.
+- Press **Edit**, then drag a chord to another letter, on the same line or any other. In edit mode each chord is outlined, to show it can be picked up. Outside edit mode chords don't move, so a stray finger can't shift one.
 - Click a chord to change it or take it out. **Lasts** sets how long it plays: a bar unless you choose otherwise, or a number of beats, or two bars. In edit mode a chord that isn't a bar long shows its beats beside it.
 - Press **Edit**, then click a letter to add a chord there. Press **Edit** again when you've finished.
 - With the keyboard: press **Edit**, Tab to a chord, then the left and right arrows move it, Enter changes it and Delete takes it out.

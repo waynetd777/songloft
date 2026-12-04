@@ -25,6 +25,10 @@ type Props = {
   setName: string | null;
   onToggleSet: () => void;
   next: { title: string; open: () => void } | null;
+  /** The songs either side of this one, in the set in use or else the library's list: a swipe across
+   *  the words opens them. */
+  prev?: () => void;
+  after?: () => void;
   /** Called when the song plays to its end, in place of stopping: the set's next song takes over. */
   onEnd?: () => void;
   /** How the song opens: "play" starts it at once (Next while playing); "ready" waits on the stage for
@@ -68,6 +72,8 @@ export function SongScreen({
   setName,
   onToggleSet,
   next,
+  prev,
+  after,
   onEnd,
   arrive,
   click,
@@ -319,8 +325,32 @@ export function SongScreen({
       ? song.sections.find((x) => x.id === song.order[now.order])?.label
       : "";
 
+  // on a touch screen Add a section is in the More menu, so the toolbar fits on one row
+  const coarse = matchMedia("(pointer: coarse)").matches;
+
+  // A finger swiped across the words: left for the next song, right for the one before. Not while
+  // editing (a finger drags chords then) or playing, and only a quick, mostly sideways stroke.
+  const swipe = useRef<{ x: number; y: number; t: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    swipe.current =
+      e.touches.length === 1 && !editing && !playing && (e.target as Element).closest(".sheet")
+        ? { x: t.clientX, y: t.clientY, t: e.timeStamp }
+        : null;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const from = swipe.current;
+    swipe.current = null;
+    if (!from) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - from.x;
+    const dy = t.clientY - from.y;
+    if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) / 2 || e.timeStamp - from.t > 700) return;
+    (dx < 0 ? after : prev)?.();
+  };
+
   return (
-    <main className={`main${playing ? " playing" : ""}${waiting ? " waiting" : ""}`}>
+    <main className={`main${playing ? " playing" : ""}${waiting ? " waiting" : ""}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <header className="song-head">
         <div className="title-block">
           {menuButton}
@@ -357,7 +387,7 @@ export function SongScreen({
             )}
             {waiting && (
               <div className="ready-note">
-                Next in {setName ?? "the set"}. Press Play{matchMedia("(pointer: coarse)").matches ? "" : " or Space"} when you're ready.
+                Next in {setName ?? "the set"}. Press Play{coarse ? "" : " or Space"} when you're ready.
               </div>
             )}
           </div>
@@ -550,7 +580,7 @@ export function SongScreen({
                   <path d="M11 6l3.5 4M14.5 6L11 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                 )}
               </svg>
-              Sound
+              <span className="tool-label">Sound</span>
             </button>
             <button
               className={`btn small${countIn ? "" : " ghost"}`}
@@ -562,7 +592,7 @@ export function SongScreen({
                 <path d="M5.6 2.5h4.8L13 13.5H3z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
                 <path d="M8 11L11.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
-              Count-in
+              <span className="tool-label">Count-in</span>
             </button>
             <span className="segmented follow" role="group" aria-label="Follow">
               <button
@@ -601,7 +631,7 @@ export function SongScreen({
                 />
                 <circle cx="5.5" cy="11" r="2" fill="currentColor" />
               </svg>
-              Route
+              <span className="tool-label">Route</span>
             </button>
             <span className="segmented" role="group" aria-label="Text size">
               <button
@@ -634,7 +664,7 @@ export function SongScreen({
                 <rect x="2.2" y="9.2" width="3" height="4.6" rx="1.2" fill="currentColor" />
                 <rect x="10.8" y="9.2" width="3" height="4.6" rx="1.2" fill="currentColor" />
               </svg>
-              Listen
+              <span className="tool-label">Listen</span>
             </button>
             {listen && (
               <Menu
@@ -653,7 +683,7 @@ export function SongScreen({
           <span style={{ flex: 1 }} />
           <div className="tool-group">
             <button
-              className="btn ghost small"
+              className="btn ghost small add-section"
               onClick={(e) => setAddAt({ ...below(e.currentTarget), n: (addAt?.n ?? 0) + 1 })}
               data-tip="Play a section again"
             >
@@ -696,6 +726,9 @@ export function SongScreen({
                   label: inSet ? `Take out of ${setName ?? "the set"}` : setName ? `Add to ${setName}` : "Add to today's set",
                   onSelect: onToggleSet,
                 },
+                ...(coarse
+                  ? [{ label: "Add a section", onSelect: () => setAddAt({ x: more.x - 240, y: more.y, n: (addAt?.n ?? 0) + 1 }) }]
+                  : []),
                 { label: song.note ? "Change the note" : "Add a note", onSelect: () => setNoting(true) },
                 { separator: true },
                 { heading: "Share the song" },

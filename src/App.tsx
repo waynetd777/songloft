@@ -191,6 +191,13 @@ export function App() {
   const at = open ? set.indexOf(open.id) : -1;
   const nextInSet = at >= 0 ? setSongs[at + 1] : undefined;
   // Where each song in the set stands against the open one: done, now, next and the rest.
+  // A swipe steps through the set when the open song is in it, otherwise through the library as listed.
+  const steps = at >= 0 ? setSongs : shown;
+  const stepAt = open ? steps.findIndex((s) => s.id === open.id) : -1;
+  const stepTo = (d: number) => {
+    const s = stepAt >= 0 ? steps[stepAt + d] : undefined;
+    return s ? () => openSong(s.id) : undefined;
+  };
   const setState = (i: number) => (at < 0 ? "later" : i < at ? "played" : i === at ? "now" : i === at + 1 ? "next" : "later");
   const openSong = (id: string, how?: "play" | "ready") => {
     setArrive(how ? { id, how } : null);
@@ -445,6 +452,8 @@ export function App() {
                 )
               : setSet([...set, open.id], `Added to ${current ? setTitle(current) : "today's set"}`, true)
           }
+          prev={stepTo(-1)}
+          after={stepTo(1)}
           next={nextInSet ? { title: nextInSet.title, open: () => openSong(nextInSet.id, "play") } : null}
           onEnd={nextInSet ? () => openSong(nextInSet.id, "ready") : undefined}
           arrive={arrive?.id === open.id ? arrive.how : undefined}
