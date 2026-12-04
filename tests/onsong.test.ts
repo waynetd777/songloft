@@ -24,7 +24,7 @@ Verse 1:
 
 Chorus:
 G          D
-My chains are gone
+Through many dangers
 
 Verse 2:
 [G]'Twas grace that [G7]taught my heart`;
