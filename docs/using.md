@@ -56,12 +56,12 @@ Play needs a tempo. When songs in your library have none, **Find tempos** shows 
 
 Press **Play** (or the space bar) to play from the section you've chosen. The screen goes full screen, and everything but the key, the beat and **Stop** is put away. The words stay the size you chose with A− and A+.
 
-- **Count-in on** counts two bars in before the song starts: each bar's beats are numbered in the dots as they go by. Turn it off to start on the song's first beat.
+- **Count-in**, when it's on, counts two bars in before the song starts: each bar's beats are numbered in the dots as they go by. Turn it off to start on the song's first beat.
 - **Sound**, **Count-in**, **Chords** or **Lines**, and the size of the words (A− and A+) stay as you set them from song to song.
 - **Chords** and **Lines** set how the sheet follows you. With **Chords**, the chord being played is lit, the line is on a soft band, and the sheet moves up a line at a time. With **Lines**, only the line is lit, and the sheet glides up smoothly in time with the beat, so the next line is always coming into view.
 - The strip at the top shows where you are, which bar of the section, and the next stop (or Last, on the last one).
 - Each chord lasts a bar unless you've given it another length (see Edit the chords and words), and a line of words with no chords lasts two bars.
-- **Sound on** adds a click on every beat.
+- **Sound**, when it's on, adds a click on every beat.
 - The screen stays on while the song plays.
 - Press **Stop**, the space bar or Esc to stop. Playing stops by itself at the end of the song.
 
@@ -110,7 +110,7 @@ The line across the top is the song's order. Each stop on it is one time a secti
 
 - Drag a chord to another letter, on the same line or any other. In edit mode each chord is outlined, to show it can be picked up.
 - Click a chord to change it or take it out. **Lasts** sets how long it plays: a bar unless you choose otherwise, or a number of beats, or two bars. In edit mode a chord that isn't a bar long shows its beats beside it.
-- Press **Edit**, then click a letter to add a chord there. Press **Done** when you've finished.
+- Press **Edit**, then click a letter to add a chord there. Press **Edit** again when you've finished.
 - With the keyboard: press **Edit**, Tab to a chord, then the left and right arrows move it, Enter changes it and Delete takes it out.
 - To change a line's words, press **Edit**, then the pencil at the end of the line. The chords stay over their syllables. Enter keeps the words and goes on to the next line; Esc leaves the line as it was. Clear a line with no chords to take it out.
 - **Add a line** at the end of a section adds words after its last line; Enter after the last line adds another.

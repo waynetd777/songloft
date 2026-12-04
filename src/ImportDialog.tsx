@@ -253,6 +253,17 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
           <button className="btn ghost" onClick={onClose}>
             Cancel
           </button>
+          {/* every tab's main button in the same place: the foot, after Cancel */}
+          {!draft && !backup && tab === "paste" && (
+            <button className="btn" disabled={!paste.trim() || !!busy} onClick={() => void fromPaste()}>
+              Read it
+            </button>
+          )}
+          {!draft && !backup && tab === "blank" && (
+            <button className="btn" form="blank-form" disabled={!blank.title.trim()}>
+              Start the song
+            </button>
+          )}
           {backup && (
             <button
               className="btn"
@@ -393,15 +404,11 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
                 "Paste a chord sheet or ChordPro.\n\nAmazing Grace - John Newton\n\n[Verse 1]\nG          G7       C       G\nAmazing grace, how sweet the sound"
               }
             />
-            <div>
-              <button className="btn" disabled={!paste.trim() || !!busy} onClick={() => void fromPaste()}>
-                Read it
-              </button>
-            </div>
           </>
         )}
         {!draft && !backup && tab === "blank" && (
           <form
+            id="blank-form"
             className="blank-form"
             onSubmit={(e) => {
               e.preventDefault();
@@ -435,11 +442,6 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
               Artist
               <input value={blank.artist} placeholder="Optional" onChange={(e) => setBlank({ ...blank, artist: e.target.value })} />
             </label>
-            <div>
-              <button className="btn" disabled={!blank.title.trim()}>
-                Start the song
-              </button>
-            </div>
           </form>
         )}
         {!draft && !backup && tab !== "blank" && (
@@ -577,7 +579,8 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
             )}
             {tidyNote && <p className="note warn">{tidyNote}</p>}
             <p className="note">
-              {draft.format} · {draft.sections.length} sections · {chordsIn(draft)} chords
+              {draft.format} · {draft.sections.length} section{draft.sections.length === 1 ? "" : "s"} · {chordsIn(draft)} chord
+              {chordsIn(draft) === 1 ? "" : "s"}
               {tempoNote ? ` · ${tempoNote}` : ""}
             </p>
             <details className="sheet-peek">

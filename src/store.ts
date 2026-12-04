@@ -178,24 +178,29 @@ export function useLibrary() {
   );
   /** Changes the songs in the set in use; with no set in use, starts one for today. */
   const setSet = useCallback(
-    (songs: string[], label: string) =>
-      change((s) => {
-        const cur = s.sets.find((x) => x.id === s.current);
-        if (cur) return { ...s, sets: s.sets.map((x) => (x === cur ? { ...x, songs } : x)) };
-        const made = newSet(undefined, songs);
-        return { ...s, sets: [...s.sets, made], current: made.id };
-      }, label),
+    (songs: string[], label: string, announce = false) =>
+      change(
+        (s) => {
+          const cur = s.sets.find((x) => x.id === s.current);
+          if (cur) return { ...s, sets: s.sets.map((x) => (x === cur ? { ...x, songs } : x)) };
+          const made = newSet(undefined, songs);
+          return { ...s, sets: [...s.sets, made], current: made.id };
+        },
+        label,
+        announce,
+      ),
     [change],
   );
   /** Adds a set, or changes one (its name, date or songs). */
   const saveSet = useCallback(
-    (set: Setlist, label: string) =>
+    (set: Setlist, label: string, announce = false) =>
       change(
         (s) =>
           s.sets.some((x) => x.id === set.id)
             ? { ...s, sets: s.sets.map((x) => (x.id === set.id ? set : x)) }
             : { ...s, sets: [...s.sets, set] },
         label,
+        announce,
       ),
     [change],
   );

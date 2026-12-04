@@ -169,11 +169,9 @@ export function HelpTray({ onClose }: { onClose: () => void }) {
             setAt(now + (e.shiftKey ? -1 : 1));
           }}
         />
-        {query && (
-          <span className="help-count" aria-live="polite">
-            {count ? `${now + 1} of ${count}` : "None"}
-          </span>
-        )}
+        <span className="help-count" aria-live="polite">
+          {query ? (count ? `${now + 1} of ${count}` : "None") : ""}
+        </span>
       </div>
       <div className="help-body" ref={body}>
         {hits.map((s) => (

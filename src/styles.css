@@ -256,6 +256,7 @@ textarea {
 .group .link {
   margin-left: auto;
   border: 0;
+  border-radius: 999px;
   background: none;
   padding: 2px 4px;
   font-size: 12.5px;
@@ -365,7 +366,7 @@ textarea {
 }
 .set .song-item .dot {
   position: relative;
-  border-color: var(--text);
+  border-color: var(--mute);
   background: var(--rail);
 }
 .set .song-item.played .dot {
@@ -503,6 +504,7 @@ textarea {
 }
 .fact > span:first-child,
 .fact-btn > span {
+  line-height: normal;
   font-size: 12.5px;
   font-weight: 700;
   color: var(--mute);
@@ -561,6 +563,7 @@ textarea {
 }
 .stepper input {
   text-align: center;
+  height: 1.15em;
 }
 /* two halves of one pill: the ring and the divider are the container showing through */
 /* a segmented control is one ghost pill, its parts split by a hairline in the ring's colour */
@@ -596,6 +599,15 @@ textarea {
   appearance: none;
   cursor: pointer;
 }
+/* the tile carries the focus ring, round its corners, not the field inside it */
+.fact:has(select:focus-visible, input:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.fact select:focus-visible,
+.fact input:focus-visible {
+  outline: none;
+}
 .fact input {
   width: 3.4ch;
   cursor: text;
@@ -621,10 +633,14 @@ textarea {
   box-shadow: inset 0 0 0 2px var(--ghost);
   transition: background 60ms;
 }
-.beats.live {
-  gap: 10px;
+/* the beat dots are their playing size while a song waits for Play too, so they don't grow as it starts */
+.beats.live,
+.main.waiting .beats {
+  gap: 12px;
+  margin-left: 8px;
 }
-.beats.live i {
+.beats.live i,
+.main.waiting .beats i {
   width: 30px;
   height: 30px;
 }
@@ -633,14 +649,14 @@ textarea {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--now) 25%, transparent);
 }
 .beats i.on.one {
-  transform: scale(1.25);
+  transform: scale(1.15);
 }
 /* the count-in: each beat's number in its dot, so the bar to come is counted where the beat is */
 .beats.live i {
   display: grid;
   place-items: center;
   font-style: normal;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 800;
   line-height: 1;
   padding-top: 2px;
@@ -666,11 +682,13 @@ textarea {
   padding: 24px 40px 12px;
   flex-wrap: wrap;
 }
+/* a long title wraps beside the controls rather than pushing them onto a row of their own */
 .title-block {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: 200px;
 }
 .song-head h1 {
   font-size: 38px;
@@ -690,6 +708,10 @@ textarea {
   gap: 8px;
   align-items: center;
   flex-wrap: wrap;
+}
+/* the Sets screen's head is as tall as a song's, so theme and help don't jump between them */
+.sets-screen .controls {
+  min-height: 59px;
 }
 
 /* the route */
@@ -718,6 +740,8 @@ textarea {
 }
 .station {
   position: absolute;
+  user-select: none;
+  -webkit-user-select: none;
   transform: translate(-50%, -50%);
   border: 0;
   background: none;
@@ -811,7 +835,7 @@ textarea {
   pointer-events: none;
 }
 .station .name.below {
-  top: calc(50% + 22px);
+  top: calc(50% + 28px);
 }
 .station .name.start {
   left: 0;
@@ -821,9 +845,6 @@ textarea {
 }
 .station .name.above {
   bottom: calc(50% + 22px);
-}
-.station.now .name.below {
-  top: calc(50% + 28px);
 }
 .station.now .name.above {
   bottom: calc(50% + 28px);
@@ -873,6 +894,7 @@ body.reordering * {
 .sheet.dragging,
 .sheet.dragging * {
   user-select: none;
+  -webkit-user-select: none;
   cursor: grabbing;
 }
 .menu {
@@ -956,6 +978,9 @@ body.reordering * {
   flex: 1;
   overflow: auto;
   padding: 18px 40px 0;
+  /* words scrolled up fade out under the tools rather than being sliced (inside the 18px at the top) */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 18px);
 }
 /* room under the last line so it can scroll up while playing; inside the scroller, because padding on
    the scroller itself can't shrink and would push the window past its height under a tall header */
@@ -995,7 +1020,7 @@ body.reordering * {
   font-size: var(--lyric-size, 25px);
   font-weight: 500;
   line-height: 1.1;
-  padding-top: 4px;
+  padding-top: calc(4px + 0.12em);
 }
 .word {
   display: inline-flex;
@@ -1013,9 +1038,11 @@ body.reordering * {
   flex-direction: column;
   white-space: pre;
 }
+/* a chord sits nearer its own words than the line above */
 .chord-row {
   display: flex;
   min-height: 1.1em;
+  margin-bottom: -0.12em;
 }
 .chord {
   font-weight: 800;
@@ -1026,6 +1053,7 @@ body.reordering * {
   cursor: grab;
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
   align-self: flex-start;
   border-radius: 5px;
 }
@@ -1100,8 +1128,8 @@ body.reordering * {
   width: 110px;
   background: var(--ground);
   border: 1px solid var(--hair);
-  border-radius: 8px;
-  padding: 7px 10px;
+  border-radius: 10px;
+  padding: 4px 10px;
   font-weight: 800;
   font-size: 18px;
 }
@@ -1307,7 +1335,7 @@ body.reordering * {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 13.5px;
   line-height: 1.45;
-  resize: vertical;
+  resize: none;
 }
 .note {
   color: var(--mute);
@@ -1604,6 +1632,15 @@ body.stage .song-head {
   padding-top: 14px;
   padding-bottom: 10px;
   align-items: center;
+  flex-wrap: nowrap;
+}
+/* a waiting note wraps under the title; Key, Play and the beat stay on their row, so nothing jumps at Play */
+body.stage .title-block {
+  flex: 1 1 auto;
+}
+body.stage .song-head .controls {
+  flex: none;
+  flex-wrap: nowrap;
 }
 body.stage .song-head h1 {
   font-size: 30px;
@@ -1613,7 +1650,7 @@ body.stage .song-head .by {
 }
 /* the same size as Stop beside it, so the pair reads as one row */
 .btn.next-song {
-  max-width: 280px;
+  max-width: 320px;
   overflow: hidden;
   text-overflow: ellipsis;
   padding: 13px 20px 12px;
@@ -1633,6 +1670,9 @@ body.stage .song-head .by {
   color: color-mix(in srgb, var(--text) 85%, var(--ground));
 }
 .sheet.following .line.playing {
+  /* the band is as wide as the line, not the column */
+  width: fit-content;
+  max-width: 100%;
   color: var(--text);
   /* a soft band behind the line being played or read, so the eye finds it at a glance */
   background: color-mix(in srgb, var(--text) 7%, transparent);
@@ -1749,6 +1789,8 @@ body.stage .song-head .by {
 }
 .help-count {
   flex: none;
+  min-width: 52px;
+  text-align: right;
   font-size: 12.5px;
   font-weight: 700;
   color: var(--mute);
@@ -2120,7 +2162,7 @@ mark.hit.now {
   border: 0;
   border-radius: 8px;
   background: none;
-  color: var(--ghost);
+  color: var(--mute);
   cursor: pointer;
 }
 .line-edit svg {
@@ -2134,21 +2176,26 @@ mark.hit.now {
 .line-edit:hover {
   background: var(--raised);
 }
+/* the words being changed sit where they were: the field takes the line's height (the chord row's room
+   above, then the words), so nothing below moves, and is as wide as a line of words, not the column */
 input.line-words {
   display: block;
   box-sizing: border-box;
-  width: 100%;
-  margin: 4px 0;
-  padding: 0.12em 0.3em;
+  width: min(100%, 36em);
+  margin: calc(2px + 1em) 0 0;
+  padding: 0.05em 0.3em;
   margin-left: -0.3em;
   font: inherit;
   font-size: var(--lyric-size, 25px);
   font-weight: 500;
-  line-height: 1.25;
+  line-height: 1.1;
   color: var(--text);
   background: var(--ground);
   border: 1px solid var(--text);
   border-radius: 10px;
+}
+input.line-words:focus-visible {
+  outline: none;
 }
 input.sec-name {
   font: inherit;
@@ -2502,9 +2549,15 @@ textarea.note-words:focus-visible {
 .tempo-run > span:not(.spinner) {
   flex: 1;
 }
+.tempo-run .icon-btn {
+  width: 28px;
+  height: 28px;
+  margin: -5px -6px -5px auto;
+}
 .tempo-run .link {
   margin-left: auto;
   border: 0;
+  border-radius: 999px;
   background: none;
   padding: 0 2px;
   color: var(--mute);
@@ -2534,4 +2587,18 @@ textarea.note-words:focus-visible {
   color: var(--text);
   font-size: 14px;
   line-height: 1.45;
+}
+
+/* the current section's bar stays clear of the screen's edge where the gutter is 20px */
+@media (max-width: 900px) {
+  .sheet.following .sec.now::before {
+    left: -14px;
+    width: 4px;
+  }
+}
+/* the toast is centred on the song, not the window: half the rail to the right (and half the help tray back) */
+@media (min-width: 901px) {
+  .toast {
+    left: calc(50% + 143px);
+  }
 }

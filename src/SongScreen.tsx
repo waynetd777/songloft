@@ -490,7 +490,7 @@ export function SongScreen({
           )}
           {(playing || waiting) && next && (
             <button className="btn ghost next-song" onClick={next.open} data-tip="Start the next song in the set now">
-              Next: {next.title}
+              Next song: {next.title}
             </button>
           )}
           {!stage && <div className="top-actions">{actions}</div>}
@@ -531,7 +531,7 @@ export function SongScreen({
                   <path d="M11 6l3.5 4M14.5 6L11 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                 )}
               </svg>
-              Sound {click ? "on" : "off"}
+              Sound
             </button>
             <button
               className={`btn small${countIn ? "" : " ghost"}`}
@@ -543,7 +543,7 @@ export function SongScreen({
                 <path d="M5.6 2.5h4.8L13 13.5H3z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
                 <path d="M8 11L11.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
-              Count-in {countIn ? "on" : "off"}
+              Count-in
             </button>
             <span className="segmented follow" role="group" aria-label="Follow">
               <button
@@ -622,11 +622,12 @@ export function SongScreen({
               Add a section
             </button>
             <button
-              className="btn small ghost"
+              className={`btn small${editing ? "" : " ghost"}`}
               onClick={() => setEditing((v) => !v)}
+              aria-pressed={editing}
               data-tip={editing ? "Stop editing" : "Change the chords and the words"}
             >
-              {editing ? "Done" : "Edit"}
+              Edit
             </button>
           </div>
           <button
@@ -636,7 +637,7 @@ export function SongScreen({
             data-tip="More"
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
-              setMore({ x: r.right - 220, y: r.bottom + 6 });
+              setMore({ x: r.right, y: r.bottom + 6 });
             }}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -649,6 +650,7 @@ export function SongScreen({
             <Menu
               x={more.x}
               y={more.y}
+              alignRight
               label="More"
               onClose={() => setMore(null)}
               items={[

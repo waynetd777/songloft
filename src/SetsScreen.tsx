@@ -10,7 +10,7 @@ type Props = {
   sets: Setlist[];
   current: Setlist | null;
   songs: Song[];
-  onSave: (s: Setlist, label: string) => void;
+  onSave: (s: Setlist, label: string, announce?: boolean) => void;
   onRemove: (id: string) => void;
   onChoose: (id: string | null) => void;
   onOpenSong: (id: string) => void;
@@ -134,7 +134,7 @@ function SetDetail({
   songs: Song[];
   filter: string;
   onFilter: (f: string) => void;
-  onSave: (s: Setlist, label: string) => void;
+  onSave: (s: Setlist, label: string, announce?: boolean) => void;
   onRemove: () => void;
   onChoose: (id: string | null) => void;
   onOpenSong: (id: string) => void;
@@ -162,7 +162,7 @@ function SetDetail({
         data-no-drag
         aria-label={`Take “${s.title}” out of the set`}
         data-tip="Take out of the set; it stays in the library"
-        onClick={() => onSave({ ...set, songs: set.songs.filter((x) => x !== s.id) }, "Taken out of the set")}
+        onClick={() => onSave({ ...set, songs: set.songs.filter((x) => x !== s.id) }, "Taken out of the set", true)}
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
           <path d="M7 7l10 10M17 7L7 17" />
@@ -202,10 +202,10 @@ function SetDetail({
               Use this set
             </button>
           )}
-          <button className="btn ghost small" onClick={onCopy} data-tip="A copy a week later, with the same songs">
+          <button className="btn ghost" onClick={onCopy} data-tip="A copy a week later, with the same songs">
             Copy for next week
           </button>
-          <button className="btn ghost small danger-text" onClick={onRemove} data-tip="Delete the set; the songs stay in the library">
+          <button className="btn ghost danger-text" onClick={onRemove} data-tip="Delete the set; the songs stay in the library">
             Delete
           </button>
         </div>

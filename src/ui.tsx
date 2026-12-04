@@ -138,7 +138,22 @@ export type MenuItem =
 
 /** A menu at a point on the screen, drawn over everything (so a panel's edge never cuts it off) and
  *  kept inside the window. Arrow keys move through it; Esc or a press outside closes it. */
-export function Menu({ x, y, items, onClose, label }: { x: number; y: number; items: MenuItem[]; onClose: () => void; label: string }) {
+export function Menu({
+  x,
+  y,
+  items,
+  onClose,
+  label,
+  alignRight,
+}: {
+  x: number;
+  y: number;
+  items: MenuItem[];
+  onClose: () => void;
+  label: string;
+  /** x is where the menu's right edge goes (under a button at the right), not its left. */
+  alignRight?: boolean;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -146,13 +161,13 @@ export function Menu({ x, y, items, onClose, label }: { x: number; y: number; it
   useLayoutEffect(() => {
     const el = box.current!;
     const r = el.getBoundingClientRect();
-    const left = Math.max(8, Math.min(x, window.innerWidth - r.width - 8));
+    const left = Math.max(8, Math.min(alignRight ? x - r.width : x, window.innerWidth - r.width - 8));
     // Below the point if it fits, otherwise above it, otherwise as high as the window allows.
     const top = y + r.height + 8 <= window.innerHeight ? y : Math.max(8, Math.min(y - r.height, window.innerHeight - r.height - 8));
     el.style.left = `${left}px`;
     el.style.top = `${top}px`;
     el.querySelector<HTMLElement>("button")?.focus();
-  }, [x, y]);
+  }, [x, y, alignRight]);
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;

@@ -292,7 +292,7 @@ export function App() {
               {current?.name.trim() && <p className="note set-date-line">{dayName(current.date)}</p>}
               {setSongs.length === 0 ? (
                 <p className="note set-empty">
-                  {current ? "Nothing in it yet." : "No set in use."} Add a song from its More menu, the three dots.
+                  {current ? "Nothing in it yet." : "No set in use."} Add songs from a song's More menu (the three dots), or in All sets.
                 </p>
               ) : (
                 <ReorderList
@@ -310,7 +310,7 @@ export function App() {
             </section>
           )}
           <h2 className="group">
-            Library <span>{songs.length}</span>
+            Library <span>{filter ? `${shown.length} of ${songs.length}` : songs.length}</span>
             {noTempo.length > 0 && !tempos.run?.running && (
               <button
                 className="link"
@@ -340,19 +340,17 @@ export function App() {
                       ? `Tempos found for ${tempos.run.found} of ${tempos.run.total}. Some may be counted double: check them against a recording.`
                       : `No tempos found for ${tempos.run.total === 1 ? "the song" : `the ${tempos.run.total} songs`}.`}
                   </span>
-                  <button className="link" aria-label="Close" onClick={tempos.clear}>
-                    ×
+                  <button className="icon-btn" aria-label="Close" onClick={tempos.clear}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
                   </button>
                 </>
               )}
             </p>
           )}
           {shown.map((s) => songButton(s))}
-          {shown.length === 0 && (
-            <p className="note" style={{ padding: "8px 12px" }}>
-              No songs match “{filter}”.
-            </p>
-          )}
+          {shown.length === 0 && <p className="note set-empty">No songs match “{filter}”.</p>}
         </div>
         <div className="rail-foot">
           <button className="btn wide ghost" onClick={() => setImporting(true)}>
@@ -365,7 +363,7 @@ export function App() {
             data-tip="Back up, restore or tidy the library"
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
-              setLibMenu({ x: r.right - 230, y: r.top - 8 });
+              setLibMenu({ x: r.right, y: r.top - 8 });
             }}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -389,6 +387,7 @@ export function App() {
             <Menu
               x={libMenu.x}
               y={libMenu.y}
+              alignRight
               label="Library"
               onClose={() => setLibMenu(null)}
               items={[
@@ -427,9 +426,10 @@ export function App() {
             set.includes(open.id)
               ? setSet(
                   set.filter((id) => id !== open.id),
-                  "Taken out of the set",
+                  `Taken out of ${current ? setTitle(current) : "the set"}`,
+                  true,
                 )
-              : setSet([...set, open.id], "Added to the set")
+              : setSet([...set, open.id], `Added to ${current ? setTitle(current) : "today's set"}`, true)
           }
           next={nextInSet ? { title: nextInSet.title, open: () => openSong(nextInSet.id, "play") } : null}
           onEnd={nextInSet ? () => openSong(nextInSet.id, "ready") : undefined}
