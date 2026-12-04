@@ -42,7 +42,7 @@ Press **Play** (or the space bar) to play from the section you've chosen. The sc
 
 - The first bar is a count-in: its beats are numbered in the dots as they go by.
 - The chord being played is lit, the line being played is brighter, and the sheet scrolls to keep it in view.
-- The strip at the top shows where you are, and which bar of the section.
+- The strip at the top shows where you are, which bar of the section, and the next stop (or Last, on the last one).
 - For now each chord lasts one bar, and a line of words with no chords lasts two.
 - **Sound on** adds a click on every beat.
 - The screen stays on while the song plays.

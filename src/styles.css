@@ -700,6 +700,10 @@ textarea {
   font-size: 14px;
   font-weight: 800;
 }
+/* the next stop, after the current station's name in the playing strip */
+.station .next-stop {
+  color: var(--mute);
+}
 /* the focus ring goes round the station's disc, not square round its press area */
 .station:focus-visible {
   outline: none;

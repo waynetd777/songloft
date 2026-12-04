@@ -235,6 +235,21 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
           const above = s.kind === "chorus";
           const isNow = i === current;
           const label = isNow && progress ? `${s.label} · bar ${progress.bar} of ${progress.bars}` : s.label;
+          // While playing, the current station also names the next stop, as a train's display does.
+          const nextStop = compact && isNow ? stops[i + 1] : undefined;
+          // A long label near either end of the strip lines up with that end, so it isn't cut off.
+          const edge =
+            compact && isNow
+              ? x < 170
+                ? " start"
+                : inner - x < 170
+                  ? " end"
+                  : ""
+              : k === 0 && n > 1
+                ? " start"
+                : k === n - 1 && n > 1
+                  ? " end"
+                  : "";
           return (
             <button
               key={`${s.id}-${i}`}
@@ -277,10 +292,15 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
               <span className="disc">{compact ? null : shortLabel(s)}</span>
               {(!compact || isNow) && (
                 // Labels at the ends of the line line up with the end, so they're never cut off.
-                <span
-                  className={`name ${above && !compact ? "above" : "below"}${k === 0 && n > 1 ? " start" : k === n - 1 && n > 1 ? " end" : ""}`}
-                >
+                <span className={`name ${above && !compact ? "above" : "below"}${edge}`}>
                   {label}
+                  {nextStop && (
+                    <span className="next-stop">
+                      {" · Next: "}
+                      <b style={{ color: KIND_INK[nextStop.kind] }}>{nextStop.label}</b>
+                    </span>
+                  )}
+                  {compact && isNow && !nextStop && <span className="next-stop"> · Last</span>}
                 </span>
               )}
             </button>

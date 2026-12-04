@@ -4,7 +4,7 @@ The plan, from the README and `docs/prototype.md`: get the song screen right in 
 
 ## Where it stands (2026-12-04)
 
-- The song screen prototype works end to end: library rail with the set in use, a Sets screen (named, dated sets, coming up and past; copy for next week), search, import (find a song, a link, lyrics only, a file, paste; tidying with the Claude CLI), the route map you drag to rearrange, transposing, tempo and tap tempo, the metronome, playing full screen with the lit chord and line, editing chords, help in a tray, undo.
+- The song screen prototype works end to end: library rail with the set in use, a Sets screen (named, dated sets, coming up and past; copy for next week), search, import (find a song, a link, lyrics only, a file, paste; tidying with the Claude CLI), the route map you drag to rearrange, transposing, tempo and tap tempo, the metronome, playing full screen with the lit chord and line and the next stop named in the strip, editing chords, help in a tray, undo.
 - Two Impeccable polish rounds and a finish review are done and committed. Their decisions are in `.impeccable/surfaces/src-songscreen-tsx.md` ("Decided in build", "Decided in polish").
 - `DESIGN.md` (and its sidecar `.impeccable/design.json`) records the design system as shipped: Graphite and Porcelain tokens, Overpass, the route map, the rules (one yellow, one blue button, the line carries the chord). Keep it current when tokens or components change.
 
@@ -12,7 +12,6 @@ The plan, from the README and `docs/prototype.md`: get the song screen right in 
 
 1. **Close the song screen's open items** (the brief's "Unresolved" line):
    - Edit-mode chord dragging details.
-   - The finish review's idea: name the next station in the playing strip.
 2. **Move to the Tauri app**, following `docs/prototype.md`: what to remove and replace, what to keep, and what to bring over from two-edged-sword (`/Users/wayned/Projects/two-edged-sword`).
 
 Set lists were settled on 2026-12-04: named, dated sets; one in use shows in the rail; a song's key stays the song's, not the set's. Still undecided in PRODUCT.md: sharing songs with the rest of the worship team, and which web sources are searched.
