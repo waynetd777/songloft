@@ -100,3 +100,34 @@ export function retext(line: Line, text: string): Line {
     });
   return { text, chords };
 }
+
+/** The name for a copy of a section: the next free number ("Verse 3" → "Verse 4", "Chorus" → "Chorus 2"). */
+export function nextLabel(song: Song, label: string): string {
+  const taken = new Set(song.sections.map((s) => s.label.toLowerCase()));
+  const m = label.match(/^(.*?)\s*(\d+)$/);
+  const base = m ? m[1] : label;
+  let n = m ? Number(m[2]) + 1 : 2;
+  while (taken.has(`${base} ${n}`.toLowerCase())) n++;
+  return `${base} ${n}`;
+}
+
+/** A copy of a section, with its own name, played straight after the given stop in the order. */
+export function duplicateSection(song: Song, sectionId: string, afterStop: number): Song {
+  const src = song.sections.find((s) => s.id === sectionId);
+  if (!src) return song;
+  const copy: Section = {
+    ...src,
+    id: uid("s"),
+    label: nextLabel(song, src.label),
+    lines: src.lines.map((l) => ({ text: l.text, chords: l.chords.map((c) => ({ ...c, id: uid("c") })) })),
+  };
+  const at = song.sections.indexOf(src) + 1;
+  const order = [...song.order];
+  order.splice(Math.min(afterStop + 1, order.length), 0, copy.id);
+  return { ...song, sections: [...song.sections.slice(0, at), copy, ...song.sections.slice(at)], order };
+}
+
+/** The song without a section: its words and chords, and every time it's played. */
+export function deleteSection(song: Song, sectionId: string): Song {
+  return { ...song, sections: song.sections.filter((s) => s.id !== sectionId), order: song.order.filter((id) => id !== sectionId) };
+}

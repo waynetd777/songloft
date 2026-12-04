@@ -6,8 +6,9 @@
 import { useEffect, useRef, useState } from "react";
 import { transposeChord, transposeKey } from "./chords";
 import { KIND_INK } from "./RouteMap";
-import { kindOf, retext, uid, type Line, type Placed, type Section, type Song } from "./song";
+import { deleteSection, duplicateSection, kindOf, retext, uid, type Line, type Placed, type Section, type Song } from "./song";
 import type { Moment } from "./timeline";
+import { Menu } from "./ui";
 
 type Spot = { section: string; line: number; at: number };
 type Props = {
@@ -87,6 +88,7 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
   // (one past the last is a new line). Only while editing.
   const [wording, setWording] = useState<{ occ: number; section: string; line: number } | null>(null);
   const typing = editing ? wording : null;
+  const [secMenu, setSecMenu] = useState<{ x: number; y: number; occ: number; id: string } | null>(null);
   const [pop, setPop] = useState<{ x: number; y: number; spot: Spot; id: string | null; value: string } | null>(null);
   const refs = useRef<(HTMLElement | null)[]>([]);
 
@@ -297,6 +299,25 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
                   s.label
                 )}
                 {repeat ? " (again)" : ""}
+                {editing && (
+                  <button
+                    className="icon-btn sec-more"
+                    aria-label={`${s.label}: more`}
+                    aria-haspopup="menu"
+                    data-tip="Copy or delete this section"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const r = e.currentTarget.getBoundingClientRect();
+                      setSecMenu({ x: r.left, y: r.bottom + 6, occ: i, id: s.id });
+                    }}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="5" cy="12" r="2" fill="currentColor" />
+                      <circle cx="12" cy="12" r="2" fill="currentColor" />
+                      <circle cx="19" cy="12" r="2" fill="currentColor" />
+                    </svg>
+                  </button>
+                )}
               </div>
               <div className="lines">
                 {s.lines.map((line, li) =>
@@ -424,6 +445,38 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
           {drag.label}
         </div>
       )}
+      {secMenu &&
+        (() => {
+          const sec = byId.get(secMenu.id);
+          if (!sec) return null;
+          const times = song.order.filter((x) => x === sec.id).length;
+          return (
+            <Menu
+              x={secMenu.x}
+              y={secMenu.y}
+              label={sec.label}
+              onClose={() => setSecMenu(null)}
+              items={[
+                {
+                  label: "Copy as a new section",
+                  onSelect: () => {
+                    onChange(duplicateSection(song, sec.id, secMenu.occ), "Section copied");
+                    onCurrent(secMenu.occ + 1);
+                  },
+                },
+                {
+                  label: `Delete ${sec.label}${times > 1 ? ` (all ${times} times)` : ""}`,
+                  danger: true,
+                  onSelect: () => {
+                    const next = deleteSection(song, sec.id);
+                    onChange(next, `${sec.label} deleted`, true);
+                    onCurrent(Math.max(0, Math.min(current, next.order.length - 1)));
+                  },
+                },
+              ]}
+            />
+          );
+        })()}
       {pop && <ChordPopover pop={pop} onClose={() => setPop(null)} onSave={(v) => (setChord(pop.spot, pop.id, v), setPop(null))} />}
     </div>
   );

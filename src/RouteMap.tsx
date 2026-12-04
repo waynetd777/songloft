@@ -2,7 +2,7 @@
 // kind's line. Drag a station along the line to move it, or down into the drop zone to take it out.
 // While the song plays, the map shrinks to a strip that shows where you are.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { KIND_NAMES, shortLabel, type Section, type SectionKind, type Song } from "./song";
+import { KIND_NAMES, deleteSection, duplicateSection, shortLabel, type Section, type SectionKind, type Song } from "./song";
 import { Menu, type MenuItem } from "./ui";
 
 export const KIND_COLOUR: Record<SectionKind, string> = {
@@ -46,7 +46,11 @@ type Props = {
   addAt: { x: number; y: number; n: number } | null;
   onSelect: (index: number) => void;
   onOrder: (order: string[], label: string, announce?: boolean) => void;
+  /** A change to the sections themselves: a copy, or one deleted. */
+  onSong: (song: Song, label: string, announce?: boolean) => void;
 };
+
+const HINT_KEY = "songloft.hint.route";
 
 type Drag = { from: number; to: number; startX: number; startY: number; dx: number; dy: number; moved: boolean; removing: boolean };
 
@@ -74,7 +78,14 @@ function path(points: { x: number; y: number }[], step: number): string[] {
   });
 }
 
-export function RouteMap({ song, current, pulse, compact, progress, addAt, onSelect, onOrder }: Props) {
+export function RouteMap({ song, current, pulse, compact, progress, addAt, onSelect, onOrder, onSong }: Props) {
+  // A line under the map says the stops drag, until the first time one has been dragged.
+  const [hint, setHint] = useState(() => localStorage.getItem(HINT_KEY) !== "done");
+  const learnt = () => {
+    if (!hint) return;
+    localStorage.setItem(HINT_KEY, "done");
+    setHint(false);
+  };
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(800);
   // The drag lives in a ref as well as state: pointer events can arrive before React has re-rendered,
@@ -174,6 +185,7 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
     if (!d) return;
     setDrag(null);
     if (!d.moved) return onSelect(d.from);
+    learnt();
     if (d.removing) return remove(d.from);
     if (d.to !== d.from) swap(d.from, d.to);
   };
@@ -194,7 +206,26 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
       items.push({ separator: true });
       if (at > 0) items.push({ label: "Move earlier", hint: "←", onSelect: () => swap(at, at - 1) });
       if (at < n - 1) items.push({ label: "Move later", hint: "→", onSelect: () => swap(at, at + 1) });
-      items.push({ label: "Take this one out", hint: "⌫", danger: true, onSelect: () => remove(at) });
+      items.push({ label: "Take this one out", hint: "⌫", onSelect: () => remove(at) });
+      const sec = stops[at];
+      const times = song.order.filter((id) => id === sec.id).length;
+      items.push({ separator: true });
+      items.push({
+        label: "Copy as a new section",
+        onSelect: () => {
+          onSong(duplicateSection(song, sec.id, at), "Section copied");
+          onSelect(at + 1);
+        },
+      });
+      items.push({
+        label: `Delete ${sec.label}${times > 1 ? ` (all ${times} times)` : ""}`,
+        danger: true,
+        onSelect: () => {
+          const next = deleteSection(song, sec.id);
+          onSong(next, `${sec.label} deleted`, true);
+          onSelect(Math.max(0, Math.min(current, next.order.length - 1)));
+        },
+      });
     }
     return items;
   };
@@ -312,6 +343,12 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
           </div>
         )}
       </div>
+      {hint && !compact && n > 1 && (
+        <p className="route-hint">
+          Drag a stop along the line to change the order. <span className="fine">Right-click it</span>
+          <span className="coarse">Press and hold it</span> to copy or delete its section.
+        </p>
+      )}
       {menu && (
         <Menu
           x={menu.x}

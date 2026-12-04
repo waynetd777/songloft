@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { retext, type Line } from "../src/song";
+import { deleteSection, duplicateSection, nextLabel, retext, type Line, type Song } from "../src/song";
 
 const line: Line = {
   text: "Amazing grace, how sweet the sound",
@@ -28,5 +28,42 @@ describe("retext", () => {
   it("never puts two chords on one letter", () => {
     const l = retext(line, "A");
     expect(new Set(at(l)).size).toBe(3);
+  });
+});
+
+const song: Song = {
+  id: "s",
+  title: "T",
+  artist: "",
+  key: "G",
+  transpose: 0,
+  bpm: null,
+  beats: 4,
+  added: "",
+  sections: [
+    { id: "v1", kind: "verse", label: "Verse 1", lines: [line] },
+    { id: "v2", kind: "verse", label: "Verse 2", lines: [] },
+    { id: "c", kind: "chorus", label: "Chorus", lines: [] },
+  ],
+  order: ["v1", "c", "v2", "c"],
+};
+
+describe("sections", () => {
+  it("names a copy with the next free number", () => {
+    expect(nextLabel(song, "Verse 1")).toBe("Verse 3");
+    expect(nextLabel(song, "Chorus")).toBe("Chorus 2");
+  });
+  it("copies a section after the stop, with its own chords", () => {
+    const d = duplicateSection(song, "v1", 0);
+    const copy = d.sections[1];
+    expect(copy.label).toBe("Verse 3");
+    expect(d.order).toEqual(["v1", copy.id, "c", "v2", "c"]);
+    expect(copy.lines[0].text).toBe(line.text);
+    expect(copy.lines[0].chords[0].id).not.toBe(line.chords[0].id);
+  });
+  it("deletes a section and every time it's played", () => {
+    const d = deleteSection(song, "c");
+    expect(d.sections.map((s) => s.id)).toEqual(["v1", "v2"]);
+    expect(d.order).toEqual(["v1", "v2"]);
   });
 });

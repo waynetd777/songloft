@@ -78,6 +78,14 @@ The line across the top is the song's order. Each stop on it is one time a secti
 - Drag a stop down into the box that appears below the line to take it out.
 - **Add a section** plays a section again, at the end.
 - Right-click a stop (or press and hold on a tablet) to add a section after it, move it, or take it out.
+- A line under the map says how it works, until you've dragged a stop once.
+
+## Copy or delete a section
+
+- Right-click a stop (or press and hold on a tablet), or press **Edit** and the ⋯ beside a section's name.
+- **Copy as a new section** makes a copy with the next free name (Verse 3 becomes Verse 4), played straight after. Change its words with **Edit**.
+- **Delete** removes the section's words and chords, and every time it's played. Press **Undo** or ⌘Z to bring it back.
+- Taking one stop out (above) only stops playing it there; the section is kept.
 - Click a stop to go to it. The up and down arrow keys move between sections. With a stop selected, the left and right arrows move it, and Delete takes it out.
 
 ## Edit the chords and words
