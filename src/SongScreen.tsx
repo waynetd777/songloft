@@ -462,6 +462,9 @@ export function SongScreen({
           )}
         </div>
       )}
+      {editing && !stage && (
+        <p className="note edit-note">Drag a chord to move it, or click it to change it. Click a letter to add a chord.</p>
+      )}
       {song.order.length ? (
         <Sheet
           song={song}

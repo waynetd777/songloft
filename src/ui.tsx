@@ -463,6 +463,16 @@ export function ReorderList<T extends { id: string }>({
             }}
           >
             {row(it, i)}
+            <span className="grip" aria-hidden="true" data-tip="Drag to move; Alt-↑ and Alt-↓ move it too">
+              <svg viewBox="0 0 8 14">
+                {[2, 7, 12].map((y) => (
+                  <g key={y}>
+                    <circle cx="2" cy={y} r="1.3" />
+                    <circle cx="6" cy={y} r="1.3" />
+                  </g>
+                ))}
+              </svg>
+            </span>
           </div>
         );
       })}

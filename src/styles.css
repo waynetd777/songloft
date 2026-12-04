@@ -297,9 +297,46 @@ textarea {
 .set-item {
   position: relative;
   touch-action: pan-x;
+  display: flex;
+  align-items: center;
+}
+.set-item > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+/* the grip: says a row drags; the whole row still drags, the grip is just where it's obvious */
+.grip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  align-self: stretch;
+  color: var(--ghost);
+  cursor: grab;
+}
+.grip svg {
+  width: 8px;
+  height: 14px;
+  fill: currentColor;
+}
+.set-item:hover .grip {
+  color: var(--mute);
+}
+.set-item .grip:hover,
+.set-item.lifted .grip {
+  color: var(--text);
+}
+/* in the rail the grip sits in the list's right padding, so set rows keep the library's key column */
+.set .grip {
+  width: 10px;
+  margin: 0 -10px 0 0;
+}
+.set .set-item > :first-child {
+  margin-right: 0;
 }
 .set-item.lifted {
   opacity: 0.6;
+  cursor: grabbing;
 }
 .set .song-item .dot {
   position: relative;
@@ -969,8 +1006,25 @@ textarea {
 .ch.target {
   box-shadow: inset 2px 0 0 var(--text);
 }
+/* in edit mode a chord is a chip you can pick up */
 .editing .chord:not(:empty) {
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--ink, var(--verse-ink)) 45%, transparent);
+  /* the same 0.45em as reading, split so the chip has room either side and nothing shifts */
+  padding: 0 0.15em;
+  margin-right: 0.15em;
+  background: color-mix(in srgb, var(--ink, var(--verse-ink)) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink, var(--verse-ink)) 40%, transparent);
+}
+.editing .chord:not(:empty):hover {
+  background: color-mix(in srgb, var(--ink, var(--verse-ink)) 22%, transparent);
+}
+.edit-note {
+  flex: none;
+  margin: 8px 40px 0;
+}
+@media (max-width: 900px) {
+  .edit-note {
+    margin: 8px 20px 0;
+  }
 }
 .ghost-chord {
   position: fixed;

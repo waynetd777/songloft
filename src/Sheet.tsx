@@ -275,6 +275,7 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
                                         ? `Chord ${show(c.chord)}: arrow keys move it, Enter changes it, Delete takes it out`
                                         : undefined
                                     }
+                                    data-tip={editing ? "Drag to move it; click to change it" : undefined}
                                     onKeyDown={editing ? (e) => chordKey(e, c, { section: s.id, line: li, at: c.at }) : undefined}
                                     onPointerDown={(e) => chordDown(e, c)}
                                     onPointerMove={chordMove}

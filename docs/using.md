@@ -56,7 +56,7 @@ A set is the songs for a service or a rehearsal, in the order they're played. Ea
 One set is in use. It shows at the top of the song list, as a line: the songs done, the one you're on, and the next.
 
 - To add the song you're looking at, press the **More** button (the three dots) and choose **Add to** the set. With no set in use, this starts one for today.
-- Drag a song up or down the set to move it, or press Alt with the up or down arrow.
+- Drag a song up or down the set to move it (the dots at the right of each row are the handle), or press Alt with the up or down arrow.
 - While playing, **Next** opens the next song in the set and starts it straight away.
 - When a song in the set ends, the next one opens full screen and waits. Press **Play** or the space bar when you're ready, or **Leave** to stop. After the last song, playing stops.
 
@@ -82,7 +82,7 @@ The line across the top is the song's order. Each stop on it is one time a secti
 
 ## Move and edit chords
 
-- Drag a chord to another letter, on the same line or any other.
+- Drag a chord to another letter, on the same line or any other. In edit mode each chord is outlined, to show it can be picked up.
 - Click a chord to change it or take it out.
 - Press **Edit chords**, then click a letter to add a chord there.
 - With the keyboard: press **Edit chords**, Tab to a chord, then the left and right arrows move it, Enter changes it and Delete takes it out.
