@@ -110,7 +110,7 @@ The line across the top is the song's order. Each stop on it is one time a secti
 
 - Drag a chord to another letter, on the same line or any other. In edit mode each chord is outlined, to show it can be picked up.
 - Click a chord to change it or take it out. **Lasts** sets how long it plays: a bar unless you choose otherwise, or a number of beats, or two bars. In edit mode a chord that isn't a bar long shows its beats beside it.
-- Press **Edit**, then click a letter to add a chord there.
+- Press **Edit**, then click a letter to add a chord there. Press **Done** when you've finished.
 - With the keyboard: press **Edit**, Tab to a chord, then the left and right arrows move it, Enter changes it and Delete takes it out.
 - To change a line's words, press **Edit**, then the pencil at the end of the line. The chords stay over their syllables. Enter keeps the words and goes on to the next line; Esc leaves the line as it was. Clear a line with no chords to take it out.
 - **Add a line** at the end of a section adds words after its last line; Enter after the last line adds another.
@@ -167,7 +167,7 @@ Press the **More** button (the three dots) and choose **Delete song**. It goes a
 
 ## Keyboard shortcuts
 
-- `Space`: play or stop.
+- `Space`: play or stop, even just after clicking a button. A button reached with Tab takes Space for itself.
 - `F`: full screen to read, without playing; again to leave.
 - `[` and `]`: the key down or up a semitone.
 - `⌘+` and `⌘−`: bigger or smaller words, for every song; `⌘0` puts them back to the usual size.

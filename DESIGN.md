@@ -214,7 +214,7 @@ The system refuses the category default: a toolbar over a white chord sheet. Col
 Two palettes, one set of roles: a near-black graphite and a warm porcelain, each with five line colours and a single "now" yellow. Tokens are CSS custom properties in `src/styles.css`, set on `:root`/`[data-theme="dark"]` and `[data-theme="light"]`; components use the role names (`--ground`, `--verse`, `--now`), never a theme's hex.
 
 ### Primary
-- **Route Blue** (graphite-press / porcelain-press): the one primary action per view: Play, Add a song, a dialog's confirm. In Graphite it is the route's own blue, not a white slab; in Porcelain it is the navy of the text.
+- **Route Blue** (graphite-press / porcelain-press): the one primary action per view: Play, a dialog's confirm. Add a song in the rail and the toast's Undo are ghost pills, so Play stays the only blue beside them. In Graphite it is the route's own blue, not a white slab; in Porcelain it is the navy of the text.
 
 ### Secondary (the lines)
 - **Sky Line** (verse): verse stations, the verse line, and verse chords (its `-ink` variant, brighter in Graphite and deeper in Porcelain, is the chord text).
@@ -315,7 +315,7 @@ Dashed 2px borders in Ghost mean "drop here" (the route's remove zone, the file 
 - **Danger:** Danger fill, Danger ink text; used for a confirm that deletes.
 - **Icon button:** a 36px circle (44px on touch), Mute icon, Text and Raised on hover.
 - **Segmented:** one ghost pill (a 1.5px inset Ghost ring), its parts split by a 1.5px Ghost hairline; a part that is on is Raised with a Text ring.
-- **Focus:** a 2px Text outline, offset 2px, on everything. Never yellow.
+- **Focus:** a 2px Text outline, offset 3px, on everything. Pills and round buttons draw it as a ring that follows their shape, standing clear of them, so it never reads as a toggle's "on" ring, which sits inside. Never yellow.
 
 ### Chips
 - **Style:** Raised pill, 13px 700, 3px 10px 2px. Used for detected sections and facts in import preview.
@@ -339,13 +339,13 @@ Dashed 2px borders in Ghost mean "drop here" (the route's remove zone, the file 
 - **Tabs:** 700 Mute labels; the active one is Text with a 3px Text underline.
 
 ### Route Map (signature)
-The arrangement drawn as a metro line. Rows by kind: refrain on top, bridge and pre-chorus in the middle, verse and the rest below, 28px apart (9px compact); stations at least 76px apart. Each station is a 30px Ground disc with a 4px Text ring and its code at 11px 800; the name sits below or above at 14px 700. The current station is a 34px Text disc with the Now Ring, pulsing on the beat. Drag a station along the line to reorder; drag it to the dashed zone to remove it (it turns Danger). Every station is at least 44px to press, and its focus ring circles the disc, not the press area.
+The arrangement drawn as a metro line. Rows by kind: refrain on top, bridge and pre-chorus in the middle, verse and the rest below, 28px apart (9px compact); stations at least 76px apart. Each station is a 30px Ground disc with a 4px Text ring and its code at 11px 800; the name sits below or above at 14px 700 (19px 800 in the playing strip, read from a stand). The current station is a 34px Text disc with the Now Ring, pulsing on the beat. Drag a station along the line to reorder; drag it to the dashed zone to remove it (it turns Danger). Every station is at least 44px to press, and its focus ring circles the disc, not the press area.
 
 ### Beat dots
 Shown only on the stage (playing, counting in, or a set's next song waiting), after Play/Stop; stopped, the Time fact already says the beats in a bar. One 14px circle per beat, Raised with a 2px Ghost ring. The beat fills Now with a soft 4px halo; beat one also scales to 1.25. While counting in they grow to 30px and number their beats inside.
 
 ### Song sheet
-Section label (14px 700 Mute; Text with an 8px Now dot when current), then lines of words with chords above. Every section's words are full Text, repeats included; only the chords carry the section's colour. While playing, the current section gets a 6px bar in its line colour at the left, the current line stays full Text, upcoming words fade toward the ground while chords keep their hue, and the playing chord is filled Now with dark text.
+Section label (800, 0.8 of the words' size and never under 18px, Mute; Text with an 8px Now dot when current), then lines of words with chords above. Every section's words are full Text, repeats included; only the chords carry the section's colour. While playing, the current section gets a 6px bar in its line colour at the left, the current line stays full Text, upcoming words fade toward the ground while chords keep their hue, and the playing chord is filled Now with dark text.
 
 ### Toast
 A Raised pill at the bottom centre with an Undo action, rising in over 200ms. Delete happens at once; the toast and ⌘Z are the safety net, never a confirm.

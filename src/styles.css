@@ -97,7 +97,25 @@ body {
 }
 :focus-visible {
   outline: 2px solid var(--text);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+/* round buttons: the ring follows their shape (WebKit draws an outline square), standing clear of the
+   button so it never reads as a toggle's "on" ring, which sits inside */
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.segmented button:focus-visible {
+  outline: none;
+  position: relative;
+}
+.btn:focus-visible::after,
+.icon-btn:focus-visible::after,
+.segmented button:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--text);
+  border-radius: inherit;
+  pointer-events: none;
 }
 input,
 textarea {
@@ -314,6 +332,12 @@ textarea {
   align-self: stretch;
   color: var(--ghost);
   cursor: grab;
+}
+/* a finger needs more than the dots: the grip is wider on a touch screen, and away from the screen's edge */
+@media (pointer: coarse) {
+  .grip {
+    width: 32px;
+  }
 }
 .grip svg {
   width: 8px;
@@ -544,7 +568,6 @@ textarea {
   display: inline-flex;
   border-radius: 999px;
   box-shadow: inset 0 0 0 1.5px var(--ghost);
-  overflow: hidden;
 }
 .segmented > :not(:first-child) {
   border-left: 1.5px solid var(--ghost);
@@ -741,10 +764,11 @@ textarea {
     0 0 0 2px var(--rail),
     0 0 0 7px var(--now);
 }
+/* read while playing, from a music stand: big and heavy */
 .route.compact .station .name.below,
 .route.compact .station.now .name.below {
   top: calc(50% + 15px);
-  font-size: 14px;
+  font-size: 19px;
   font-weight: 800;
 }
 /* the next stop, after the current station's name in the playing strip */
@@ -944,12 +968,13 @@ body.reordering * {
   padding: 8px 0 22px;
   scroll-margin-top: 12px;
 }
+/* read while playing: in step with the words' size, never under 18px */
 .sec-label {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: max(18px, calc(var(--lyric-size, 25px) * 0.8));
+  font-weight: 800;
   color: var(--mute);
   margin-bottom: 2px;
 }
@@ -1361,7 +1386,7 @@ body.reordering * {
 .check input {
   width: 17px;
   height: 17px;
-  accent-color: var(--press);
+  accent-color: var(--text);
 }
 .note.busy {
   display: flex;
@@ -1856,8 +1881,13 @@ mark.hit.now {
 }
 
 .drawer-close {
-  display: none;
   margin-left: auto;
+}
+/* the rail is always there on a wide screen: nothing to close */
+@media (min-width: 901px) {
+  .drawer-close {
+    display: none;
+  }
 }
 
 /* touch screens: everything pressable is at least 44px */
@@ -2003,6 +2033,10 @@ mark.hit.now {
 }
 .set-actions .fact {
   margin-right: 8px;
+}
+/* Delete stands apart at the end of the row, and at the right when the row wraps */
+.set-actions .danger-text {
+  margin-left: auto;
 }
 .set-actions .fact:focus-within {
   border-color: var(--text);
@@ -2162,14 +2196,15 @@ input.sec-name:focus {
   font-weight: 700;
   color: var(--mute);
 }
-.route-hint .coarse {
+/* words for a mouse or for a finger: "click" on the Mac, "tap" on the iPad */
+.coarse {
   display: none;
 }
 @media (pointer: coarse) {
-  .route-hint .fine {
+  .fine {
     display: none;
   }
-  .route-hint .coarse {
+  .coarse {
     display: inline;
   }
   .sec-more {
@@ -2200,6 +2235,29 @@ input.artist-input {
   border: 0;
   border-radius: 8px;
   box-shadow: 0 0 0 1px var(--hair);
+}
+/* sized by a hidden copy of the words in the same grid cell, so the box is as wide as the text */
+.fit {
+  display: inline-grid;
+  max-width: 100%;
+  vertical-align: top;
+}
+.fit::after {
+  content: attr(data-value) " ";
+  grid-area: 1 / 1;
+  visibility: hidden;
+  white-space: pre;
+  height: 0;
+  overflow: hidden;
+  /* a little more on the right than the input's padding: WebKit's text field keeps a few pixels for its caret */
+  padding: 0 12px 0 8px;
+  margin-left: -8px;
+}
+.fit > input {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
 }
 input.artist-input {
   height: 19px;
@@ -2302,6 +2360,13 @@ input.artist-input:focus {
   height: 100%;
   padding-top: 0;
   padding-bottom: 0;
+}
+/* on a touch screen the toolbar is one height too, the 44px everything pressable has there */
+@media (pointer: coarse) {
+  .sheet-tools .btn,
+  .sheet-tools .segmented {
+    height: 44px;
+  }
 }
 /* on the stage the header's controls are one height too: the key, Play and × */
 body.stage .song-head .controls > .btn,

@@ -355,7 +355,7 @@ export function App() {
           )}
         </div>
         <div className="rail-foot">
-          <button className="btn wide" onClick={() => setImporting(true)}>
+          <button className="btn wide ghost" onClick={() => setImporting(true)}>
             Add a song
           </button>
           <button

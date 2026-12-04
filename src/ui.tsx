@@ -231,7 +231,7 @@ export function Toast({ text, n, onUndo, onDone }: { text: string; n: number; on
     <div className="toast" role="status">
       <span>{text}</span>
       {onUndo && (
-        <button className="btn small" onClick={onUndo} data-tip="Put it back" data-key="⌘Z">
+        <button className="btn small ghost" onClick={onUndo} data-tip="Put it back" data-key="⌘Z">
           Undo
         </button>
       )}
@@ -504,10 +504,13 @@ export function TextInput({
   autoFocus,
   onDone,
   onCancel,
+  fit,
 }: {
   value: string;
   label: string;
   className: string;
+  /** As wide as what's typed in it, to the letter: a title in place doesn't move what's beside it. */
+  fit?: boolean;
   placeholder?: string;
   tip?: string;
   autoFocus?: boolean;
@@ -521,7 +524,7 @@ export function TextInput({
     done.current = true;
     onDone(v, next);
   };
-  return (
+  const input = (
     <input
       className={className}
       value={v}
@@ -529,7 +532,7 @@ export function TextInput({
       placeholder={placeholder}
       data-tip={tip}
       autoFocus={autoFocus}
-      size={Math.max(4, v.length + 1)}
+      size={fit ? 1 : Math.max(4, v.length + 1)}
       onChange={(e) => {
         done.current = false;
         setV(e.target.value);
@@ -555,5 +558,12 @@ export function TextInput({
       onFocus={() => (done.current = false)}
       onBlur={() => finish(false)}
     />
+  );
+  return fit ? (
+    <span className="fit" data-value={v || placeholder || " "}>
+      {input}
+    </span>
+  ) : (
+    input
   );
 }

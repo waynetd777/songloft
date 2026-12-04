@@ -223,6 +223,7 @@ export function SongScreen({
     [onChange],
   );
 
+  const byPointer = useRef(true);
   // Space starts and stops the beat; [ and ] move the key down and up; the arrow keys go to the next or previous section.
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
@@ -246,7 +247,10 @@ export function SongScreen({
         }
       }
       if (t.closest("input, textarea, select, [contenteditable]")) return;
-      if (e.key === " " && !t.closest("button")) {
+      // Space is play and stop, even after a click left a button focused. Only a button reached with the
+      // keyboard (Tab, since the last click) keeps Space for pressing it.
+      const pressing = !byPointer.current && t.closest("button, [role=menuitem], [role=tab], summary, a");
+      if (e.key === " " && !pressing) {
         e.preventDefault();
         toggle();
       } else if ((e.key === "f" || e.key === "F") && !e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -264,8 +268,18 @@ export function SongScreen({
         setCurrent((c) => Math.max(0, c - 1));
       }
     };
+    const pointer = () => (byPointer.current = true);
+    const tab = (e: KeyboardEvent) => {
+      if (e.key === "Tab") byPointer.current = false;
+    };
+    window.addEventListener("pointerdown", pointer, true);
+    window.addEventListener("keydown", tab, true);
     window.addEventListener("keydown", keys);
-    return () => window.removeEventListener("keydown", keys);
+    return () => {
+      window.removeEventListener("pointerdown", pointer, true);
+      window.removeEventListener("keydown", tab, true);
+      window.removeEventListener("keydown", keys);
+    };
   }, [song.order.length, toggle, shiftKey, read, leave, setSize]);
 
   const minor = parseKey(song.key)?.minor ?? false;
@@ -302,6 +316,7 @@ export function SongScreen({
                   <TextInput
                     key={song.title}
                     className="title-input"
+                    fit
                     value={song.title}
                     label="Title"
                     tip="The song's title"
@@ -312,6 +327,7 @@ export function SongScreen({
                   <TextInput
                     key={song.artist}
                     className="artist-input"
+                    fit
                     value={song.artist}
                     label="Artist"
                     placeholder="Artist"
@@ -606,12 +622,11 @@ export function SongScreen({
               Add a section
             </button>
             <button
-              className={`btn small${editing ? "" : " ghost"}`}
+              className="btn small ghost"
               onClick={() => setEditing((v) => !v)}
-              aria-pressed={editing}
               data-tip={editing ? "Stop editing" : "Change the chords and the words"}
             >
-              Edit
+              {editing ? "Done" : "Edit"}
             </button>
           </div>
           <button
@@ -656,8 +671,9 @@ export function SongScreen({
       )}
       {editing && !stage && (
         <p className="note edit-note">
-          Drag a chord to move it, or click it to change it. Click a letter to add a chord. The pencil at the end of a line changes its
-          words.
+          Drag a chord to move it, or <span className="fine">click</span>
+          <span className="coarse">tap</span> it to change it. <span className="fine">Click</span>
+          <span className="coarse">Tap</span> a letter to add a chord. The pencil at the end of a line changes its words.
         </p>
       )}
       {song.order.length ? (
