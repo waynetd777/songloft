@@ -112,7 +112,7 @@ The line across the top is the song's order. Each stop on it is one time a secti
 ## Edit the chords and words
 
 - Press **Edit**, then drag a chord to another letter, on the same line or any other. In edit mode each chord is outlined, to show it can be picked up. Outside edit mode chords don't move, so a stray finger can't shift one.
-- Click a chord to change it or take it out. **Lasts** sets how long it plays: a bar unless you choose otherwise, or a number of beats, or two bars. In edit mode a chord that isn't a bar long shows its beats beside it.
+- Click a chord to change it or take it out. **Lasts** sets how long it plays: a bar unless you choose otherwise, or a number of beats, or two bars; picking one changes the chord straight away. In edit mode a chord that isn't a bar long shows its beats beside it.
 - Press **Edit**, then click a letter to add a chord there. Press **Edit** again when you've finished.
 - With the keyboard: press **Edit**, Tab to a chord, then the left and right arrows move it, Enter changes it and Delete takes it out.
 - To change a line's words, press **Edit**, then the pencil at the end of the line. The chords stay over their syllables. Enter keeps the words and goes on to the next line; Esc leaves the line as it was. Clear a line with no chords to take it out.

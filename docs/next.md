@@ -8,11 +8,11 @@ The plan, from the README and `docs/prototype.md`: get the song screen right in 
 - Two Impeccable polish rounds and a finish review are done and committed. Their decisions are in `.impeccable/surfaces/src-songscreen-tsx.md` ("Decided in build", "Decided in polish").
 - `DESIGN.md` (and its sidecar `.impeccable/design.json`) records the design system as shipped: Graphite and Porcelain tokens, Overpass, the route map, the rules (one yellow, one blue button, the line carries the chord). Keep it current when tokens or components change.
 
-- The Tauri app shell is in (2026-12-05): `src-tauri/`, one crate for the Mac app and the Android tablet app, the same front end. `make app` builds `Songloft.app`; `make android-tablet` builds and installs on the tablet connected to adb (a Galaxy Tab A9+). Both run the UI and keep the library in the webview's storage, but the dev server's routes (search, a link, lyrics, tempo, OnSong backups, tidying) aren't Rust commands yet, so those don't work in a built app. `make app-dev` runs the Mac app on the dev server, where they do.
+- The Tauri app shell is in (2026-12-05): `src-tauri/`, one crate for the Mac app and the Android tablet app, the same front end. `make app` builds `Songloft.app`; `make android-tablet` builds and installs on the tablet connected to adb (a Galaxy Tab A9+). Both run the UI and keep the library in the webview's storage. The dev server's routes (search, a link, lyrics, tempo, OnSong backups, tidying) are Rust commands in `src-tauri/src` (2026-12-05), so they work in a built app; tidying is the Mac's only.
 
 ## Next, in order
 
-1. **Finish the move to the Tauri app**, following `docs/prototype.md`: the dev-server routes as Rust commands (`src/api.ts` keeps its function names), the library on disk instead of `localStorage`, the save/open dialogs, the window's own full screen, keeping the screen on, the opener for Listen.
+1. **Finish the move to the Tauri app**, following `docs/prototype.md`: the library on disk instead of `localStorage`, the save/open dialogs, the window's own full screen, keeping the screen on.
 2. **Sync** from the Mac to the tablets, as two-edged-sword does it.
 3. **Close the song screen's open items** (the brief's "Unresolved" line): anything still unsettled in edit-mode chord dragging is the user's to name.
 

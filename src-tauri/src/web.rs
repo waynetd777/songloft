@@ -1,0 +1,617 @@
+//! Reaching the web for the front end, as the prototype's dev server did (`server/proxy.ts`,
+//! `server/search.ts`): the page at a pasted link, lyrics from LRCLIB, a song's tempo, and chord pages
+//! found by a search. A web page can't read other sites; the app can.
+
+use futures_util::future::join_all;
+use regex::Regex;
+use serde::{Deserialize, Serialize};
+use std::net::IpAddr;
+use std::sync::LazyLock;
+use std::time::Duration;
+use url::Url;
+
+const UA: &str = "Songloft/0.1";
+const BROWSER_UA: &str =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
+const MAX_BYTES: usize = 3_000_000;
+const TIMEOUT: Duration = Duration::from_secs(12);
+
+type Res<T> = Result<T, String>;
+
+/// Redirects are followed by hand, so each hop is checked against private addresses too.
+static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
+    reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(TIMEOUT)
+        .build()
+        .expect("HTTP client")
+});
+
+fn re(s: &str) -> Regex {
+    Regex::new(s).expect("regex")
+}
+
+fn err(e: impl std::fmt::Display) -> String {
+    e.to_string()
+}
+
+/// True for loopback, private, link-local and other addresses a pasted link must not reach.
+pub fn is_private(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(v) => {
+            let [a, b, ..] = v.octets();
+            a == 0
+                || a == 10
+                || a == 127
+                || (a == 169 && b == 254)
+                || (a == 172 && (16..=31).contains(&b))
+                || (a == 192 && b == 168)
+                || (a == 100 && (64..=127).contains(&b))
+                || a >= 224
+        }
+        IpAddr::V6(v) => {
+            if v.is_loopback() || v.is_unspecified() {
+                return true;
+            }
+            let first = v.segments()[0];
+            if first & 0xffc0 == 0xfe80 || first & 0xfe00 == 0xfc00 {
+                return true;
+            }
+            v.to_ipv4_mapped()
+                .is_some_and(|m| is_private(IpAddr::V4(m)))
+        }
+    }
+}
+
+async fn check_url(raw: &str) -> Res<Url> {
+    let url = Url::parse(raw.trim()).map_err(|_| {
+        "That isn't a web address. Paste the whole link, starting with https://".to_string()
+    })?;
+    if url.scheme() != "http" && url.scheme() != "https" {
+        return Err("Only http and https links can be fetched.".into());
+    }
+    let host = url
+        .host_str()
+        .unwrap_or("")
+        .trim_matches(['[', ']'])
+        .to_string();
+    let addrs: Vec<IpAddr> = match host.parse::<IpAddr>() {
+        Ok(ip) => vec![ip],
+        Err(_) => {
+            tokio::net::lookup_host((host.as_str(), url.port_or_known_default().unwrap_or(443)))
+                .await
+                .map_err(|_| "That site couldn't be found.".to_string())?
+                .map(|a| a.ip())
+                .collect()
+        }
+    };
+    if addrs.is_empty() || addrs.iter().any(|ip| is_private(*ip)) {
+        return Err("That address is on a private network.".into());
+    }
+    Ok(url)
+}
+
+async fn get(url: Url, accept: &str) -> Res<reqwest::Response> {
+    let mut current = url;
+    for _ in 0..5 {
+        let r = CLIENT
+            .get(current.clone())
+            .header("User-Agent", UA)
+            .header("Accept", accept)
+            .send()
+            .await
+            .map_err(|e| {
+                if e.is_timeout() {
+                    "The site took too long to answer.".to_string()
+                } else {
+                    err(e)
+                }
+            })?;
+        if r.status().is_redirection() {
+            if let Some(loc) = r.headers().get("location").and_then(|l| l.to_str().ok()) {
+                let next = current.join(loc).map_err(err)?;
+                current = check_url(next.as_str()).await?;
+                continue;
+            }
+        }
+        return Ok(r);
+    }
+    Err("Too many redirects.".into())
+}
+
+async fn read_text(r: reqwest::Response) -> Res<String> {
+    let bytes = r.bytes().await.map_err(err)?;
+    if bytes.len() > MAX_BYTES {
+        return Err("That page is too large.".into());
+    }
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FetchedPage {
+    url: String,
+    content_type: String,
+    body: String,
+}
+
+/// The page at a link the user pasted: http or https only, and nothing on a private network.
+#[tauri::command]
+pub async fn fetch_page(url: String) -> Res<FetchedPage> {
+    let url = check_url(&url).await?;
+    let r = get(url.clone(), "text/html,application/json;q=0.9,*/*;q=0.8").await?;
+    if !r.status().is_success() {
+        return Err(format!("The site answered {}.", r.status().as_u16()));
+    }
+    let content_type = r
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("")
+        .to_string();
+    Ok(FetchedPage {
+        url: url.to_string(),
+        content_type,
+        body: read_text(r).await?,
+    })
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct LrcLib {
+    id: u64,
+    track_name: String,
+    artist_name: String,
+    album_name: Option<String>,
+    duration: Option<f64>,
+    plain_lyrics: Option<String>,
+}
+
+#[derive(Serialize)]
+pub struct LyricsHit {
+    id: u64,
+    title: String,
+    artist: String,
+    album: String,
+    duration: f64,
+    lyrics: String,
+}
+
+/// Plain lyrics from LRCLIB.
+#[tauri::command]
+pub async fn search_lyrics(q: String) -> Res<Vec<LyricsHit>> {
+    let term = q.trim();
+    if term.is_empty() {
+        return Err("Type a song title to search for.".into());
+    }
+    let mut url = Url::parse("https://lrclib.net/api/search").unwrap();
+    url.query_pairs_mut().append_pair("q", term);
+    let r = get(url, "application/json").await?;
+    if !r.status().is_success() {
+        return Err(format!("LRCLIB answered {}.", r.status().as_u16()));
+    }
+    let items: Vec<LrcLib> = r.json().await.map_err(err)?;
+    Ok(items
+        .into_iter()
+        .filter_map(|i| {
+            let lyrics = i.plain_lyrics.filter(|l| !l.is_empty())?;
+            Some(LyricsHit {
+                id: i.id,
+                title: i.track_name,
+                artist: i.artist_name,
+                album: i.album_name.unwrap_or_default(),
+                duration: i.duration.unwrap_or(0.0),
+                lyrics,
+            })
+        })
+        .take(12)
+        .collect())
+}
+
+static BRACKETS: LazyLock<Regex> = LazyLock::new(|| re(r"\(.*?\)|\[.*?\]"));
+static NOT_WORD: LazyLock<Regex> = LazyLock::new(|| re(r"[^a-z0-9]+"));
+
+fn norm(s: &str) -> String {
+    let lower = s.to_lowercase();
+    let s = BRACKETS.replace_all(&lower, " ");
+    NOT_WORD.replace_all(&s, " ").trim().to_string()
+}
+
+fn slug(s: &str) -> String {
+    norm(s).replace(' ', "-")
+}
+
+static TAGS: LazyLock<Regex> = LazyLock::new(|| re(r"<[^>]+>"));
+static SPACES: LazyLock<Regex> = LazyLock::new(|| re(r"\s+"));
+
+/// The tempo from SongBPM: its page for the song (at /@artist/title, or found by a search), which
+/// states "Tempo (BPM) 128". None when there's no page.
+async fn song_bpm(title: &str, artist: &str) -> Option<u32> {
+    async fn read(url: &str) -> Option<u32> {
+        let r = CLIENT
+            .get(url)
+            .header("User-Agent", BROWSER_UA)
+            .send()
+            .await
+            .ok()?;
+        if !r.status().is_success() {
+            return None;
+        }
+        let html = r.text().await.ok()?;
+        let text = SPACES
+            .replace_all(&TAGS.replace_all(&html, " "), " ")
+            .into_owned();
+        let found = re(r"Tempo \(BPM\)\s*(\d{2,3})")
+            .captures(&text)
+            .or_else(|| re(r"with a tempo of\s*(\d{2,3})\s*BPM").captures(&text))?;
+        found[1].parse().ok().filter(|b| *b > 30)
+    }
+    if !artist.is_empty() {
+        if let Some(b) = read(&format!(
+            "https://songbpm.com/@{}/{}",
+            slug(artist),
+            slug(title)
+        ))
+        .await
+        {
+            return Some(b);
+        }
+    }
+    let found = first_on_site(format!("{title} {artist} bpm").trim(), "songbpm.com")
+        .await
+        .ok()??;
+    if found.contains("songbpm.com/@") {
+        read(&found).await
+    } else {
+        None
+    }
+}
+
+#[derive(Serialize)]
+pub struct Tempo {
+    bpm: Option<u32>,
+    source: Option<&'static str>,
+}
+
+#[derive(Deserialize)]
+struct DeezerHit {
+    id: u64,
+    title: String,
+    title_short: Option<String>,
+}
+#[derive(Deserialize)]
+struct DeezerSearch {
+    data: Option<Vec<DeezerHit>>,
+}
+#[derive(Deserialize)]
+struct DeezerTrack {
+    bpm: Option<f64>,
+}
+
+/// The song's tempo: SongBPM first, then Deezer (which leaves it at 0 for most recent songs), the
+/// median of the tracks whose title matches. Both often count ballads at double time, which the
+/// import screen lets the user halve.
+#[tauri::command]
+pub async fn look_up_tempo(title: String, artist: String) -> Res<Tempo> {
+    let (title, artist) = (title.trim(), artist.trim());
+    if title.is_empty() {
+        return Err("A title is needed to look up the tempo.".into());
+    }
+    if let Some(bpm) = song_bpm(title, artist).await {
+        return Ok(Tempo {
+            bpm: Some(bpm),
+            source: Some("SongBPM"),
+        });
+    }
+    let mut url = Url::parse("https://api.deezer.com/search").unwrap();
+    url.query_pairs_mut()
+        .append_pair("q", format!("{title} {artist}").trim())
+        .append_pair("limit", "10");
+    let found: DeezerSearch = get(url, "application/json")
+        .await?
+        .json()
+        .await
+        .map_err(err)?;
+    let want = norm(title);
+    let matching: Vec<u64> = found
+        .data
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|h| {
+            let t = norm(h.title_short.as_deref().unwrap_or(&h.title));
+            t.starts_with(&want) || want.starts_with(&t)
+        })
+        .take(6)
+        .map(|h| h.id)
+        .collect();
+    let tracks = join_all(matching.into_iter().map(|id| async move {
+        let r = get(
+            Url::parse(&format!("https://api.deezer.com/track/{id}")).ok()?,
+            "application/json",
+        )
+        .await
+        .ok()?;
+        r.json::<DeezerTrack>()
+            .await
+            .ok()?
+            .bpm
+            .filter(|b| *b > 30.0)
+    }))
+    .await;
+    let mut bpms: Vec<f64> = tracks.into_iter().flatten().collect();
+    if bpms.is_empty() {
+        return Ok(Tempo {
+            bpm: None,
+            source: None,
+        });
+    }
+    bpms.sort_by(|a, b| a.total_cmp(b));
+    Ok(Tempo {
+        bpm: Some(bpms[bpms.len() / 2].round() as u32),
+        source: Some("Deezer"),
+    })
+}
+
+// Finding chord pages: a DuckDuckGo search (its plain HTML page), keeping results from chord sites,
+// best first. The user picks one; the page is then fetched like a pasted link.
+
+/// Sites whose pages hold a chord sheet as text, roughly best first. Others still show, after these.
+const CHORD_SITES: &[&str] = &[
+    "ultimate-guitar.com",
+    "worshipchords.com",
+    "worshipchords.net",
+    "pnwchords.com",
+    "e-chords.com",
+    "psalmnote.com",
+    "free-chords.com",
+    "chordsequence.com",
+    "worshiptogether.com",
+    "chordie.com",
+    "azchords.com",
+    "guitartabsexplorer.com",
+    "songsterr.com",
+    "lacuerda.net",
+    "cifraclub.com",
+];
+/// Pages that never hold a sheet as text: videos, streams, chord detection from audio, sellers.
+const SKIP: &[&str] = &[
+    "youtube.com",
+    "youtu.be",
+    "spotify.com",
+    "apple.com",
+    "chordify.net",
+    "chordu.com",
+    "praisecharts.com",
+    "songselect.ccli.com",
+    "musicnotes.com",
+    "facebook.com",
+    "pinterest.",
+];
+
+#[derive(Serialize, Clone)]
+pub struct SongHit {
+    title: String,
+    url: String,
+    site: String,
+    snippet: String,
+    kind: &'static str,
+}
+
+fn decode(s: &str) -> String {
+    let s = TAGS.replace_all(s, "");
+    let s = s
+        .replace("&amp;", "&")
+        .replace("&quot;", "\"")
+        .replace("&#x27;", "'")
+        .replace("&#39;", "'")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">");
+    SPACES.replace_all(&s, " ").trim().to_string()
+}
+
+/// Results link through duckduckgo.com/l/?uddg=<the real address>.
+fn real_url(href: &str) -> Option<String> {
+    let base = Url::parse("https://duckduckgo.com").unwrap();
+    let u = base.join(href).ok()?;
+    if let Some((_, target)) = u.query_pairs().find(|(k, _)| k == "uddg") {
+        return Some(target.into_owned());
+    }
+    if u.host_str().unwrap_or("").ends_with("duckduckgo.com") {
+        None
+    } else {
+        Some(u.to_string())
+    }
+}
+
+static SITE_WORDS: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"(?i)ultimate[- ]?guitar(\.com)?|worship ?chords|worship together|pnwchords|e-chords|psalmnote|chordie|cifra club|chords easy|guitaretab|reawaken hymns|essential worship",
+    )
+});
+static SEPARATOR: LazyLock<Regex> = LazyLock::new(|| re(r"\s+[-|–—·]\s+"));
+static VERSION: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)^ver(sion)? ?\d+$"));
+static LABEL: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?i)\s*\((chords?|acordes|tabs?|ver(sion)? ?\d+)\)"));
+static WORDS: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?i)\s+(chords?(\s*(&|and)\s*lyrics)?|lyrics and chords|tabs?)\b"));
+static TRAILING_VERSION: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\s+-\s+ver(sion)? ?\d+$"));
+
+/// A result's title as a song name: the site name and "(Chords)" taken off.
+pub fn clean_title(raw: &str) -> String {
+    let mut parts: Vec<&str> = SEPARATOR.split(raw).collect();
+    while parts.len() > 1 {
+        let last = parts[parts.len() - 1];
+        if SITE_WORDS.is_match(last) || VERSION.is_match(last) {
+            parts.pop();
+        } else {
+            break;
+        }
+    }
+    let t = parts.join(" - ");
+    let t = LABEL.replace_all(&t, "");
+    let t = WORDS.replace_all(&t, "");
+    let t = TRAILING_VERSION.replace_all(&t, "");
+    let t = t.trim();
+    if t.is_empty() {
+        raw.to_string()
+    } else {
+        t.to_string()
+    }
+}
+
+fn rank(site: &str) -> usize {
+    CHORD_SITES
+        .iter()
+        .position(|s| site == *s || site.ends_with(&format!(".{s}")))
+        .unwrap_or(CHORD_SITES.len())
+}
+
+/// A plain form POST to DuckDuckGo's HTML search, with a browser's user agent and few headers (more
+/// draw its bot check).
+async fn ddg(query: &str) -> Res<String> {
+    let body = url::form_urlencoded::Serializer::new(String::new())
+        .append_pair("q", query)
+        .finish();
+    let r = CLIENT
+        .post("https://html.duckduckgo.com/html/")
+        .header("User-Agent", BROWSER_UA)
+        .header("Content-Type", "application/x-www-form-urlencoded")
+        .header("Accept", "*/*")
+        .body(body)
+        .send()
+        .await
+        .map_err(|e| {
+            if e.is_timeout() {
+                "The search took too long.".to_string()
+            } else {
+                err(e)
+            }
+        })?;
+    if r.status().as_u16() != 200 {
+        return Err(format!(
+            "The search answered {}; try again in a minute.",
+            r.status().as_u16()
+        ));
+    }
+    r.text().await.map_err(err)
+}
+
+fn host_of(url: &str) -> Option<String> {
+    Url::parse(url)
+        .ok()?
+        .host_str()
+        .map(|h| h.trim_start_matches("www.").to_string())
+}
+
+static RESULT_LINK: LazyLock<Regex> = LazyLock::new(|| re(r#"class="result__a" href="([^"]+)""#));
+
+/// The first search result on one site for a song: its address, or None.
+async fn first_on_site(query: &str, site: &str) -> Res<Option<String>> {
+    let html = ddg(&format!("{query} site:{site}")).await?;
+    Ok(RESULT_LINK
+        .captures_iter(&html)
+        .filter_map(|m| real_url(&m[1].replace("&amp;", "&")))
+        .find(|u| host_of(u).as_deref() == Some(site)))
+}
+
+static RESULT: LazyLock<Regex> =
+    LazyLock::new(|| re(r#"(?s)class="result__a" href="([^"]+)"[^>]*>(.*?)</a>"#));
+static SNIPPET: LazyLock<Regex> =
+    LazyLock::new(|| re(r#"(?s)class="result__snippet"[^>]*>(.*?)</a>"#));
+static TRANSLATED: LazyLock<Regex> = LazyLock::new(|| re(r"^(es|de|fr|pt|it|ru|pl|ja|ko|zh)\."));
+static PDF: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\.pdf($|\?)"));
+static CHORDS_URL: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)-chords-\d+|/chords?\b|chords"));
+static TAB_URL: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)-tabs?-\d+|/tabs?/"));
+
+/// Chord pages for a song.
+#[tauri::command]
+pub async fn search_songs(q: String) -> Res<Vec<SongHit>> {
+    let term = q.trim();
+    if term.is_empty() {
+        return Err("Type a song title to search for.".into());
+    }
+    let html = ddg(&format!("{term} chords")).await?;
+    let mut hits: Vec<SongHit> = Vec::new();
+    for block in html.split(r#"<div class="result results_links"#).skip(1) {
+        let Some(a) = RESULT.captures(block) else {
+            continue;
+        };
+        let Some(url) = real_url(&a[1].replace("&amp;", "&")) else {
+            continue;
+        };
+        if hits.iter().any(|h| h.url == url) {
+            continue;
+        }
+        let Some(host) = host_of(&url) else { continue };
+        if SKIP.iter().any(|s| host.contains(s)) || PDF.is_match(&url) {
+            continue;
+        }
+        // Ultimate Guitar's paid "Pro" and "Official" versions aren't readable.
+        if host.ends_with("ultimate-guitar.com") && !url.contains("/tab/") {
+            continue;
+        }
+        // Translated copies of a site hold the same sheet with foreign labels.
+        if TRANSLATED.is_match(&host) {
+            continue;
+        }
+        let snippet = SNIPPET
+            .captures(block)
+            .map(|m| decode(&m[1]))
+            .unwrap_or_default();
+        let kind = if CHORDS_URL.is_match(&url) {
+            "chords"
+        } else if TAB_URL.is_match(&url) {
+            "tab"
+        } else {
+            "page"
+        };
+        hits.push(SongHit {
+            title: clean_title(&decode(&a[2])),
+            url,
+            site: host,
+            snippet,
+            kind,
+        });
+    }
+    // Chord sheets before tabs, and known chord sites before the rest; otherwise the search's order.
+    let mut ranked: Vec<(usize, SongHit)> = hits.into_iter().enumerate().collect();
+    ranked.sort_by_key(|(i, h)| (h.kind == "tab", rank(&h.site), *i));
+    Ok(ranked.into_iter().map(|(_, h)| h).take(15).collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn private_addresses() {
+        for ip in [
+            "127.0.0.1",
+            "10.1.2.3",
+            "192.168.1.1",
+            "172.20.0.1",
+            "169.254.1.1",
+            "::1",
+            "fe80::1",
+            "::ffff:10.0.0.1",
+        ] {
+            assert!(is_private(ip.parse().unwrap()), "{ip}");
+        }
+        for ip in ["8.8.8.8", "2606:4700::1111"] {
+            assert!(!is_private(ip.parse().unwrap()), "{ip}");
+        }
+    }
+
+    #[test]
+    fn titles() {
+        assert_eq!(
+            clean_title("Amazing Grace Chords - Chris Tomlin | Ultimate-Guitar.Com"),
+            "Amazing Grace - Chris Tomlin"
+        );
+        assert_eq!(
+            clean_title("Amazing Grace (Chords) - ver 2"),
+            "Amazing Grace"
+        );
+        assert_eq!(norm("Amazing Grace (Live)"), "amazing grace");
+    }
+}
