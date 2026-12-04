@@ -30,6 +30,8 @@ export type Song = {
   order: string[];
   source?: string;
   added: string;
+  /** A note for whoever plays it ("Wayne solo on V1, then all join"), shown above the words. */
+  note?: string;
 };
 
 let n = 0;

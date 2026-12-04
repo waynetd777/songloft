@@ -83,6 +83,7 @@ export function SongScreen({
   const [taps, setTaps] = useState<number[]>([]);
   const [addAt, setAddAt] = useState<{ x: number; y: number; n: number } | null>(null);
   const [more, setMore] = useState<{ x: number; y: number } | null>(null);
+  const [noting, setNoting] = useState(false);
   const [listen, setListen] = useState<{ x: number; y: number } | null>(null);
   // A recording to listen to: a search for the title and artist, opened outside Songloft.
   const listenTo = (where: "apple" | "youtube") => {
@@ -623,6 +624,7 @@ export function SongScreen({
                   label: inSet ? `Take out of ${setName ?? "the set"}` : setName ? `Add to ${setName}` : "Add to today's set",
                   onSelect: onToggleSet,
                 },
+                { label: song.note ? "Change the note" : "Add a note", onSelect: () => setNoting(true) },
                 { separator: true },
                 { label: "Delete song", danger: true, onSelect: onDelete },
               ]}
@@ -646,6 +648,8 @@ export function SongScreen({
           oneColumn={stage}
           follow={follow}
           glide={playing && !counting && follow === "lines"}
+          noting={noting}
+          onNoting={setNoting}
           onChange={(s, label, announce) => onChange(s, label, announce)}
           onCurrent={setCurrent}
         />

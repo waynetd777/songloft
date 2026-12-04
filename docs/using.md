@@ -20,7 +20,7 @@ Before adding, check the title, artist, key and tempo. **Show the sheet** shows 
 In OnSong, make a backup (Utilities, then Backup), and copy the `.backup` file to this Mac. Then press **Add a song**, choose **File**, and choose the backup or drop it on the box.
 
 - Before anything is added, you see how many songs and sets are in it. **Show the songs** lists them.
-- Songs come in with their sections, chords, key, and the order OnSong plays them in (its Flow). They aren't tidied by Claude, and the tempo isn't looked up: songs with a tempo in OnSong keep it.
+- Songs come in with their sections, chords, key, and the order OnSong plays them in (its Flow). OnSong's sticky notes become the song's note (see Add a note): those on the song, and those put on it in a set, each once. They aren't tidied by Claude, and the tempo isn't looked up: songs with a tempo in OnSong keep it.
 - A song already in your library, with the same title and artist, is left out, and the sets use the one you have. A song that's in the backup twice comes in once.
 - Sets come in with their names, dates and songs, in order. Untick **Bring in the sets too** to bring in just the songs. A set with no date is dated today.
 - Songs OnSong deleted, and songs with no words or chords, are left out.
@@ -117,6 +117,13 @@ The line across the top is the song's order. Each stop on it is one time a secti
 ## Read full screen
 
 Press **Full screen** beside **Play** (or `F`) to see just the words and chords, filling the screen, as when playing but without the beat. The arrows go from section to section. Press **Play** (or `Space`) to play from there; stopping comes back to reading. Press **×** at the top right, `F` or `Esc` to go back.
+
+## Add a note
+
+A note is for playing the song: who starts, a capo, a cue, the way you do the ending. It shows above the words, and stays there while playing.
+
+- Press the **More** button (the three dots) and choose **Add a note**, or press **Edit** and then **Add a note** at the top of the song. Enter starts a new line; ⌘Enter, or clicking away, keeps it. Esc leaves it as it was.
+- To change it, choose **Change the note** from **More**, or press **Edit** and the pencil beside it. Clear it to take it out.
 
 ## Listen to a recording
 

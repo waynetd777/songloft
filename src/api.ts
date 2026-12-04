@@ -28,7 +28,16 @@ export async function tidySong(input: TidyInput): Promise<{ chordpro: string; mo
   return body;
 }
 
-export type BackupSong = { id: string; title: string; artist: string; key: string; content: string; flow?: string; file?: string };
+export type BackupSong = {
+  id: string;
+  title: string;
+  artist: string;
+  key: string;
+  content: string;
+  flow?: string;
+  file?: string;
+  notes?: string[];
+};
 export type BackupSet = { name: string; date: string | null; songs: string[] };
 /** The songs and sets in an OnSong backup, read on the dev server (server/onsong.ts). */
 export async function readOnSongBackup(file: File): Promise<{ songs: BackupSong[]; sets: BackupSet[] }> {

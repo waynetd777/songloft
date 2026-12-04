@@ -322,6 +322,7 @@ Dashed 2px borders in Ghost mean "drop here" (the route's remove zone, the file 
 
 ### Cards / Containers
 - **Fact tile:** Rail fill, hairline border, 10px radius, a 12.5px Mute caption over a 24px 800 value. Fact buttons (Tap) are the same shape with no fill; the border goes to Mute on hover.
+- **Song note:** above the words, Raised fill, 10px radius, the words' colour at 15px bold with a muted note icon, at most 46em wide; never yellow (that is only for now). Shown while playing. Changed in place with a ringed textarea, like a line's words.
 - **Route panel:** Rail fill, hairline border, 16px radius (12px compact), scrolls sideways when the song is long.
 - **Dialog:** Ground fill, hairline border, 18px radius, Float shadow; head, tabs, body and foot separated by hairlines. Opens with a 180ms rise.
 - **Menu / popover:** Rail fill, hairline, 12px radius, Float shadow, 6px padding; items are 8px-radius rows that take Raised on hover and focus.

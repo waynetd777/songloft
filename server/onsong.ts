@@ -9,7 +9,17 @@ import { inflateRawSync } from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 
 /** title, artist and key are OnSong's own, and may be empty; file is the name of a song kept as a file. */
-export type BackupSong = { id: string; title: string; artist: string; key: string; content: string; flow?: string; file?: string };
+/** notes: the text of the song's sticky notes, and of those on it in sets, each once. */
+export type BackupSong = {
+  id: string;
+  title: string;
+  artist: string;
+  key: string;
+  content: string;
+  flow?: string;
+  file?: string;
+  notes?: string[];
+};
 export type BackupSet = { name: string; date: string | null; songs: string[] };
 export type Backup = { songs: BackupSong[]; sets: BackupSet[] };
 /** Songs whose words are in a file beside the database (OnSong's "use file"), by that file's name. */
@@ -125,6 +135,31 @@ export function dayOf(v: unknown): string | null {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+const XML_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+
+/** The words on OnSong's sticky notes. A song keeps them as JSON ({"stickyNotes": [{"contents": …}]});
+ *  a song in a set as an Apple property list, with each note's words under a "contents" key. */
+export function stickyNotes(v: unknown): string[] {
+  const s = typeof v === "string" ? v : v instanceof Uint8Array ? decodeText(Buffer.from(v)) : "";
+  if (!s.trim()) return [];
+  let found: string[];
+  if (s.trimStart().startsWith("{")) {
+    try {
+      const notes = (JSON.parse(s) as { stickyNotes?: { contents?: unknown }[] }).stickyNotes ?? [];
+      found = notes.map((n) => (typeof n.contents === "string" ? n.contents : ""));
+    } catch {
+      return [];
+    }
+  } else {
+    found = [...s.matchAll(/<key>contents<\/key>\s*<string>([\s\S]*?)<\/string>/g)].map((m) =>
+      m[1].replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (all, e: string) =>
+        e[0] === "#" ? String.fromCodePoint(parseInt(e.slice(e[1] === "x" ? 2 : 1), e[1] === "x" ? 16 : 10)) : (XML_ENTITIES[e] ?? all),
+      ),
+    );
+  }
+  return found.map((t) => t.trim()).filter(Boolean);
+}
+
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v)).trim();
 
 function readDatabase(path: string): Database {
@@ -140,7 +175,8 @@ function readDatabase(path: string): Database {
       .prepare(
         `SELECT ${q(pick(songCols, "ID", "id"))} AS id, ${q(pick(songCols, "title"))} AS title,
                 ${q(pick(songCols, "byline", "artist"))} AS artist, ${q(pick(songCols, "key"))} AS key, "content" AS content,
-                ${q(pick(songCols, "flow"))} AS flow, ${q(pick(songCols, "filepath", "filename"))} AS file
+                ${q(pick(songCols, "flow"))} AS flow, ${q(pick(songCols, "filepath", "filename"))} AS file,
+                ${q(pick(songCols, "notes"))} AS notes
            FROM "Song" WHERE 1 ${deleted}`,
       )
       .all() as Record<string, unknown>[];
@@ -154,6 +190,7 @@ function readDatabase(path: string): Database {
         key: str(r.key),
         content: r.content == null ? "" : typeof r.content === "string" ? r.content : decodeText(Buffer.from(r.content as Uint8Array)),
         flow: str(r.flow) || undefined,
+        notes: stickyNotes(r.notes),
       };
       if (s.content.trim()) songs.push(s);
       else if (str(r.file)) byFile.set((str(r.file).split("/").pop() ?? "").toLowerCase(), s);
@@ -171,10 +208,20 @@ function readDatabase(path: string): Database {
         )
         .all() as Record<string, unknown>[];
       const items = db.prepare(
-        `SELECT "songID" AS song FROM "SongSetItem" WHERE "setID" = ? ORDER BY ${itemCols.has("orderIndex") ? `"orderIndex"` : "rowid"}`,
+        `SELECT "songID" AS song, ${q(pick(itemCols, "notes"))} AS notes FROM "SongSetItem" WHERE "setID" = ?
+          ORDER BY ${itemCols.has("orderIndex") ? `"orderIndex"` : "rowid"}`,
       );
+      // A note put on a song in a set is the song's note: OnSong copies the song's notes into each set
+      // it's added to, and they're often only kept there. Each is brought to the song, once.
+      const byId = new Map([...songs, ...byFile.values()].map((s) => [s.id, s]));
       for (const s of setRows) {
-        const ids = (items.all(str(s.id)) as { song: unknown }[]).map((i) => str(i.song)).filter((id) => have.has(id));
+        const rows = items.all(str(s.id)) as { song: unknown; notes: unknown }[];
+        for (const r of rows) {
+          const song = byId.get(str(r.song));
+          if (!song) continue;
+          for (const n of stickyNotes(r.notes)) if (!song.notes?.includes(n)) song.notes = [...(song.notes ?? []), n];
+        }
+        const ids = rows.map((i) => str(i.song)).filter((id) => have.has(id));
         if (ids.length) sets.push({ name: str(s.name), date: dayOf(s.date), songs: ids });
       }
     }

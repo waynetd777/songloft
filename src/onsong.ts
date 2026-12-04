@@ -30,6 +30,13 @@ const same = (s: string) =>
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+/** Notes, one to a line, each once. */
+function joinNotes(note: string | undefined, more: string[] = []): string | undefined {
+  const lines = (note ? note.split("\n") : []).concat(more.flatMap((m) => m.split("\n")).map((l) => l.trim()));
+  const seen = new Set<string>();
+  const out = lines.filter((l) => l && !seen.has(l.toLowerCase()) && seen.add(l.toLowerCase()));
+  return out.length ? out.join("\n") : undefined;
+}
 const identity = (title: string, artist: string) => `${same(title)}\n${same(artist)}`;
 
 export function fromBackup(
@@ -57,11 +64,16 @@ export function fromBackup(
     const existing = have.get(who);
     if (existing) {
       ids.set(s.id, existing);
+      // The same song twice in the backup: its notes go to the one brought in.
+      const twin = read.find((r) => r.song.id === existing);
+      if (twin) twin.song.note = joinNotes(twin.song.note, s.notes);
       if (inLibrary.has(who)) skipped++;
       else twins++;
       continue;
     }
     const song = fromDraft(d, "OnSong backup");
+    const note = joinNotes(undefined, s.notes);
+    if (note) song.note = note;
     have.set(who, song.id);
     ids.set(s.id, song.id);
     read.push({ from: s.id, song });

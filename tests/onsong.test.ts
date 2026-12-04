@@ -7,7 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { parseOnSong } from "../src/parse";
 import { fromBackup } from "../src/onsong";
 import { fromDraft } from "../src/store";
-import { dayOf, decodeText, readBackup } from "../server/onsong";
+import { dayOf, decodeText, readBackup, stickyNotes } from "../server/onsong";
 
 const labels = (d: { sections: { id: string; label: string }[]; order: string[] }) =>
   d.order.map((id) => d.sections.find((s) => s.id === id)!.label);
@@ -165,5 +165,31 @@ describe("a backup into the library", () => {
     const b = fromBackup(backup, library, room);
     expect(b.songs.map((s) => s.title)).toEqual(["Holy Holy Holy"]);
     expect(b.full).toBe(1);
+  });
+});
+
+describe("sticky notes", () => {
+  it("reads a song's, kept as JSON, and a set's, kept as a property list", () => {
+    expect(stickyNotes('{"chords":{},"stickyNotes":[{"x":0.7,"contents":"Tempo 110"},{"contents":" "}]}')).toEqual(["Tempo 110"]);
+    const plist = `<?xml version="1.0"?><plist><dict><key>stickyNotes</key><array><dict><key>color</key><string>F5F5A0</string>
+      <key>contents</key><string>Start with the chorus &amp; hold</string></dict></array></dict></plist>`;
+    expect(stickyNotes(plist)).toEqual(["Start with the chorus & hold"]);
+    expect(stickyNotes("<plist><array/></plist>")).toEqual([]);
+    expect(stickyNotes(null)).toEqual([]);
+  });
+  it("become the song's note, each once, with a twin's notes joined in", () => {
+    const content = "Holy Holy Holy\n\n[D]Holy, holy";
+    const b = fromBackup(
+      {
+        songs: [
+          { id: "1", title: "Holy Holy Holy", artist: "", key: "D", content, notes: ["Capo 2", "All join on V2"] },
+          { id: "2", title: "Holy Holy Holy", artist: "", key: "D", content, notes: ["capo 2", "Slow ending"] },
+        ],
+        sets: [],
+      },
+      [],
+    );
+    expect(b.songs).toHaveLength(1);
+    expect(b.songs[0].note).toBe("Capo 2\nAll join on V2\nSlow ending");
   });
 });

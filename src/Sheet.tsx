@@ -38,6 +38,9 @@ type Props = {
   follow: Follow;
   /** Gliding now: playing, past the count-in, following line by line. */
   glide: boolean;
+  /** The note being written or changed (from edit mode, or More's Add a note). */
+  noting: boolean;
+  onNoting: (on: boolean) => void;
 };
 
 export type Follow = "chords" | "lines";
@@ -88,7 +91,7 @@ function spotBelow(x: number, y: number): Spot | null {
   return spotAt(x, y) ?? spotAt(x, y + 22) ?? spotAt(x, y + 36);
 }
 
-export function Sheet({ song, current, now, editing, size, oneColumn, onChange, onCurrent, follow, glide }: Props) {
+export function Sheet({ song, current, now, editing, size, oneColumn, onChange, onCurrent, follow, glide, noting, onNoting }: Props) {
   const played = transposeKey(song.key, song.transpose);
   const show = (c: string) => transposeChord(c, song.transpose, song.key);
   const toOriginal = (c: string) => transposeChord(c, -song.transpose, played);
@@ -292,6 +295,34 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
       className={`sheet${editing ? " editing" : ""}${drag?.moved ? " dragging" : ""}${now ? " following" : ""}`}
       style={{ ["--lyric-size" as string]: `${lyricSize}px` }}
     >
+      {noting ? (
+        <NoteInput
+          value={song.note ?? ""}
+          onDone={(v) => {
+            onNoting(false);
+            const note = v.trim() || undefined;
+            if (note !== song.note)
+              onChange({ ...song, note }, note ? (song.note ? "Note changed" : "Note added") : "Note taken out", !note);
+          }}
+          onCancel={() => onNoting(false)}
+        />
+      ) : song.note ? (
+        <div className="song-note">
+          <NoteIcon />
+          <p>{song.note}</p>
+          {editing && (
+            <button className="line-edit" aria-label="Change the note" data-tip="Change the note" onClick={() => onNoting(true)}>
+              <Pencil />
+            </button>
+          )}
+        </div>
+      ) : (
+        editing && (
+          <button className="btn ghost small add-note" onClick={() => onNoting(true)}>
+            Add a note
+          </button>
+        )
+      )}
       <div className="sheet-cols" style={{ columns }}>
         {song.order.map((id, i) => {
           const s = byId.get(id);
@@ -586,6 +617,56 @@ function ChordPopover({
         </span>
       </div>
     </div>
+  );
+}
+
+/** The song's note, being written: Enter for a new line, ⌘Enter or leaving it to keep it, Esc to leave it as it was. */
+function NoteInput({ value, onDone, onCancel }: { value: string; onDone: (v: string) => void; onCancel: () => void }) {
+  const [v, setV] = useState(value);
+  const done = useRef(false);
+  const finish = (keep: boolean) => {
+    if (done.current) return;
+    done.current = true;
+    if (keep) onDone(v);
+    else onCancel();
+  };
+  return (
+    <div className="song-note writing">
+      <NoteIcon />
+      <textarea
+        autoFocus
+        className="note-words"
+        aria-label="Note"
+        placeholder="A note for playing it: who starts, a capo, a cue"
+        rows={Math.max(2, v.split("\n").length)}
+        value={v}
+        onChange={(e) => setV(e.target.value)}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === "Escape") finish(false);
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) finish(true);
+        }}
+        onBlur={() => finish(true)}
+      />
+    </div>
+  );
+}
+
+function NoteIcon() {
+  return (
+    <svg
+      className="note-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 4h14v10l-6 6H5z" />
+      <path d="M13 20v-6h6" />
+    </svg>
   );
 }
 
