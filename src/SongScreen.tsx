@@ -26,7 +26,7 @@ type Props = {
   /** How the song opens: "play" starts it at once (Next while playing); "ready" waits on the stage for
    *  Play (the set's next song, after the one before has ended). */
   arrive?: "play" | "ready";
-  /** The beat's click and the bar counted in before the song: settings that carry from song to song. */
+  /** The beat's click and the two bars counted in before the song: settings that carry from song to song. */
   click: boolean;
   onClick: (on: boolean) => void;
   countIn: boolean;
@@ -35,6 +35,8 @@ type Props = {
 
 const MIN_BPM = 30;
 const MAX_BPM = 300;
+// Bars counted in before the song, when the count-in is on.
+const COUNT_IN_BARS = 2;
 
 export function SongScreen({
   song,
@@ -66,9 +68,9 @@ export function SongScreen({
   const count = useMetronome(song.bpm, song.beats, playing, click);
   const beat = count < 0 ? -1 : count % song.beats;
 
-  // Where the song is: the first bar is a count-in (if it's on), then each chord takes its bar.
+  // Where the song is: two bars of count-in (if it's on), then each chord takes its bar.
   const moments = useMemo(() => timeline(song), [song]);
-  const leadRef = useRef(countIn ? song.beats : 0);
+  const leadRef = useRef(countIn ? COUNT_IN_BARS * song.beats : 0);
   const counting = playing && count < leadRef.current;
   const position = startBeat + count - leadRef.current;
   const now = playing && !counting ? momentAt(moments, position) : null;
@@ -89,7 +91,7 @@ export function SongScreen({
   beatsRef.current = song.beats;
   const play = useCallback(() => {
     setStartBeat(startOf(moments, currentRef.current));
-    leadRef.current = countInRef.current ? beatsRef.current : 0;
+    leadRef.current = countInRef.current ? COUNT_IN_BARS * beatsRef.current : 0;
     setEditing(false);
     setWaiting(false);
     setPlaying(true);
@@ -201,7 +203,13 @@ export function SongScreen({
     if (bpm) setBpm(bpm);
   };
 
-  const status = counting ? `Count-in, beat ${beat + 1}` : now ? song.sections.find((x) => x.id === song.order[now.order])?.label : "";
+  const status = counting
+    ? beat < 0
+      ? "Count-in"
+      : `Count-in, beat ${beat + 1}`
+    : now
+      ? song.sections.find((x) => x.id === song.order[now.order])?.label
+      : "";
 
   return (
     <main className={`main${playing ? " playing" : ""}${waiting ? " waiting" : ""}`}>
@@ -310,7 +318,7 @@ export function SongScreen({
               stage
                 ? undefined
                 : countIn
-                  ? "The beat: lights up in time while it plays, after a bar to count in"
+                  ? "The beat: lights up in time while it plays, after two bars to count in"
                   : "The beat: lights up in time while it plays"
             }
           >
@@ -392,7 +400,7 @@ export function SongScreen({
             className={`btn small${countIn ? "" : " ghost"}`}
             onClick={() => onCountIn(!countIn)}
             aria-pressed={countIn}
-            data-tip={countIn ? "Start on the song's first beat, with no bar counted in" : "Count one bar in before the song starts"}
+            data-tip={countIn ? "Start on the song's first beat, with no count-in" : "Count two bars in before the song starts"}
           >
             Count-in {countIn ? "on" : "off"}
           </button>

@@ -23,7 +23,7 @@ Built from the finish review (2026-12-04): the playing strip names the next stop
 
 Decided for sets (2026-12-04): a Sets screen in the main column (from All sets in the rail): sets listed coming up and past at 280px, the chosen set beside it with its name as a 28px heading you type into, the date in a fact tile, its songs on the same line as the rail's set, and the library beside them to add from. One blue button: Use this set, or Open the first song once it's in use.
 
-Decided for playing a set (2026-12-04): Next while playing starts the next song at once. At a song's end in a set, the next song opens on the stage, waiting: key, beat dots, Play (the one blue button) and a ghost Leave, with "Next in <set>. Press Play or Space when you're ready." under the byline in Text 700, never yellow. Count-in is a toggle beside Sound, on by default; both carry from song to song.
+Decided for playing a set (2026-12-04): Next while playing starts the next song at once. At a song's end in a set, the next song opens on the stage, waiting: key, beat dots, Play (the one blue button) and a ghost Leave, with "Next in <set>. Press Play or Space when you're ready." under the byline in Text 700, never yellow. Count-in (two bars) is a toggle beside Sound, on by default; both carry from song to song.
 
 Unresolved: edit-mode chord dragging details.
 

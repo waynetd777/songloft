@@ -1,5 +1,5 @@
 // The metronome: how many beats have gone since Play (−1 before the first), redrawn every frame, with an
-// optional click. The first bar is a count-in.
+// optional click. The song screen counts the first bars as a count-in.
 import { useEffect, useRef, useState } from "react";
 
 export function useMetronome(bpm: number | null, beats: number, playing: boolean, click: boolean) {
