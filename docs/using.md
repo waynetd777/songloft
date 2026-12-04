@@ -39,7 +39,7 @@ Type the beats per minute in **Tempo**, or use − and + to nudge it. **Tap** al
 
 ## Play in time
 
-Press **Play** (or the space bar) to play from the section you've chosen. The screen goes full screen, and everything but the key, the beat and **Stop** is put away. The words grow to fill the width.
+Press **Play** (or the space bar) to play from the section you've chosen. The screen goes full screen, and everything but the key, the beat and **Stop** is put away. The words stay the size you chose with A− and A+.
 
 - **Count-in on** counts two bars in before the song starts: each bar's beats are numbered in the dots as they go by. Turn it off to start on the song's first beat.
 - **Sound** and **Count-in** stay as you set them from song to song.

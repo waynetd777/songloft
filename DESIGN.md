@@ -258,7 +258,7 @@ The middle dot (U+00B7) is taken from the system sans via a `Songloft Dot` face,
 - **Display** (800, 38px, line-height 1.05, -0.015em): the song title. 30px while playing.
 - **Headline** (800, 22px): dialog titles; 20px for the help tray, 21px for the wordmark.
 - **Fact** (800, 24px, line-height 1.15): key, tempo, time, Tap, inside fact tiles.
-- **Lyric** (500, 25px by default via `--lyric-size`, line-height 1.1): the words. A long line wraps with a 1.2em hanging indent. While playing, the size is fitted so lines fill the width without wrapping.
+- **Lyric** (500, 25px by default via `--lyric-size`, line-height 1.1): the words. A long line wraps with a 1.2em hanging indent. Playing and full screen keep the chosen size, in one column.
 - **Chord** (800, 0.9em of the lyric): above the syllable it falls on, in its line's ink.
 - **Body** (400, 15px): rail rows, help text (14px, line-height 1.55), notes.
 - **Label** (700, 14px): buttons, station names, section headings.

@@ -29,8 +29,8 @@ type Props = {
   now: Moment | null;
   editing: boolean;
   size: number;
-  /** Size the words to fill the width (while playing, read from a music stand). */
-  fit: boolean;
+  /** On the stage (playing or full screen): one column, so the sheet reads straight down. */
+  oneColumn: boolean;
   onChange: (song: Song, label: string, announce?: boolean) => void;
   onCurrent: (i: number) => void;
 };
@@ -57,7 +57,7 @@ function words(line: Line): Seg[][] {
   return out;
 }
 
-/** The longest line, in characters, for sizing the words to the width. */
+/** The longest line, in characters, for deciding whether two columns fit. */
 function longest(song: Song): number {
   let n = 12;
   for (const s of song.sections) for (const l of s.lines) n = Math.max(n, l.text.trimEnd().length);
@@ -80,7 +80,7 @@ function spotBelow(x: number, y: number): Spot | null {
   return spotAt(x, y) ?? spotAt(x, y + 22) ?? spotAt(x, y + 36);
 }
 
-export function Sheet({ song, current, now, editing, size, fit, onChange, onCurrent }: Props) {
+export function Sheet({ song, current, now, editing, size, oneColumn, onChange, onCurrent }: Props) {
   const played = transposeKey(song.key, song.transpose);
   const show = (c: string) => transposeChord(c, song.transpose, song.key);
   const toOriginal = (c: string) => transposeChord(c, -song.transpose, played);
@@ -112,12 +112,12 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  // Overpass runs at about half an em a character; the longest line fills the width, within reason.
+  // The words are the size chosen with A− and A+, on the stage too. Overpass runs at about half an em a character.
   const chars = longest(song);
-  const lyricSize = fit ? Math.round(Math.min(56, Math.max(size, (width - 120) / (chars * 0.52)))) : size;
+  const lyricSize = size;
   // Two columns only when the longest line fits in one, so lines never wrap just to make columns.
   const lineWidth = chars * 0.52 * lyricSize + 40;
-  const columns = !fit && width - 80 >= lineWidth * 2 + 64 ? 2 : 1;
+  const columns = !oneColumn && width - 80 >= lineWidth * 2 + 64 ? 2 : 1;
 
   // After a chord is moved with the keyboard, it keeps the focus in its new place.
   const refocus = useRef<string | null>(null);

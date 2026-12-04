@@ -561,7 +561,7 @@ export function SongScreen({
           now={now}
           editing={editing}
           size={size}
-          fit={stage}
+          oneColumn={stage}
           onChange={(s, label, announce) => onChange(s, label, announce)}
           onCurrent={setCurrent}
         />
