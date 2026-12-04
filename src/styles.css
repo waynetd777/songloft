@@ -693,6 +693,15 @@ textarea {
 .route.compact .station.now .disc {
   width: 20px;
   height: 20px;
+  box-shadow:
+    0 0 0 2px var(--rail),
+    0 0 0 5px var(--now);
+}
+/* the beat's pulse stays inside the strip: 10px disc + 7px ring < 22px to the top edge */
+.route.compact .station.now.pulse .disc {
+  box-shadow:
+    0 0 0 2px var(--rail),
+    0 0 0 7px var(--now);
 }
 .route.compact .station .name.below,
 .route.compact .station.now .name.below {

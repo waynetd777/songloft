@@ -112,7 +112,7 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
   const minRow = Math.min(...rows, 2);
   const maxRow = Math.max(...rows, minRow);
   const gap = compact ? 9 : GAP;
-  const top = compact ? 16 : minRow === 0 ? 50 : 26;
+  const top = compact ? 22 : minRow === 0 ? 50 : 26;
   const yOf = (k: SectionKind) => top + (ROW[k] - minRow) * gap;
   const lineBottom = top + (maxRow - minRow) * gap;
   const height = compact ? lineBottom + 40 : lineBottom + (stops.some((s) => s.kind !== "chorus") ? 56 : 30);
