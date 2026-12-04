@@ -6,7 +6,7 @@ import { RouteMap } from "./RouteMap";
 import { Sheet, type Follow } from "./Sheet";
 import type { Song } from "./song";
 import { momentAt, startOf, timeline } from "./timeline";
-import { openLink } from "./links";
+import { appleMusicSearch, openLink } from "./links";
 import { below, EditableText, Menu } from "./ui";
 import { download, fileName, songAsChordPro, songAsText } from "./share";
 
@@ -117,9 +117,9 @@ export function SongScreen({
   const [listen, setListen] = useState<{ x: number; y: number } | null>(null);
   // A recording to listen to: a search for the title and artist, opened outside Songloft.
   const listenTo = (where: "apple" | "youtube") => {
-    const q = encodeURIComponent([song.title, song.artist].filter(Boolean).join(" "));
-    const url = where === "apple" ? `https://music.apple.com/search?term=${q}` : `https://www.youtube.com/results?search_query=${q}`;
-    openLink(url);
+    const q = [song.title, song.artist].filter(Boolean).join(" ");
+    if (where === "apple") appleMusicSearch(song.title, q);
+    else openLink(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`);
   };
   const [startBeat, setStartBeat] = useState(0);
   const count = useMetronome(song.bpm, song.beats, playing, click);

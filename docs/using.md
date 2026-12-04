@@ -133,7 +133,7 @@ A note is for playing the song: who starts, a capo, a cue, the way you do the en
 
 ## Listen to a recording
 
-Press **Listen** under the route map, then **Apple Music** or **YouTube**. It searches there for the song's title and artist, in a new tab; pick the recording you want to hear.
+Press **Listen** in the toolbar (the headphones), then **Apple Music** or **YouTube**. It searches there for the song's title and artist, in its own app if you have it; pick the recording you want to hear. On an Android tablet Apple Music goes straight to its best match for the title.
 
 ## Share a song
 

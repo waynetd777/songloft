@@ -8,6 +8,20 @@ export const inApp = () => "__TAURI_INTERNALS__" in window;
 /** On the Mac, the Music app opens Apple Music's links given as music://. */
 const isMac = () => /Macintosh/.test(navigator.userAgent) && !("ontouchend" in document);
 
+/** The Android app's own bridge (MainActivity.kt), for what a link can't do. */
+declare global {
+  interface Window {
+    SongloftAndroid?: { mediaSearch(pkg: string, query: string): boolean };
+  }
+}
+
+/** Find a song in Apple Music. Its Android app drops a search link's term, so there it's asked directly,
+ *  by title only: it opens its best match, and a writer's name (a hymn's, often) can leave it none. */
+export function appleMusicSearch(title: string, query: string) {
+  if (window.SongloftAndroid?.mediaSearch("com.apple.android.music", title)) return;
+  openLink(`https://music.apple.com/search?term=${encodeURIComponent(query)}`);
+}
+
 export function openLink(url: string) {
   if (!inApp()) {
     window.open(url, "_blank", "noopener");
