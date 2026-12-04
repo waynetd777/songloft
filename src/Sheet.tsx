@@ -19,7 +19,7 @@ import {
   type Song,
 } from "./song";
 import type { Moment } from "./timeline";
-import { useAutoscroll, type Scroll } from "./autoscroll";
+import { useAutoscroll } from "./autoscroll";
 import { Menu, TextInput } from "./ui";
 
 type Spot = { section: string; line: number; at: number };
@@ -34,10 +34,14 @@ type Props = {
   oneColumn: boolean;
   onChange: (song: Song, label: string, announce?: boolean) => void;
   onCurrent: (i: number) => void;
-  /** Scrolling at the song's pace while reading full screen, or null. */
-  scroll: Scroll | null;
-  onScrollEnd: () => void;
+  /** How it follows while playing: the chord lit and a line at a time, or the line lit and gliding. */
+  follow: Follow;
+  /** Gliding now: playing, past the count-in, following line by line. */
+  glide: boolean;
 };
+
+export type Follow = "chords" | "lines";
+const GLIDE = { running: true, speed: 1 };
 
 const TAIL = 6; // spaces after the words, so a chord can go past the last syllable
 
@@ -84,7 +88,7 @@ function spotBelow(x: number, y: number): Spot | null {
   return spotAt(x, y) ?? spotAt(x, y + 22) ?? spotAt(x, y + 36);
 }
 
-export function Sheet({ song, current, now, editing, size, oneColumn, onChange, onCurrent, scroll, onScrollEnd }: Props) {
+export function Sheet({ song, current, now, editing, size, oneColumn, onChange, onCurrent, follow, glide }: Props) {
   const played = transposeKey(song.key, song.transpose);
   const show = (c: string) => transposeChord(c, song.transpose, song.key);
   const toOriginal = (c: string) => transposeChord(c, -song.transpose, played);
@@ -131,22 +135,19 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
     refocus.current = null;
   });
 
-  // While scrolling, the line being read is lit as Play lights the line being played (without its chord).
-  const [readLine, setReadLine] = useState<{ order: number; line: number } | null>(null);
-  const reading = scroll ? readLine : null;
-  useAutoscroll(box, song, current, scroll, onCurrent, onScrollEnd, setReadLine);
-  // A section chosen is brought into view, unless the sheet is following the song (playing or scrolling).
+  useAutoscroll(box, song, current, glide ? GLIDE : null, onCurrent, () => {}, now);
+  // A section chosen is brought into view, unless the sheet is following the song.
   const scrolling = useRef(false);
-  scrolling.current = scroll !== null;
+  scrolling.current = glide;
   useEffect(() => {
     if (!now && !scrolling.current) refs.current[current]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [current, now]);
 
-  // While playing, the line being played is kept in the upper part of the screen.
+  // While playing chord by chord, the line being played is kept in the upper part of the screen.
   const nowOrder = now?.order;
   const nowLine = now?.line;
   useEffect(() => {
-    if (nowOrder === undefined || !box.current) return;
+    if (nowOrder === undefined || !box.current || scrolling.current) return;
     const el = box.current.querySelector(`[data-occ="${nowOrder}"][data-line="${nowLine}"]`) as HTMLElement | null;
     if (!el) return;
     const view = box.current.getBoundingClientRect();
@@ -288,7 +289,7 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
   return (
     <div
       ref={box}
-      className={`sheet${editing ? " editing" : ""}${drag?.moved ? " dragging" : ""}${now || reading ? " following" : ""}`}
+      className={`sheet${editing ? " editing" : ""}${drag?.moved ? " dragging" : ""}${now ? " following" : ""}`}
       style={{ ["--lyric-size" as string]: `${lyricSize}px` }}
     >
       <div className="sheet-cols" style={{ columns }}>
@@ -355,7 +356,7 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                     />
                   ) : (
                     <div
-                      className={`line${(now?.order === i && now.line === li) || (reading?.order === i && reading.line === li) ? " playing" : ""}${line.text.trim() ? "" : " bare"}`}
+                      className={`line${now?.order === i && now.line === li ? " playing" : ""}${line.text.trim() ? "" : " bare"}`}
                       key={li}
                       data-section={s.id}
                       data-line={li}
@@ -371,7 +372,7 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                                     <span
                                       key={c.id}
                                       data-chord={c.id}
-                                      className={`chord${drag?.id === c.id && drag.moved ? " lifted" : ""}${now?.order === i && now.chord === c.id ? " playing" : ""}`}
+                                      className={`chord${drag?.id === c.id && drag.moved ? " lifted" : ""}${follow === "chords" && now?.order === i && now.chord === c.id ? " playing" : ""}`}
                                       tabIndex={editing ? 0 : undefined}
                                       role={editing ? "button" : undefined}
                                       aria-label={

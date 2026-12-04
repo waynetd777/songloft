@@ -8,6 +8,7 @@ import { useLibrary } from "./store";
 import { dayName, setTitle } from "./sets";
 import { ReorderList, SearchInput, Toast } from "./ui";
 import type { Song } from "./song";
+import type { Follow } from "./Sheet";
 
 type Theme = "dark" | "light";
 
@@ -43,6 +44,8 @@ export function App() {
   // The beat's click and the bar counted in: kept from song to song, so a set plays the same throughout.
   const [click, setClick] = useState(() => localStorage.getItem("songloft.click") === "on");
   const [countIn, setCountIn] = useState(() => localStorage.getItem("songloft.countin") !== "off");
+  // How Play follows the song: chord by chord, or line by line.
+  const [follow, setFollow] = useState<Follow>(() => (localStorage.getItem("songloft.follow") === "lines" ? "lines" : "chords"));
   // The words' size, for every song: set once for the screen it's read from.
   const [size, setSize] = useState(() => {
     const n = Number(localStorage.getItem("songloft.size"));
@@ -52,7 +55,8 @@ export function App() {
     localStorage.setItem("songloft.click", click ? "on" : "off");
     localStorage.setItem("songloft.countin", countIn ? "on" : "off");
     localStorage.setItem("songloft.size", String(size));
-  }, [click, countIn, size]);
+    localStorage.setItem("songloft.follow", follow);
+  }, [click, countIn, size, follow]);
   const [help, setHelp] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const songsRef = useRef(songs);
@@ -294,6 +298,8 @@ export function App() {
           onCountIn={setCountIn}
           size={size}
           onSize={setSize}
+          follow={follow}
+          onFollow={setFollow}
         />
       ) : (
         <main className="main">

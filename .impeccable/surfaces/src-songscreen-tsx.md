@@ -41,4 +41,6 @@ FORM: Midnight transit diagram, dealt in the bolder re-roll as a competitive cha
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
-Decided 2026-12-04: on the stage every header control is 44px tall (key, Play, Scroll, speed, ×), and the sheet tools are all 30px; leaving full screen is a 44px ringed ×, not a Leave button. The set's drag grips sit in the rail's right padding, clear of its edge.
+Decided 2026-12-04: on the stage every header control is 44px tall (key, Play, ×), and the sheet tools are all 30px; leaving full screen is a 44px ringed ×, not a Leave button. The set's drag grips sit in the rail's right padding, clear of its edge.
+
+Decided 2026-12-04: Scroll is gone. Play has a Follow setting instead, a Chords/Lines segmented control in the toolbar's first group: Chords lights the chord and moves a line at a time; Lines lights only the line, on its band, and glides the sheet in step with the beat. A lit segment's ring follows the pill's round ends.

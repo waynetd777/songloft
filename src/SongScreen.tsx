@@ -3,8 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { interval, KEYS, parseKey, transposeKey } from "./chords";
 import { tapTempo, useMetronome } from "./metronome";
 import { RouteMap } from "./RouteMap";
-import { Sheet } from "./Sheet";
-import type { Scroll } from "./autoscroll";
+import { Sheet, type Follow } from "./Sheet";
 import type { Song } from "./song";
 import { momentAt, startOf, timeline } from "./timeline";
 import { below, Menu, TextInput } from "./ui";
@@ -32,6 +31,10 @@ type Props = {
   onClick: (on: boolean) => void;
   countIn: boolean;
   onCountIn: (on: boolean) => void;
+  /** How the sheet follows while playing: chord by chord (the chord lit, a line at a time) or line by line
+   *  (the line lit, gliding). The same for every song. */
+  follow: Follow;
+  onFollow: (f: Follow) => void;
   /** The words' size, the same for every song. */
   size: number;
   onSize: React.Dispatch<React.SetStateAction<number>>;
@@ -41,9 +44,6 @@ const MIN_BPM = 30;
 const MAX_BPM = 300;
 // Bars counted in before the song, when the count-in is on.
 const COUNT_IN_BARS = 2;
-/** Scrolling's pace, against Play's: nudged in steps of 5%. */
-const MIN_SPEED = 0.5;
-const MAX_SPEED = 1.5;
 /** The words' size in pixels: A− and A+ (or ⌘− and ⌘+) step it by 2. */
 export const DEFAULT_SIZE = 25;
 export const MIN_SIZE = 16;
@@ -67,6 +67,8 @@ export function SongScreen({
   onCountIn,
   size,
   onSize: setSize,
+  follow,
+  onFollow,
 }: Props) {
   const [current, setCurrent] = useState(0);
   const [playing, setPlaying] = useState(arrive === "play");
@@ -76,26 +78,6 @@ export function SongScreen({
   const [reading, setReading] = useState(false);
   const readingRef = useRef(reading);
   readingRef.current = reading;
-  // While reading: the sheet scrolling at the song's pace (or paused), and how much faster or slower.
-  const [scroll, setScroll] = useState<Scroll | null>(null);
-  const scrollRef = useRef(scroll);
-  scrollRef.current = scroll;
-  // Starting to scroll counts two bars in first, when Count-in is on, as Play does; pausing and going on doesn't.
-  const [leadIn, setLeadIn] = useState(false);
-  const leadInRef = useRef(leadIn);
-  leadInRef.current = leadIn;
-  const toggleScroll = useCallback(() => {
-    if (leadInRef.current) {
-      // Space or Scroll during the count-in calls it off, paused at the start.
-      setLeadIn(false);
-      return setScroll((s) => s && { ...s, running: false });
-    }
-    if (scrollRef.current) return setScroll((s) => s && { ...s, running: !s.running });
-    setScroll({ running: !countInRef.current, speed: 1 });
-    setLeadIn(countInRef.current);
-  }, []);
-  const nudge = (by: number) =>
-    setScroll((s) => s && { ...s, speed: Math.round(Math.min(MAX_SPEED, Math.max(MIN_SPEED, s.speed + by)) * 100) / 100 });
   // A song with no words yet (just started) opens ready to type them.
   const [editing, setEditing] = useState(() => song.sections.every((s) => !s.lines.length));
   const [taps, setTaps] = useState<number[]>([]);
@@ -111,14 +93,6 @@ export function SongScreen({
   const [startBeat, setStartBeat] = useState(0);
   const count = useMetronome(song.bpm, song.beats, playing, click);
   const beat = count < 0 ? -1 : count % song.beats;
-  // The count-in before scrolling: its own beat (and click, if Sound is on), at the scrolling's pace.
-  const leadCount = useMetronome(song.bpm && song.bpm * (scroll?.speed ?? 1), song.beats, leadIn, click);
-  const leadBeat = leadCount < 0 ? -1 : leadCount % song.beats;
-  useEffect(() => {
-    if (!leadIn || leadCount < COUNT_IN_BARS * song.beats) return;
-    setLeadIn(false);
-    setScroll((s) => s && { ...s, running: true });
-  }, [leadIn, leadCount, song.beats]);
 
   // Where the song is: two bars of count-in (if it's on), then each chord takes its bar.
   const moments = useMemo(() => timeline(song), [song]);
@@ -146,8 +120,6 @@ export function SongScreen({
     leadRef.current = countInRef.current ? COUNT_IN_BARS * beatsRef.current : 0;
     setEditing(false);
     setWaiting(false);
-    setScroll(null);
-    setLeadIn(false);
     setPlaying(true);
     // Full screen while playing. The Tauri app will use the window's own full screen instead.
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
@@ -165,8 +137,6 @@ export function SongScreen({
   }, []);
   const leave = useCallback(() => {
     setReading(false);
-    setScroll(null);
-    setLeadIn(false);
     setPlaying(false);
     setWaiting(false);
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
@@ -182,8 +152,6 @@ export function SongScreen({
       setPlaying(false);
       setWaiting(false);
       setReading(false);
-      setScroll(null);
-      setLeadIn(false);
     };
     document.addEventListener("fullscreenchange", left);
     return () => document.removeEventListener("fullscreenchange", left);
@@ -262,9 +230,7 @@ export function SongScreen({
       if (t.closest("input, textarea, select, [contenteditable]")) return;
       if (e.key === " " && !t.closest("button")) {
         e.preventDefault();
-        // While scrolling (or paused), Space pauses and goes on; otherwise it plays and stops.
-        if (scrollRef.current && !playingRef.current) toggleScroll();
-        else toggle();
+        toggle();
       } else if ((e.key === "f" || e.key === "F") && !e.metaKey && !e.ctrlKey && !e.altKey) {
         e.preventDefault();
         if (readingRef.current) leave();
@@ -282,7 +248,7 @@ export function SongScreen({
     };
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
-  }, [song.order.length, toggle, shiftKey, read, leave, setSize, toggleScroll]);
+  }, [song.order.length, toggle, shiftKey, read, leave, setSize]);
 
   const minor = parseKey(song.key)?.minor ?? false;
   const played = transposeKey(song.key, song.transpose);
@@ -298,17 +264,13 @@ export function SongScreen({
     if (bpm) setBpm(bpm);
   };
 
-  const status = leadIn
-    ? leadBeat < 0
+  const status = counting
+    ? beat < 0
       ? "Count-in"
-      : `Count-in, beat ${leadBeat + 1}`
-    : counting
-      ? beat < 0
-        ? "Count-in"
-        : `Count-in, beat ${beat + 1}`
-      : now
-        ? song.sections.find((x) => x.id === song.order[now.order])?.label
-        : "";
+      : `Count-in, beat ${beat + 1}`
+    : now
+      ? song.sections.find((x) => x.id === song.order[now.order])?.label
+      : "";
 
   return (
     <main className={`main${playing ? " playing" : ""}${waiting ? " waiting" : ""}`}>
@@ -467,54 +429,18 @@ export function SongScreen({
             </button>
           )}
           {/* The beat dots only while playing or waiting to: stopped or just reading, the Time box already says the beats in a bar. */}
-          {(playing || waiting || leadIn) && (
-            <div className={`beats${playing || leadIn ? " live" : ""}`} aria-hidden="true">
-              {Array.from({ length: song.beats }, (_, i) => {
-                const b = leadIn ? leadBeat : beat;
-                return (
-                  <i key={i} className={`${b === i ? "on" : ""}${i === 0 ? " one" : ""}`}>
-                    {(counting || leadIn) && i <= b ? i + 1 : null}
-                  </i>
-                );
-              })}
+          {(playing || waiting) && (
+            <div className={`beats${playing ? " live" : ""}`} aria-hidden="true">
+              {Array.from({ length: song.beats }, (_, i) => (
+                <i key={i} className={`${beat === i ? "on" : ""}${i === 0 ? " one" : ""}`}>
+                  {counting && i <= beat ? i + 1 : null}
+                </i>
+              ))}
             </div>
           )}
           <span className="sr-only" role="status">
             {status}
           </span>
-          {reading && !playing && (
-            <>
-              <button
-                className={`btn${scroll?.running ? "" : " ghost"}`}
-                aria-pressed={!!scroll?.running}
-                disabled={!song.bpm}
-                onClick={toggleScroll}
-                data-tip={
-                  !song.bpm
-                    ? "Set a tempo to scroll"
-                    : scroll?.running
-                      ? "Pause the scrolling"
-                      : "Scroll the words at the song's pace, without the beat"
-                }
-                data-key="Space"
-              >
-                Scroll
-              </button>
-              {scroll && (
-                <span className="segmented speed" role="group" aria-label="Scrolling speed">
-                  <button onClick={() => nudge(-0.05)} aria-label="Slower" data-tip="Slower">
-                    −
-                  </button>
-                  <span className="speed-val" aria-live="polite">
-                    {Math.round(scroll.speed * 100)}%
-                  </span>
-                  <button onClick={() => nudge(0.05)} aria-label="Faster" data-tip="Faster">
-                    +
-                  </button>
-                </span>
-              )}
-            </>
-          )}
           {(waiting || (reading && !playing)) && (
             <button
               className="icon-btn stage-close"
@@ -585,6 +511,24 @@ export function SongScreen({
               </svg>
               Count-in {countIn ? "on" : "off"}
             </button>
+            <span className="segmented follow" role="group" aria-label="Follow">
+              <button
+                className={follow === "chords" ? "on" : ""}
+                aria-pressed={follow === "chords"}
+                onClick={() => onFollow("chords")}
+                data-tip="While playing, light each chord and move a line at a time"
+              >
+                Chords
+              </button>
+              <button
+                className={follow === "lines" ? "on" : ""}
+                aria-pressed={follow === "lines"}
+                onClick={() => onFollow("lines")}
+                data-tip="While playing, light the line and glide the words smoothly"
+              >
+                Lines
+              </button>
+            </span>
           </div>
           <div className="tool-group">
             <span className="segmented" role="group" aria-label="Text size">
@@ -700,8 +644,8 @@ export function SongScreen({
           editing={editing}
           size={size}
           oneColumn={stage}
-          scroll={reading && !playing ? scroll : null}
-          onScrollEnd={() => setScroll(null)}
+          follow={follow}
+          glide={playing && !counting && follow === "lines"}
           onChange={(s, label, announce) => onChange(s, label, announce)}
           onCurrent={setCurrent}
         />

@@ -1,6 +1,6 @@
-// Scrolling the sheet smoothly at the song's own pace, without the beat: for reading full screen.
-// The pace comes from the timeline Play uses (the tempo and each chord's length), so a line reaches
-// the reading point when Play would have reached it. Between lines the sheet glides, not jumps.
+// Gliding the sheet smoothly at the song's pace while it plays, when Play follows line by line. The pace
+// comes from the timeline Play uses (the tempo and each chord's length), and it's held to the beat Play
+// is on, so a line reaches the reading point as it's played. Between lines the sheet glides, not jumps.
 import { useEffect, useRef } from "react";
 import type { Song } from "./song";
 import { startOf, timeline, type Moment } from "./timeline";
@@ -41,12 +41,13 @@ export function useAutoscroll(
   scroll: Scroll | null,
   onCurrent: (i: number) => void,
   onEnd: () => void,
-  onLine: (at: { order: number; line: number }) => void,
+  /** The moment Play is on: the glide is kept inside it, so it never drifts from the beat. */
+  sync: Moment | null,
 ) {
   const on = scroll !== null;
   const state = useRef({ beat: 0, offset: 0, order: -1, handsOff: 0, adjusting: false });
-  const live = useRef({ scroll, song, current, onCurrent, onEnd, onLine });
-  live.current = { scroll, song, current, onCurrent, onEnd, onLine };
+  const live = useRef({ scroll, song, current, onCurrent, onEnd, sync });
+  live.current = { scroll, song, current, onCurrent, onEnd, sync };
 
   // A section chosen while scrolling (the arrows, or a station) is where the scroll goes on from.
   useEffect(() => {
@@ -79,23 +80,20 @@ export function useAutoscroll(
       return line.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
     };
 
-    let lineAt = -1;
     let last = performance.now();
     let frame = 0;
     const tick = (t: number) => {
       const { scroll: sc, song: s } = live.current;
       if (sc?.running && s.bpm) st.beat += ((t - last) / 1000) * (s.bpm / 60) * sc.speed;
       last = t;
+      const m = live.current.sync;
+      if (m) st.beat = Math.min(Math.max(st.beat, m.start), m.start + m.beats);
       const at = stopAt(stops, st.beat);
       if (!at) {
         live.current.onEnd();
         return;
       }
       const here = stops[at.i];
-      if (at.i !== lineAt) {
-        lineAt = at.i;
-        live.current.onLine({ order: here.order, line: here.line });
-      }
       if (here.order !== st.order) {
         st.order = here.order;
         live.current.onCurrent(here.order);

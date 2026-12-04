@@ -911,6 +911,10 @@ textarea {
 @media (max-width: 900px) {
   .sheet-tools {
     padding: 12px 20px 0;
+    column-gap: 12px;
+  }
+  .tool-group {
+    gap: 6px;
   }
 }
 .sheet {
@@ -2252,6 +2256,13 @@ input.artist-input:focus {
   color: var(--text);
   box-shadow: inset 0 0 0 1.5px var(--text);
 }
+/* the ring follows the pill's round ends, so it isn't cut off at the corners */
+.segmented button:first-child {
+  border-radius: 999px 0 0 999px;
+}
+.segmented button:last-child {
+  border-radius: 0 999px 999px 0;
+}
 /* a chord that isn't a bar long shows its beats, in edit mode */
 .editing .chord[data-beats]::after {
   content: attr(data-beats);
@@ -2266,19 +2277,6 @@ input.artist-input:focus {
   height: 0;
   overflow: hidden;
 }
-/* scrolling's speed, while reading full screen: − 100% + */
-.segmented.speed {
-  align-items: stretch;
-}
-.segmented .speed-val {
-  display: grid;
-  place-items: center;
-  min-width: 46px;
-  font-size: 13px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
 /* the toolbar's controls are all one height, whatever is in them */
 .sheet-tools .btn,
 .sheet-tools .segmented {
@@ -2294,9 +2292,8 @@ input.artist-input:focus {
   padding-top: 0;
   padding-bottom: 0;
 }
-/* on the stage the header's controls are one height too: the key, Play, Scroll, its speed and × */
+/* on the stage the header's controls are one height too: the key, Play and × */
 body.stage .song-head .controls > .btn,
-body.stage .song-head .segmented.speed,
 body.stage .song-head .fact {
   box-sizing: border-box;
   height: 44px;
@@ -2314,10 +2311,6 @@ body.stage .song-head .fact {
 body.stage .song-head .fact select {
   font-size: 19px;
   line-height: 1.1;
-}
-body.stage .song-head .segmented.speed button {
-  min-width: 38px;
-  font-size: 16px;
 }
 .stage-close {
   width: 44px;
