@@ -83,8 +83,11 @@ export function App() {
         title: "Restore from this backup?",
         body: (
           <p>
-            {file.name} has {plural(b.songs.length, "song")} and {plural(b.sets.length, "set")}, saved {saved}. It replaces your library now
-            ({plural(songs.length, "song")} and {plural(sets.length, "set")}). Undo brings yours back.
+            {file.name} has{" "}
+            {[plural(b.songs.length, "song"), b.sets.length ? plural(b.sets.length, "set") : ""].filter(Boolean).join(" and ")}, saved{" "}
+            {saved}. It replaces your library now (
+            {[plural(songs.length, "song"), sets.length ? plural(sets.length, "set") : ""].filter(Boolean).join(" and ")}
+            ). Undo brings yours back.
           </p>
         ),
         ok: "Restore",
@@ -112,6 +115,8 @@ export function App() {
   const [countIn, setCountIn] = useState(() => localStorage.getItem("songloft.countin") !== "off");
   // How Play follows the song: chord by chord, or line by line.
   const [follow, setFollow] = useState<Follow>(() => (localStorage.getItem("songloft.follow") === "lines" ? "lines" : "chords"));
+  // The route map above the words, or hidden for more room.
+  const [route, setRoute] = useState(() => localStorage.getItem("songloft.route") !== "hidden");
   // The words' size, for every song: set once for the screen it's read from.
   const [size, setSize] = useState(() => {
     const n = Number(localStorage.getItem("songloft.size"));
@@ -122,7 +127,8 @@ export function App() {
     localStorage.setItem("songloft.countin", countIn ? "on" : "off");
     localStorage.setItem("songloft.size", String(size));
     localStorage.setItem("songloft.follow", follow);
-  }, [click, countIn, size, follow]);
+    localStorage.setItem("songloft.route", route ? "shown" : "hidden");
+  }, [click, countIn, size, follow, route]);
   const [help, setHelp] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const songsRef = useRef(songs);
@@ -133,6 +139,11 @@ export function App() {
   const [filter, setFilter] = useState("");
   const [importing, setImporting] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  // Closing the drawer puts focus back on the button that opened it.
+  const closeDrawer = () => {
+    setDrawer(false);
+    document.querySelector<HTMLElement>(".menu-toggle")?.focus();
+  };
   const [theme, setTheme] = useState<Theme>(
     () =>
       (localStorage.getItem("songloft.theme") as Theme | null) ?? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"),
@@ -164,11 +175,14 @@ export function App() {
       } else if (e.key === "?" && !typing) {
         e.preventDefault();
         setHelp((h) => !h);
+      } else if (e.key === "Escape" && drawer) {
+        setDrawer(false);
+        document.querySelector<HTMLElement>(".menu-toggle")?.focus();
       }
     };
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
-  }, [undo, redo]);
+  }, [undo, redo, drawer]);
 
   const sorted = useMemo(() => [...songs].sort((a, b) => a.title.localeCompare(b.title)), [songs]);
   const shown = sorted.filter((s) => `${s.title} ${s.artist}`.toLowerCase().includes(filter.toLowerCase()));
@@ -250,13 +264,13 @@ export function App() {
 
   return (
     <div className={`app${help ? " helping" : ""}`}>
-      {drawer && <div className="drawer-scrim" onClick={() => setDrawer(false)} />}
+      {drawer && <div className="drawer-scrim" onClick={closeDrawer} />}
       <aside className={`rail${drawer ? " open" : ""}`}>
         <div className="rail-top">
           <div className="brand">
             <Logo />
             Songloft
-            <button className="icon-btn drawer-close" aria-label="Close the song list" onClick={() => setDrawer(false)}>
+            <button className="icon-btn drawer-close" aria-label="Close the song list" onClick={closeDrawer}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M6 6l12 12M18 6L6 18" />
               </svg>
@@ -292,7 +306,7 @@ export function App() {
               {current?.name.trim() && <p className="note set-date-line">{dayName(current.date)}</p>}
               {setSongs.length === 0 ? (
                 <p className="note set-empty">
-                  {current ? "Nothing in it yet." : "No set in use."} Add songs from a song's More menu (the three dots), or in All sets.
+                  {current ? "Nothing in it yet." : "No set in use."} Add songs from a song's More menu, or in All sets.
                 </p>
               ) : (
                 <ReorderList
@@ -311,7 +325,7 @@ export function App() {
           )}
           <h2 className="group">
             Library <span>{filter ? `${shown.length} of ${songs.length}` : songs.length}</span>
-            {noTempo.length > 0 && !tempos.run?.running && (
+            {!filter && noTempo.length > 0 && !tempos.run?.running && (
               <button
                 className="link"
                 onClick={() => void tempos.start(noTempo)}
@@ -440,6 +454,8 @@ export function App() {
           onCountIn={setCountIn}
           size={size}
           onSize={setSize}
+          route={route}
+          onRoute={setRoute}
           follow={follow}
           onFollow={setFollow}
         />

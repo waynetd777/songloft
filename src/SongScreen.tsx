@@ -6,7 +6,8 @@ import { RouteMap } from "./RouteMap";
 import { Sheet, type Follow } from "./Sheet";
 import type { Song } from "./song";
 import { momentAt, startOf, timeline } from "./timeline";
-import { below, Menu, TextInput } from "./ui";
+import { openLink } from "./links";
+import { below, EditableText, Menu } from "./ui";
 import { download, fileName, songAsChordPro, songAsText } from "./share";
 
 type Props = {
@@ -38,6 +39,10 @@ type Props = {
    *  (the line lit, gliding). The same for every song. */
   follow: Follow;
   onFollow: (f: Follow) => void;
+  /** The route map shown above the words, or hidden for more room: the same for every song. Editing
+   *  shows it anyway, since adding and moving sections happens on it. */
+  route: boolean;
+  onRoute: (on: boolean) => void;
   /** The words' size, the same for every song. */
   size: number;
   onSize: React.Dispatch<React.SetStateAction<number>>;
@@ -70,6 +75,8 @@ export function SongScreen({
   countIn,
   onCountIn,
   size,
+  route,
+  onRoute,
   onSize: setSize,
   follow,
   onFollow,
@@ -106,7 +113,7 @@ export function SongScreen({
   const listenTo = (where: "apple" | "youtube") => {
     const q = encodeURIComponent([song.title, song.artist].filter(Boolean).join(" "));
     const url = where === "apple" ? `https://music.apple.com/search?term=${q}` : `https://www.youtube.com/results?search_query=${q}`;
-    window.open(url, "_blank", "noopener");
+    openLink(url);
   };
   const [startBeat, setStartBeat] = useState(0);
   const count = useMetronome(song.bpm, song.beats, playing, click);
@@ -268,9 +275,17 @@ export function SongScreen({
         setCurrent((c) => Math.max(0, c - 1));
       }
     };
-    const pointer = () => (byPointer.current = true);
+    // The page knows too (.by-pointer), so a select clicked with the mouse shows no focus ring: WebKit
+    // counts a clicked select as focused by the keyboard.
+    const root = document.documentElement;
+    const pointer = () => {
+      byPointer.current = true;
+      root.classList.add("by-pointer");
+    };
     const tab = (e: KeyboardEvent) => {
-      if (e.key === "Tab") byPointer.current = false;
+      if (e.key !== "Tab") return;
+      byPointer.current = false;
+      root.classList.remove("by-pointer");
     };
     window.addEventListener("pointerdown", pointer, true);
     window.addEventListener("keydown", tab, true);
@@ -313,26 +328,24 @@ export function SongScreen({
             {editing && !stage ? (
               <>
                 <h1>
-                  <TextInput
+                  <EditableText
                     key={song.title}
-                    className="title-input"
-                    fit
+                    className="text-edit"
                     value={song.title}
                     label="Title"
                     tip="The song's title"
-                    onDone={(v) => v.trim() && v.trim() !== song.title && onChange({ ...song, title: v.trim() }, "Title changed")}
+                    onDone={(v) => onChange({ ...song, title: v }, "Title changed")}
                   />
                 </h1>
                 <div className="by">
-                  <TextInput
+                  <EditableText
                     key={song.artist}
-                    className="artist-input"
-                    fit
+                    className="text-edit"
                     value={song.artist}
                     label="Artist"
                     placeholder="Artist"
                     tip="Who wrote or sings it"
-                    onDone={(v) => v.trim() !== song.artist && onChange({ ...song, artist: v.trim() }, "Artist changed")}
+                    onDone={(v) => onChange({ ...song, artist: v }, "Artist changed")}
                   />
                 </div>
               </>
@@ -342,7 +355,11 @@ export function SongScreen({
                 <div className="by">{song.artist || "Unknown artist"}</div>
               </>
             )}
-            {waiting && <div className="ready-note">Next in {setName ?? "the set"}. Press Play or Space when you're ready.</div>}
+            {waiting && (
+              <div className="ready-note">
+                Next in {setName ?? "the set"}. Press Play{matchMedia("(pointer: coarse)").matches ? "" : " or Space"} when you're ready.
+              </div>
+            )}
           </div>
         </div>
         <div className="controls head-controls">
@@ -496,18 +513,20 @@ export function SongScreen({
           {!stage && <div className="top-actions">{actions}</div>}
         </div>
       </header>
-      <RouteMap
-        addAt={addAt}
-        song={song}
-        current={current}
-        pulse={playing && beat === 0}
-        compact={stage}
-        progress={progress}
-        onSelect={setCurrent}
-        onOrder={(order, label, announce) => onChange({ ...song, order }, label, announce)}
-        onSong={onChange}
-        onCreated={() => setEditing(true)}
-      />
+      {(route || editing || addAt) && (
+        <RouteMap
+          addAt={addAt}
+          song={song}
+          current={current}
+          pulse={playing && beat === 0}
+          compact={stage}
+          progress={progress}
+          onSelect={setCurrent}
+          onOrder={(order, label, announce) => onChange({ ...song, order }, label, announce)}
+          onSong={onChange}
+          onCreated={() => setEditing(true)}
+        />
+      )}
       {!stage && (
         <div className="controls sheet-tools">
           <div className="tool-group">
@@ -565,6 +584,25 @@ export function SongScreen({
             </span>
           </div>
           <div className="tool-group">
+            <button
+              className={`btn small${route ? "" : " ghost"}`}
+              onClick={() => onRoute(!route)}
+              aria-pressed={route}
+              data-tip={route ? "Hide the song's route, for more room for the words" : "Show the song's route above the words"}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="ico">
+                <path
+                  d="M2 11h3.5l4-6H14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="5.5" cy="11" r="2" fill="currentColor" />
+              </svg>
+              Route
+            </button>
             <span className="segmented" role="group" aria-label="Text size">
               <button
                 onClick={() => setSize((x) => Math.max(MIN_SIZE, x - 2))}
@@ -629,23 +667,23 @@ export function SongScreen({
             >
               Edit
             </button>
+            <button
+              className="icon-btn"
+              aria-label="More"
+              aria-haspopup="menu"
+              data-tip="More"
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                setMore({ x: r.right, y: r.bottom + 6 });
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="5" cy="12" r="2" fill="currentColor" />
+                <circle cx="12" cy="12" r="2" fill="currentColor" />
+                <circle cx="19" cy="12" r="2" fill="currentColor" />
+              </svg>
+            </button>
           </div>
-          <button
-            className="icon-btn"
-            aria-label="More"
-            aria-haspopup="menu"
-            data-tip="More"
-            onClick={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              setMore({ x: r.right, y: r.bottom + 6 });
-            }}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="5" cy="12" r="2" fill="currentColor" />
-              <circle cx="12" cy="12" r="2" fill="currentColor" />
-              <circle cx="19" cy="12" r="2" fill="currentColor" />
-            </svg>
-          </button>
           {more && (
             <Menu
               x={more.x}

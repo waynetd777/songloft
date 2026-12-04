@@ -403,7 +403,7 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                                     <span
                                       key={c.id}
                                       data-chord={c.id}
-                                      className={`chord${drag?.id === c.id && drag.moved ? " lifted" : ""}${follow === "chords" && now?.order === i && now.chord === c.id ? " playing" : ""}`}
+                                      className={`chord${drag?.id === c.id && drag.moved ? " lifted" : ""}${pop?.id === c.id ? " picked" : ""}${follow === "chords" && now?.order === i && now.chord === c.id ? " playing" : ""}`}
                                       tabIndex={editing ? 0 : undefined}
                                       role={editing ? "button" : undefined}
                                       aria-label={
@@ -638,7 +638,7 @@ function NoteInput({ value, onDone, onCancel }: { value: string; onDone: (v: str
         className="note-words"
         aria-label="Note"
         placeholder="A note for playing it: who starts, a capo, a cue"
-        rows={Math.max(2, v.split("\n").length)}
+        rows={Math.max(1, v.split("\n").length)}
         value={v}
         onChange={(e) => setV(e.target.value)}
         onKeyDown={(e) => {

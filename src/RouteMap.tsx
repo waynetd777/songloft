@@ -129,7 +129,7 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
   const top = compact ? 22 : minRow === 0 ? 50 : 26;
   const yOf = (k: SectionKind) => top + (ROW[k] - minRow) * gap;
   const lineBottom = top + (maxRow - minRow) * gap;
-  const height = compact ? lineBottom + 40 : lineBottom + (stops.some((s) => s.kind !== "chorus") ? 56 : 30);
+  const height = compact ? lineBottom + 48 : lineBottom + (stops.some((s) => s.kind !== "chorus") ? 56 : 30);
 
   // While dragging, the stations show the order they'd have if dropped now.
   const shown = stops.map((s, i) => ({ s, i }));

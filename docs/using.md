@@ -90,6 +90,7 @@ Press **All sets** at the top of the song list to see every set: those coming up
 
 The line across the top is the song's order. Each stop on it is one time a section is played, with a short name: V1 for Verse 1, Ch for Chorus, R for Refrain, Br for Bridge.
 
+- **Route** in the toolbar hides the line, for more room for the words, and shows it again. It stays hidden for every song until you turn it back on, except while you're editing.
 - Drag a stop left or right to move it.
 - Drag a stop down into the box that appears below the line to take it out.
 - **Add a section** plays a section again, at the end.

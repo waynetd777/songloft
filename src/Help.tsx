@@ -154,6 +154,7 @@ export function HelpTray({ onClose }: { onClose: () => void }) {
       </div>
       <div className="help-find">
         <SearchInput
+          autoFocus
           className="search"
           value={q}
           onChange={(v) => {

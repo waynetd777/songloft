@@ -519,13 +519,10 @@ export function TextInput({
   autoFocus,
   onDone,
   onCancel,
-  fit,
 }: {
   value: string;
   label: string;
   className: string;
-  /** As wide as what's typed in it, to the letter: a title in place doesn't move what's beside it. */
-  fit?: boolean;
   placeholder?: string;
   tip?: string;
   autoFocus?: boolean;
@@ -539,7 +536,7 @@ export function TextInput({
     done.current = true;
     onDone(v, next);
   };
-  const input = (
+  return (
     <input
       className={className}
       value={v}
@@ -547,7 +544,7 @@ export function TextInput({
       placeholder={placeholder}
       data-tip={tip}
       autoFocus={autoFocus}
-      size={fit ? 1 : Math.max(4, v.length + 1)}
+      size={Math.max(4, v.length + 1)}
       onChange={(e) => {
         done.current = false;
         setV(e.target.value);
@@ -574,11 +571,54 @@ export function TextInput({
       onBlur={() => finish(false)}
     />
   );
-  return fit ? (
-    <span className="fit" data-value={v || placeholder || " "}>
-      {input}
+}
+
+/** Text changed where it stands (the title in its heading): its font, wrapping and height are the text's own,
+ *  so nothing moves when editing starts. Enter or clicking away keeps it; Esc puts it back; empty keeps the old. */
+export function EditableText({
+  value,
+  label,
+  tip,
+  placeholder,
+  className,
+  onDone,
+}: {
+  value: string;
+  label: string;
+  tip?: string;
+  placeholder?: string;
+  className: string;
+  onDone: (v: string) => void;
+}) {
+  const keep = (el: HTMLElement) => {
+    const v = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+    if (!v && !placeholder) el.textContent = value;
+    else if (v !== value) onDone(v);
+  };
+  return (
+    <span
+      className={className}
+      role="textbox"
+      aria-label={label}
+      data-tip={tip}
+      data-placeholder={placeholder}
+      spellCheck={false}
+      contentEditable="plaintext-only"
+      suppressContentEditableWarning
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          e.currentTarget.blur();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          e.currentTarget.textContent = value;
+          e.currentTarget.blur();
+        }
+      }}
+      onBlur={(e) => keep(e.currentTarget)}
+    >
+      {value}
     </span>
-  ) : (
-    input
   );
 }
