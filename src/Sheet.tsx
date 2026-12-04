@@ -1,10 +1,12 @@
 // The song's words with their chords, in playing order. Drag a chord to another syllable (on any line);
-// with Edit chords on, click a letter to add one. Click a chord to change or remove it; with the keyboard,
+// with Edit on, click a letter to add one. Click a chord to change or remove it; with the keyboard,
 // Tab to a chord, then the arrow keys move it, Enter changes it and Delete takes it out.
+// With Edit on, the words can be changed too: a section's name, and each line's words (the pencil
+// at its end); the chords stay over their syllables. Enter goes on to the next line, or a new one at the end.
 import { useEffect, useRef, useState } from "react";
 import { transposeChord, transposeKey } from "./chords";
 import { KIND_INK } from "./RouteMap";
-import { uid, type Line, type Placed, type Section, type Song } from "./song";
+import { kindOf, retext, uid, type Line, type Placed, type Section, type Song } from "./song";
 import type { Moment } from "./timeline";
 
 type Spot = { section: string; line: number; at: number };
@@ -81,6 +83,10 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
     startY: number;
   } | null>(null);
   const [target, setTarget] = useState<Spot | null>(null);
+  // The line whose words are being typed: which time through the song, which section, which line
+  // (one past the last is a new line). Only while editing.
+  const [wording, setWording] = useState<{ occ: number; section: string; line: number } | null>(null);
+  const typing = editing ? wording : null;
   const [pop, setPop] = useState<{ x: number; y: number; spot: Spot; id: string | null; value: string } | null>(null);
   const refs = useRef<(HTMLElement | null)[]>([]);
 
@@ -156,6 +162,39 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
             },
       );
     }, "Chord moved");
+
+  /** Saves a line's words; empty words with no chords take the line out. Then goes on, if asked. */
+  const saveWords = (occ: number, sec: Section, li: number, text: string, next: boolean) => {
+    const old = sec.lines[li];
+    const trimmed = text.replace(/\s+$/, "");
+    const gone = !trimmed.trim() && !(old?.chords.length ?? 0);
+    const lines = old
+      ? gone
+        ? sec.lines.filter((_, i) => i !== li)
+        : sec.lines.map((l, i) => (i === li ? retext(l, trimmed) : l))
+      : gone
+        ? sec.lines
+        : [...sec.lines, { text: trimmed, chords: [] }];
+    const changed = old ? gone || old.text !== trimmed : !gone;
+    if (changed)
+      edit(
+        (sections) => sections.map((x) => (x.id === sec.id ? { ...x, lines } : x)),
+        !old ? "Line added" : gone ? "Line taken out" : "Words changed",
+        gone,
+      );
+    // Enter goes to the next line; after the last one, to a new line, unless this one was left empty.
+    setWording(next && !gone ? { occ, section: sec.id, line: li + 1 } : null);
+  };
+
+  const rename = (sec: Section, label: string) => {
+    const l = label.trim();
+    if (!l || l === sec.label) return;
+    const kind = kindOf(l);
+    edit(
+      (sections) => sections.map((x) => (x.id === sec.id ? { ...x, label: l, kind: kind === "other" ? x.kind : kind } : x)),
+      "Section renamed",
+    );
+  };
 
   const setChord = (spot: Spot, id: string | null, value: string) =>
     edit(
@@ -245,78 +284,136 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
               onClick={() => onCurrent(i)}
             >
               <div className="sec-label">
-                {s.label}
+                {editing ? (
+                  <TextInput
+                    key={s.label}
+                    className="sec-name"
+                    value={s.label}
+                    label="Section name"
+                    tip="The section's name; Verse, Chorus, Bridge and the like set its colour"
+                    onDone={(v) => rename(s, v)}
+                  />
+                ) : (
+                  s.label
+                )}
                 {repeat ? " (again)" : ""}
               </div>
               <div className="lines">
-                {s.lines.map((line, li) => (
-                  <div
-                    className={`line${now?.order === i && now.line === li ? " playing" : ""}`}
-                    key={li}
-                    data-section={s.id}
-                    data-line={li}
-                    data-occ={i}
+                {s.lines.map((line, li) =>
+                  typing && typing.occ === i && typing.section === s.id && typing.line === li ? (
+                    <TextInput
+                      key={li}
+                      className="line-words"
+                      value={line.text}
+                      label="Words"
+                      autoFocus
+                      onDone={(v, next) => saveWords(i, s, li, v, next)}
+                      onCancel={() => setWording(null)}
+                    />
+                  ) : (
+                    <div
+                      className={`line${now?.order === i && now.line === li ? " playing" : ""}`}
+                      key={li}
+                      data-section={s.id}
+                      data-line={li}
+                      data-occ={i}
+                    >
+                      {words(line).map((word) => (
+                        <span className="word" key={word[0].start}>
+                          {word.map((seg) => (
+                            <span className="seg" key={seg.start}>
+                              <span className="chord-row">
+                                {seg.chords.length ? (
+                                  seg.chords.map((c) => (
+                                    <span
+                                      key={c.id}
+                                      data-chord={c.id}
+                                      className={`chord${drag?.id === c.id && drag.moved ? " lifted" : ""}${now?.order === i && now.chord === c.id ? " playing" : ""}`}
+                                      tabIndex={editing ? 0 : undefined}
+                                      role={editing ? "button" : undefined}
+                                      aria-label={
+                                        editing
+                                          ? `Chord ${show(c.chord)}: arrow keys move it, Enter changes it, Delete takes it out`
+                                          : undefined
+                                      }
+                                      data-tip={editing ? "Drag to move it; click to change it" : undefined}
+                                      onKeyDown={editing ? (e) => chordKey(e, c, { section: s.id, line: li, at: c.at }) : undefined}
+                                      onPointerDown={(e) => chordDown(e, c)}
+                                      onPointerMove={chordMove}
+                                      onPointerUp={(e) => chordUp(e, c, { section: s.id, line: li, at: c.at })}
+                                      onPointerCancel={() => setDrag(null)}
+                                      onClick={(e) => e.stopPropagation()}
+                                    >
+                                      {show(c.chord)}
+                                    </span>
+                                  ))
+                                ) : (
+                                  <span className="chord" />
+                                )}
+                              </span>
+                              <span>
+                                {[...seg.text.slice(seg.start, seg.end)].map((ch, k) => {
+                                  const at = seg.start + k;
+                                  const isTarget = target && target.section === s.id && target.line === li && target.at === at;
+                                  return (
+                                    <span
+                                      key={k}
+                                      className={`ch${isTarget ? " target" : ""}`}
+                                      data-at={at}
+                                      onClick={(e) => {
+                                        if (!editing) return;
+                                        e.stopPropagation();
+                                        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                                        setPop({ x: r.left, y: r.top, spot: { section: s.id, line: li, at }, id: null, value: "" });
+                                      }}
+                                    >
+                                      {ch}
+                                    </span>
+                                  );
+                                })}
+                              </span>
+                            </span>
+                          ))}
+                        </span>
+                      ))}
+                      {editing && (
+                        <button
+                          className="line-edit"
+                          aria-label="Change the words"
+                          data-tip="Change the words"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setWording({ occ: i, section: s.id, line: li });
+                          }}
+                        >
+                          <Pencil />
+                        </button>
+                      )}
+                    </div>
+                  ),
+                )}
+                {typing && typing.occ === i && typing.section === s.id && typing.line === s.lines.length && (
+                  <TextInput
+                    className="line-words"
+                    value=""
+                    label="A new line's words"
+                    placeholder="A new line"
+                    autoFocus
+                    onDone={(v, next) => saveWords(i, s, s.lines.length, v, next)}
+                    onCancel={() => setWording(null)}
+                  />
+                )}
+                {editing && !(typing && typing.occ === i && typing.section === s.id) && (
+                  <button
+                    className="btn ghost small add-line"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setWording({ occ: i, section: s.id, line: s.lines.length });
+                    }}
                   >
-                    {words(line).map((word) => (
-                      <span className="word" key={word[0].start}>
-                        {word.map((seg) => (
-                          <span className="seg" key={seg.start}>
-                            <span className="chord-row">
-                              {seg.chords.length ? (
-                                seg.chords.map((c) => (
-                                  <span
-                                    key={c.id}
-                                    data-chord={c.id}
-                                    className={`chord${drag?.id === c.id && drag.moved ? " lifted" : ""}${now?.order === i && now.chord === c.id ? " playing" : ""}`}
-                                    tabIndex={editing ? 0 : undefined}
-                                    role={editing ? "button" : undefined}
-                                    aria-label={
-                                      editing
-                                        ? `Chord ${show(c.chord)}: arrow keys move it, Enter changes it, Delete takes it out`
-                                        : undefined
-                                    }
-                                    data-tip={editing ? "Drag to move it; click to change it" : undefined}
-                                    onKeyDown={editing ? (e) => chordKey(e, c, { section: s.id, line: li, at: c.at }) : undefined}
-                                    onPointerDown={(e) => chordDown(e, c)}
-                                    onPointerMove={chordMove}
-                                    onPointerUp={(e) => chordUp(e, c, { section: s.id, line: li, at: c.at })}
-                                    onPointerCancel={() => setDrag(null)}
-                                    onClick={(e) => e.stopPropagation()}
-                                  >
-                                    {show(c.chord)}
-                                  </span>
-                                ))
-                              ) : (
-                                <span className="chord" />
-                              )}
-                            </span>
-                            <span>
-                              {[...seg.text.slice(seg.start, seg.end)].map((ch, k) => {
-                                const at = seg.start + k;
-                                const isTarget = target && target.section === s.id && target.line === li && target.at === at;
-                                return (
-                                  <span
-                                    key={k}
-                                    className={`ch${isTarget ? " target" : ""}`}
-                                    data-at={at}
-                                    onClick={(e) => {
-                                      if (!editing) return;
-                                      e.stopPropagation();
-                                      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                                      setPop({ x: r.left, y: r.top, spot: { section: s.id, line: li, at }, id: null, value: "" });
-                                    }}
-                                  >
-                                    {ch}
-                                  </span>
-                                );
-                              })}
-                            </span>
-                          </span>
-                        ))}
-                      </span>
-                    ))}
-                  </div>
-                ))}
+                    Add a line
+                  </button>
+                )}
               </div>
             </section>
           );
@@ -377,5 +474,86 @@ function ChordPopover({
         </button>
       )}
     </div>
+  );
+}
+
+function Pencil() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
+    </svg>
+  );
+}
+
+/** Words typed in place: Enter keeps them (and asks for the next line), Esc leaves them as they were,
+ *  and clicking away keeps them. */
+function TextInput({
+  value,
+  label,
+  className,
+  placeholder,
+  tip,
+  autoFocus,
+  onDone,
+  onCancel,
+}: {
+  value: string;
+  label: string;
+  className: string;
+  placeholder?: string;
+  tip?: string;
+  autoFocus?: boolean;
+  onDone: (value: string, next: boolean) => void;
+  onCancel?: () => void;
+}) {
+  const [v, setV] = useState(value);
+  const done = useRef(false);
+  const finish = (next: boolean) => {
+    if (done.current) return;
+    done.current = true;
+    onDone(v, next);
+  };
+  return (
+    <input
+      className={className}
+      value={v}
+      aria-label={label}
+      placeholder={placeholder}
+      data-tip={tip}
+      autoFocus={autoFocus}
+      size={Math.max(4, v.length + 1)}
+      onChange={(e) => {
+        done.current = false;
+        setV(e.target.value);
+      }}
+      onClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          finish(true);
+          if (!onCancel) e.currentTarget.blur();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          done.current = true;
+          if (onCancel) onCancel();
+          else {
+            setV(value);
+            e.currentTarget.blur();
+          }
+        }
+      }}
+      onFocus={() => (done.current = false)}
+      onBlur={() => finish(false)}
+    />
   );
 }

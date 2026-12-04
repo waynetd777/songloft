@@ -408,9 +408,9 @@ export function SongScreen({
             className={`btn small${editing ? "" : " ghost"}`}
             onClick={() => setEditing((v) => !v)}
             aria-pressed={editing}
-            data-tip={editing ? "Stop editing chords" : "Click a letter to add a chord, or a chord to change it"}
+            data-tip={editing ? "Stop editing" : "Change the chords and the words"}
           >
-            {editing ? "Done editing" : "Edit chords"}
+            {editing ? "Done editing" : "Edit"}
           </button>
           <span className="segmented" role="group" aria-label="Text size">
             <button onClick={() => setSize((x) => Math.max(16, x - 2))} aria-label="Smaller words" data-tip="Smaller words">
@@ -463,7 +463,10 @@ export function SongScreen({
         </div>
       )}
       {editing && !stage && (
-        <p className="note edit-note">Drag a chord to move it, or click it to change it. Click a letter to add a chord.</p>
+        <p className="note edit-note">
+          Drag a chord to move it, or click it to change it. Click a letter to add a chord. The pencil at the end of a line changes its
+          words.
+        </p>
       )}
       {song.order.length ? (
         <Sheet

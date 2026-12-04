@@ -80,12 +80,15 @@ The line across the top is the song's order. Each stop on it is one time a secti
 - Right-click a stop (or press and hold on a tablet) to add a section after it, move it, or take it out.
 - Click a stop to go to it. The up and down arrow keys move between sections. With a stop selected, the left and right arrows move it, and Delete takes it out.
 
-## Move and edit chords
+## Edit the chords and words
 
 - Drag a chord to another letter, on the same line or any other. In edit mode each chord is outlined, to show it can be picked up.
 - Click a chord to change it or take it out.
-- Press **Edit chords**, then click a letter to add a chord there.
-- With the keyboard: press **Edit chords**, Tab to a chord, then the left and right arrows move it, Enter changes it and Delete takes it out.
+- Press **Edit**, then click a letter to add a chord there.
+- With the keyboard: press **Edit**, Tab to a chord, then the left and right arrows move it, Enter changes it and Delete takes it out.
+- To change a line's words, press **Edit**, then the pencil at the end of the line. The chords stay over their syllables. Enter keeps the words and goes on to the next line; Esc leaves the line as it was. Clear a line with no chords to take it out.
+- **Add a line** at the end of a section adds words after its last line; Enter after the last line adds another.
+- In edit mode a section's name can be changed in place. Naming it Verse, Chorus, Bridge and the like sets its colour.
 
 ## Delete a song
 

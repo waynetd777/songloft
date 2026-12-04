@@ -78,3 +78,25 @@ export function withLine(song: Song, sectionId: string, lineIndex: number, line:
     sections: song.sections.map((s) => (s.id === sectionId ? { ...s, lines: s.lines.map((l, i) => (i === lineIndex ? line : l)) } : s)),
   };
 }
+
+/** A line with new words, its chords kept over the same syllables: a chord before the change stays put,
+ *  one after it moves with the words, and one on words that were changed stays where the change starts. */
+export function retext(line: Line, text: string): Line {
+  const old = line.text;
+  let pre = 0;
+  while (pre < old.length && pre < text.length && old[pre] === text[pre]) pre++;
+  let post = 0;
+  while (post < old.length - pre && post < text.length - pre && old[old.length - 1 - post] === text[text.length - 1 - post]) post++;
+  const oldEnd = old.length - post;
+  const delta = text.length - old.length;
+  const taken = new Set<number>();
+  const chords = [...line.chords]
+    .sort((a, b) => a.at - b.at)
+    .map((c) => {
+      let at = c.at < pre ? c.at : c.at >= oldEnd ? c.at + delta : Math.min(c.at, pre);
+      while (taken.has(at)) at++;
+      taken.add(at);
+      return { ...c, at };
+    });
+  return { text, chords };
+}

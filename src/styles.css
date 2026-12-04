@@ -2047,3 +2047,74 @@ mark.hit.now {
     opacity: 1;
   }
 }
+
+/* changing the words, in edit mode: a pencil at each line's end, the line typed in place */
+.line-edit {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: -0.4em;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ghost);
+  cursor: pointer;
+}
+.line-edit svg {
+  width: 17px;
+  height: 17px;
+}
+.line:hover .line-edit,
+.line-edit:focus-visible {
+  color: var(--text);
+}
+.line-edit:hover {
+  background: var(--raised);
+}
+input.line-words {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 4px 0;
+  padding: 0.12em 0.3em;
+  margin-left: -0.3em;
+  font: inherit;
+  font-size: var(--lyric-size, 25px);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--text);
+  background: var(--ground);
+  border: 1px solid var(--text);
+  border-radius: 10px;
+}
+input.sec-name {
+  font: inherit;
+  color: inherit;
+  width: auto;
+  max-width: 100%;
+  padding: 2px 6px;
+  margin: 0 0 0 -7px;
+  background: none;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+}
+input.sec-name:hover {
+  border-color: var(--mute);
+}
+input.sec-name:focus {
+  border-color: var(--text);
+  background: var(--ground);
+  outline: none;
+}
+.add-line {
+  margin-top: 8px;
+}
+@media (pointer: coarse) {
+  .line-edit {
+    width: 44px;
+    height: 44px;
+    color: var(--mute);
+  }
+}
