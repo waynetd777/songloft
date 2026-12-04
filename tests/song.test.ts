@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteSection, duplicateSection, nextLabel, retext, type Line, type Song } from "../src/song";
+import { addSection, deleteSection, duplicateSection, nextLabel, retext, type Line, type Song } from "../src/song";
 
 const line: Line = {
   text: "Amazing grace, how sweet the sound",
@@ -65,5 +65,16 @@ describe("sections", () => {
     const d = deleteSection(song, "c");
     expect(d.sections.map((s) => s.id)).toEqual(["v1", "v2"]);
     expect(d.order).toEqual(["v1", "v2"]);
+  });
+});
+
+describe("addSection", () => {
+  it("adds an empty section, coloured by its name, where asked", () => {
+    const end = addSection(song, "Bridge 2", null);
+    const b = end.sections[end.sections.length - 1];
+    expect(b).toMatchObject({ label: "Bridge 2", kind: "bridge", lines: [] });
+    expect(end.order.at(-1)).toBe(b.id);
+    const mid = addSection(song, "Tag", 0);
+    expect(mid.order[1]).toBe(mid.sections.at(-1)!.id);
   });
 });

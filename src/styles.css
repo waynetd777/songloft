@@ -2150,3 +2150,8 @@ input.sec-name:focus {
     height: 44px;
   }
 }
+.popover.name-pop input {
+  width: 200px;
+  font-weight: 700;
+  font-size: 16px;
+}

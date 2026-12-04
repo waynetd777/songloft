@@ -365,6 +365,7 @@ export function SongScreen({
         onSelect={setCurrent}
         onOrder={(order, label, announce) => onChange({ ...song, order }, label, announce)}
         onSong={onChange}
+        onCreated={() => setEditing(true)}
       />
       {!stage && (
         <div className="controls sheet-tools">

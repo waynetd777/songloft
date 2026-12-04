@@ -131,3 +131,12 @@ export function duplicateSection(song: Song, sectionId: string, afterStop: numbe
 export function deleteSection(song: Song, sectionId: string): Song {
   return { ...song, sections: song.sections.filter((s) => s.id !== sectionId), order: song.order.filter((id) => id !== sectionId) };
 }
+
+/** A new, empty section with the given name, played after the given stop (or at the end). */
+export function addSection(song: Song, label: string, afterStop: number | null): Song {
+  const kind = kindOf(label);
+  const sec: Section = { id: uid("s"), kind, label: label.trim(), lines: [] };
+  const order = [...song.order];
+  order.splice(afterStop === null ? order.length : afterStop + 1, 0, sec.id);
+  return { ...song, sections: [...song.sections, sec], order };
+}

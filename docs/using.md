@@ -82,6 +82,8 @@ The line across the top is the song's order. Each stop on it is one time a secti
 
 ## Copy or delete a section
 
+- To start a new, empty section, press **Add a section** (or right-click a stop) and choose **New section…**, then type its name, like Bridge 2, and press Enter. It's added to the order, coloured by its name, and edit mode opens so you can **Add a line**.
+
 - Right-click a stop (or press and hold on a tablet), or press **Edit** and the ⋯ beside a section's name.
 - **Copy as a new section** makes a copy with the next free name (Verse 3 becomes Verse 4), played straight after. Change its words with **Edit**.
 - **Delete** removes the section's words and chords, and every time it's played. Press **Undo** or ⌘Z to bring it back.

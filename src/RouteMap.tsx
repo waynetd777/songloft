@@ -2,7 +2,7 @@
 // kind's line. Drag a station along the line to move it, or down into the drop zone to take it out.
 // While the song plays, the map shrinks to a strip that shows where you are.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { KIND_NAMES, deleteSection, duplicateSection, shortLabel, type Section, type SectionKind, type Song } from "./song";
+import { KIND_NAMES, addSection, deleteSection, duplicateSection, shortLabel, type Section, type SectionKind, type Song } from "./song";
 import { Menu, type MenuItem } from "./ui";
 
 export const KIND_COLOUR: Record<SectionKind, string> = {
@@ -48,6 +48,8 @@ type Props = {
   onOrder: (order: string[], label: string, announce?: boolean) => void;
   /** A change to the sections themselves: a copy, or one deleted. */
   onSong: (song: Song, label: string, announce?: boolean) => void;
+  /** After a new, empty section is added: so its words can be typed. */
+  onCreated?: () => void;
 };
 
 const HINT_KEY = "songloft.hint.route";
@@ -78,7 +80,8 @@ function path(points: { x: number; y: number }[], step: number): string[] {
   });
 }
 
-export function RouteMap({ song, current, pulse, compact, progress, addAt, onSelect, onOrder, onSong }: Props) {
+export function RouteMap({ song, current, pulse, compact, progress, addAt, onSelect, onOrder, onSong, onCreated }: Props) {
+  const [naming, setNaming] = useState<{ x: number; y: number; at: number | null } | null>(null);
   // A line under the map says the stops drag, until the first time one has been dragged.
   const [hint, setHint] = useState(() => localStorage.getItem(HINT_KEY) !== "done");
   const learnt = () => {
@@ -202,6 +205,7 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
     };
     const items: MenuItem[] = [{ heading: at === null ? "Play again at the end" : "Then play" }];
     for (const s of song.sections) items.push({ label: s.label, swatch: KIND_COLOUR[s.kind], onSelect: () => insert(s.id) });
+    items.push({ label: "New section…", onSelect: () => menu && setNaming({ x: menu.x, y: menu.y, at }) });
     if (at !== null) {
       items.push({ separator: true });
       if (at > 0) items.push({ label: "Move earlier", hint: "←", onSelect: () => swap(at, at - 1) });
@@ -349,6 +353,21 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
           <span className="coarse">Press and hold it</span> to copy or delete its section.
         </p>
       )}
+      {naming && (
+        <NamePopover
+          x={naming.x}
+          y={naming.y}
+          suggest={song.sections.length ? "Bridge 2" : "Verse 1"}
+          onClose={() => setNaming(null)}
+          onSave={(name) => {
+            const next = addSection(song, name, naming.at);
+            onSong(next, `${name} added`);
+            onSelect(naming.at === null ? next.order.length - 1 : naming.at + 1);
+            setNaming(null);
+            onCreated?.();
+          }}
+        />
+      )}
       {menu && (
         <Menu
           x={menu.x}
@@ -358,6 +377,57 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
           onClose={() => setMenu(null)}
         />
       )}
+    </div>
+  );
+}
+
+/** Names a new section: typed, then Add or Enter; Esc or a press outside leaves it. */
+function NamePopover({
+  x,
+  y,
+  suggest,
+  onClose,
+  onSave,
+}: {
+  x: number;
+  y: number;
+  suggest: string;
+  onClose: () => void;
+  onSave: (name: string) => void;
+}) {
+  const [name, setName] = useState("");
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const close = (e: PointerEvent) => !box.current?.contains(e.target as Node) && onClose();
+    window.addEventListener("pointerdown", close);
+    return () => window.removeEventListener("pointerdown", close);
+  }, [onClose]);
+  const save = () => name.trim() && onSave(name.trim());
+  return (
+    <div
+      className="popover name-pop"
+      ref={box}
+      role="dialog"
+      aria-label="New section"
+      style={{ left: Math.max(8, Math.min(x, window.innerWidth - 330)), top: Math.max(8, Math.min(y, window.innerHeight - 80)) }}
+    >
+      <input
+        autoFocus
+        value={name}
+        placeholder={`Name, like ${suggest}`}
+        aria-label="The new section's name"
+        onChange={(e) => setName(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") save();
+          if (e.key === "Escape") {
+            e.stopPropagation();
+            onClose();
+          }
+        }}
+      />
+      <button className="btn small" disabled={!name.trim()} onClick={save}>
+        Add
+      </button>
     </div>
   );
 }
