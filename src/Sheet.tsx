@@ -344,7 +344,7 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
                     />
                   ) : (
                     <div
-                      className={`line${now?.order === i && now.line === li ? " playing" : ""}`}
+                      className={`line${now?.order === i && now.line === li ? " playing" : ""}${line.text.trim() ? "" : " bare"}`}
                       key={li}
                       data-section={s.id}
                       data-line={li}
