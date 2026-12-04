@@ -21,7 +21,9 @@ Decided in polish (2026-12-04): section headings carry no coloured dash (the use
 
 Open idea from the finish review (not built): name the next station in the playing strip, the transit "next stop", so a player sees what's coming.
 
-Unresolved: set lists' own screen (sets beyond today's); edit-mode chord dragging details.
+Decided for sets (2026-12-04): a Sets screen in the main column (from All sets in the rail): sets listed coming up and past at 280px, the chosen set beside it with its name as a 28px heading you type into, the date in a fact tile, its songs on the same line as the rail's set, and the library beside them to add from. One blue button: Use this set, or Open the first song once it's in use.
+
+Unresolved: edit-mode chord dragging details.
 
 ## Direction contract
 

@@ -48,13 +48,25 @@ Press **Play** (or the space bar) to play from the section you've chosen. The sc
 - The screen stays on while the song plays.
 - Press **Stop**, the space bar or Esc to stop. Playing stops by itself at the end of the song.
 
-## Today's set
+## Sets
 
-Put the songs you're playing today in order. Press the **More** button (the three dots) on a song and choose **Add to today's set**. The set shows at the top of the song list, as a line: the songs done, the one you're on, and the next.
+A set is the songs for a service or a rehearsal, in the order they're played. Each set has a date, and a name if you want one; without a name it's called by its date, like Sunday 6 December.
 
+One set is in use. It shows at the top of the song list, as a line: the songs done, the one you're on, and the next.
+
+- To add the song you're looking at, press the **More** button (the three dots) and choose **Add to** the set. With no set in use, this starts one for today.
 - Drag a song up or down the set to move it, or press Alt with the up or down arrow.
 - While playing, **Next** opens the next song in the set.
-- **Clear** empties the set. The songs stay in the library.
+
+## Plan sets ahead
+
+Press **All sets** at the top of the song list to see every set: those coming up, soonest first, and past ones.
+
+- **New set** starts one for today, or for a week today if today has one.
+- Choose a set to change its name, its date and its songs. Add songs from your library on the right; drag them to put them in order; press × to take one out (it stays in the library).
+- **Use this set** puts it in the song list, ready to play. **Open the first song** then starts it.
+- **Copy for next week** makes the same set a week later, so next Sunday's starts from this Sunday's.
+- **Delete** removes the set at once; press **Undo** or ⌘Z to bring it back. The songs stay in the library.
 
 ## Change the order
 

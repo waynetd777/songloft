@@ -38,7 +38,8 @@ Chords, words and time, kept together: a song carries its chords placed on the l
 - Key: choose any key and every chord transposes; one action returns to the song's original key.
 - Tempo: the song's tempo is downloaded where available and editable; a simple visual metronome shows the beat.
 - Must work on the Mac and on tablets in portrait and landscape.
-- Undecided: set lists, sharing songs with the rest of the worship team, and which web sources are searched.
+- Set lists: many sets, each with a date and an optional name; one is in use and shows in the song list. A song plays in its own key in every set (no per-set keys).
+- Undecided: sharing songs with the rest of the worship team, and which web sources are searched.
 
 ## Brand Commitments
 

@@ -334,6 +334,7 @@ Dashed 2px borders in Ghost mean "drop here" (the route's remove zone, the file 
 ### Navigation
 - **Rail rows:** 14px marker, title (two lines at most) with a 12.5px Mute byline, the key at the right in Mute 700. Hover is Raised at 60%; the open song is Raised with a filled Text dot.
 - **Today's set:** the same rows strung on a 4px Hairline line: played songs Mute and filled Mute, the current song filled Text with the Now Ring, the next one ringed in Text.
+- **Sets screen:** the sets listed at 280px beside the chosen set; rows are 8px-radius buttons (title 700, a 12.5px Mute line with the date, the song count and "In use"), Raised when chosen. The chosen set's name is a 28px 800 field with no box (a hairline under it on hover, Text under it on focus); its songs sit on the same 4px line as the rail's set.
 - **Tabs:** 700 Mute labels; the active one is Text with a 3px Text underline.
 
 ### Route Map (signature)

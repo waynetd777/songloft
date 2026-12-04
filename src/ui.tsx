@@ -399,3 +399,73 @@ export function Tips() {
     </div>
   );
 }
+
+// --- Lists you can reorder -----------------------------------------------------------------------
+
+/** Rows you drag up or down to reorder (or move with Alt and the arrow keys). A press becomes a drag
+ *  only once it has moved, so a plain click on a row still does what it does. */
+export function ReorderList<T extends { id: string }>({
+  items,
+  row,
+  onReorder,
+  className,
+  itemClass = "set-item",
+}: {
+  items: T[];
+  row: (item: T, i: number) => ReactNode;
+  onReorder: (items: T[]) => void;
+  className?: string;
+  itemClass?: string;
+}) {
+  const [drag, setDrag] = useState<{ from: number; to: number; y: number; h: number; moved: boolean } | null>(null);
+  const dragged = useRef(false);
+  const shown = [...items];
+  if (drag?.moved) shown.splice(drag.to, 0, shown.splice(drag.from, 1)[0]);
+  return (
+    <div className={className}>
+      {shown.map((it) => {
+        const i = items.indexOf(it);
+        return (
+          <div
+            key={it.id}
+            className={`${itemClass}${drag?.moved && drag.from === i ? " lifted" : ""}`}
+            onPointerDown={(e) => {
+              if (e.button !== 0 || (e.target as HTMLElement).closest("input, [data-no-drag]")) return;
+              setDrag({ from: i, to: i, y: e.clientY, h: (e.currentTarget as HTMLElement).offsetHeight, moved: false });
+            }}
+            onPointerMove={(e) => {
+              if (!drag || !e.buttons) return;
+              const dy = e.clientY - drag.y;
+              if (!drag.moved && Math.abs(dy) < 6) return;
+              if (!drag.moved) (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+              const to = Math.min(items.length - 1, Math.max(0, drag.from + Math.round(dy / drag.h)));
+              setDrag({ ...drag, to, moved: true });
+            }}
+            onPointerUp={() => {
+              dragged.current = !!drag?.moved;
+              if (drag?.moved && drag.to !== drag.from) onReorder(shown);
+              setDrag(null);
+            }}
+            onClickCapture={(e) => {
+              // The click that ends a drag doesn't open anything.
+              if (dragged.current) e.stopPropagation();
+              dragged.current = false;
+            }}
+            onPointerCancel={() => setDrag(null)}
+            onKeyDown={(e) => {
+              if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+              e.preventDefault();
+              const to = i + (e.key === "ArrowUp" ? -1 : 1);
+              if (to < 0 || to >= items.length) return;
+              const next = [...items];
+              [next[i], next[to]] = [next[to], next[i]];
+              onReorder(next);
+            }}
+          >
+            {row(it, i)}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

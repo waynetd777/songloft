@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { keyName, parseKey } from "./chords";
 import { parseChordPro, type Draft } from "./parse";
 import { SAMPLES } from "./samples";
+import { newSet, setTitle, type Setlist } from "./sets";
 import { uid, type Song } from "./song";
 
 const KEY = "songloft.library.v1";
@@ -26,27 +27,42 @@ function load(): Song[] {
   return SAMPLES.map((s) => fromDraft(parseChordPro(s), "Sample"));
 }
 
-const SET_KEY = "songloft.set.v1";
+const SETS_KEY = "songloft.sets.v1";
+const CURRENT_KEY = "songloft.sets.current";
+// Before there were many sets there was one, today's: its songs become a set for today.
+const OLD_SET_KEY = "songloft.set.v1";
 
-function loadSet(): string[] {
+function loadSets(): { sets: Setlist[]; current: string | null } {
   try {
-    return (JSON.parse(localStorage.getItem(SET_KEY) ?? "[]") as string[]).filter((x) => typeof x === "string");
+    const raw = localStorage.getItem(SETS_KEY);
+    if (raw) {
+      const sets = (JSON.parse(raw) as Setlist[]).filter((x) => x && typeof x.id === "string" && Array.isArray(x.songs));
+      const current = localStorage.getItem(CURRENT_KEY);
+      return { sets, current: sets.some((x) => x.id === current) ? current : null };
+    }
+    const old = (JSON.parse(localStorage.getItem(OLD_SET_KEY) ?? "[]") as string[]).filter((x) => typeof x === "string");
+    if (old.length) {
+      const s = newSet(undefined, old);
+      return { sets: [s], current: s.id };
+    }
   } catch {
-    return [];
+    // Sets that can't be read start empty; the songs are untouched.
   }
+  return { sets: [], current: null };
 }
 
-/** What can be undone: the whole library and set as they were, and what the change was called. */
-type State = { songs: Song[]; set: string[] };
+/** What can be undone: the whole library and the sets as they were, and what the change was called.
+ *  current: the set in use, shown in the song list. */
+type State = { songs: Song[]; sets: Setlist[]; current: string | null };
 type Step = { before: State; label: string; at: number };
 
 // Changes with the same label this close together (typing a tempo, nudging a chord) undo as one.
 const MERGE_MS = 1200;
 const HISTORY = 100;
 
-/** The library and today's set, with undo and redo. A change given a label is announced, with Undo. */
+/** The library and the sets, with undo and redo. A change given a label is announced, with Undo. */
 export function useLibrary() {
-  const [state, setStateRaw] = useState<State>(() => ({ songs: load(), set: loadSet() }));
+  const [state, setStateRaw] = useState<State>(() => ({ songs: load(), ...loadSets() }));
   // The state is also kept in a ref, so a change is worked out once (React may call updaters twice).
   const ref = useRef(state);
   const setState = (next: State) => {
@@ -59,7 +75,9 @@ export function useLibrary() {
 
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(state.songs));
-    localStorage.setItem(SET_KEY, JSON.stringify(state.set));
+    localStorage.setItem(SETS_KEY, JSON.stringify(state.sets));
+    if (state.current) localStorage.setItem(CURRENT_KEY, state.current);
+    else localStorage.removeItem(CURRENT_KEY);
   }, [state]);
 
   const change = useCallback((fn: (s: State) => State, label: string, announce = false) => {
@@ -86,13 +104,56 @@ export function useLibrary() {
   const remove = useCallback(
     (id: string) =>
       change(
-        (s) => ({ songs: s.songs.filter((x) => x.id !== id), set: s.set.filter((x) => x !== id) }),
+        (s) => ({
+          ...s,
+          songs: s.songs.filter((x) => x.id !== id),
+          sets: s.sets.map((x) => (x.songs.includes(id) ? { ...x, songs: x.songs.filter((y) => y !== id) } : x)),
+        }),
         `“${ref.current.songs.find((x) => x.id === id)?.title ?? "Song"}” deleted`,
         true,
       ),
     [change],
   );
-  const setSet = useCallback((set: string[], label: string) => change((s) => ({ ...s, set }), label), [change]);
+  /** Changes the songs in the set in use; with no set in use, starts one for today. */
+  const setSet = useCallback(
+    (songs: string[], label: string) =>
+      change((s) => {
+        const cur = s.sets.find((x) => x.id === s.current);
+        if (cur) return { ...s, sets: s.sets.map((x) => (x === cur ? { ...x, songs } : x)) };
+        const made = newSet(undefined, songs);
+        return { ...s, sets: [...s.sets, made], current: made.id };
+      }, label),
+    [change],
+  );
+  /** Adds a set, or changes one (its name, date or songs). */
+  const saveSet = useCallback(
+    (set: Setlist, label: string) =>
+      change(
+        (s) =>
+          s.sets.some((x) => x.id === set.id)
+            ? { ...s, sets: s.sets.map((x) => (x.id === set.id ? set : x)) }
+            : { ...s, sets: [...s.sets, set] },
+        label,
+      ),
+    [change],
+  );
+  const removeSet = useCallback(
+    (id: string) => {
+      const gone = ref.current.sets.find((x) => x.id === id);
+      if (!gone) return;
+      change(
+        (s) => ({ ...s, sets: s.sets.filter((x) => x.id !== id), current: s.current === id ? null : s.current }),
+        `“${setTitle(gone)}” deleted`,
+        true,
+      );
+    },
+    [change],
+  );
+  /** Puts a set in use: it shows in the song list, and Add to set adds to it. */
+  const chooseSet = useCallback(
+    (id: string | null) => change((s) => (s.current === id ? s : { ...s, current: id }), "Set chosen"),
+    [change],
+  );
 
   const undo = useCallback(() => {
     const step = past.current.pop();
@@ -110,5 +171,21 @@ export function useLibrary() {
     return "Redo";
   }, []);
 
-  return { songs: state.songs, set: state.set, add, update, remove, setSet, undo, redo, notice, clearNotice: () => setNotice(null) };
+  const current = state.sets.find((x) => x.id === state.current) ?? null;
+  return {
+    songs: state.songs,
+    sets: state.sets,
+    current,
+    add,
+    update,
+    remove,
+    setSet,
+    saveSet,
+    removeSet,
+    chooseSet,
+    undo,
+    redo,
+    notice,
+    clearNotice: () => setNotice(null),
+  };
 }

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HelpTray } from "./Help";
 import { ImportDialog } from "./ImportDialog";
+import { SetsScreen } from "./SetsScreen";
 import { SongScreen } from "./SongScreen";
 import { transposeKey } from "./chords";
 import { useLibrary } from "./store";
-import { SearchInput, Toast } from "./ui";
+import { dayName, setTitle } from "./sets";
+import { ReorderList, SearchInput, Toast } from "./ui";
 import type { Song } from "./song";
 
 type Theme = "dark" | "light";
@@ -32,7 +34,10 @@ function Logo() {
 }
 
 export function App() {
-  const { songs, set, add, update, remove, setSet, undo, redo, notice, clearNotice } = useLibrary();
+  const { songs, sets, current, add, update, remove, setSet, saveSet, removeSet, chooseSet, undo, redo, notice, clearNotice } =
+    useLibrary();
+  const set = useMemo(() => current?.songs ?? [], [current]);
+  const [view, setView] = useState<"song" | "sets">("song");
   const [help, setHelp] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const songsRef = useRef(songs);
@@ -86,8 +91,11 @@ export function App() {
   const setSongs = set.map((id) => songs.find((s) => s.id === id)).filter((s): s is Song => !!s);
   const at = open ? set.indexOf(open.id) : -1;
   const nextInSet = at >= 0 ? setSongs[at + 1] : undefined;
+  // Where each song in the set stands against the open one: done, now, next and the rest.
+  const setState = (i: number) => (at < 0 ? "later" : i < at ? "played" : i === at ? "now" : i === at + 1 ? "next" : "later");
   const openSong = (id: string) => {
     setOpenId(id);
+    setView("song");
     setDrawer(false);
   };
 
@@ -180,20 +188,40 @@ export function App() {
           />
         </div>
         <div className="songs">
-          {setSongs.length === 0 && !filter && (
-            <section className="set" aria-label="Today's set">
-              <h2 className="group">Today's set</h2>
-              <p className="note set-empty">Nothing in it yet. Add a song from its More menu, the three dots.</p>
+          {!filter && (
+            <section className="set" aria-label={current ? setTitle(current) : "Set"}>
+              <h2 className="group">
+                {current ? setTitle(current) : "Today's set"} {setSongs.length > 0 && <span>{setSongs.length}</span>}
+                <button
+                  className={`link${view === "sets" ? " on" : ""}`}
+                  onClick={() => {
+                    setView("sets");
+                    setDrawer(false);
+                  }}
+                  data-tip="Every set, coming up and past"
+                >
+                  All sets
+                </button>
+              </h2>
+              {current?.name.trim() && <p className="note set-date-line">{dayName(current.date)}</p>}
+              {setSongs.length === 0 ? (
+                <p className="note set-empty">
+                  {current ? "Nothing in it yet." : "No set in use."} Add a song from its More menu, the three dots.
+                </p>
+              ) : (
+                <ReorderList
+                  className="set-line"
+                  items={setSongs}
+                  row={(s, i) => songButton(s, setState(i))}
+                  onReorder={(list) =>
+                    setSet(
+                      list.map((x) => x.id),
+                      "Set reordered",
+                    )
+                  }
+                />
+              )}
             </section>
-          )}
-          {setSongs.length > 0 && !filter && (
-            <SetList
-              songs={setSongs}
-              openId={open?.id ?? null}
-              button={songButton}
-              onReorder={(ids) => setSet(ids, "Set reordered")}
-              onClear={() => setSet([], "Set cleared")}
-            />
           )}
           <h2 className="group">
             Library <span>{songs.length}</span>
@@ -211,7 +239,19 @@ export function App() {
           </button>
         </div>
       </aside>
-      {open ? (
+      {view === "sets" ? (
+        <SetsScreen
+          sets={sets}
+          current={current}
+          songs={songs}
+          onSave={saveSet}
+          onRemove={removeSet}
+          onChoose={chooseSet}
+          onOpenSong={openSong}
+          menuButton={menuButton}
+          actions={actions}
+        />
+      ) : open ? (
         <SongScreen
           key={open.id}
           song={open}
@@ -220,13 +260,14 @@ export function App() {
           menuButton={menuButton}
           actions={actions}
           inSet={set.includes(open.id)}
+          setName={current ? setTitle(current) : null}
           onToggleSet={() =>
             set.includes(open.id)
               ? setSet(
                   set.filter((id) => id !== open.id),
-                  "Taken out of today's set",
+                  "Taken out of the set",
                 )
-              : setSet([...set, open.id], "Added to today's set")
+              : setSet([...set, open.id], "Added to the set")
           }
           next={nextInSet ? { title: nextInSet.title, open: () => openSong(nextInSet.id) } : null}
         />
@@ -258,84 +299,5 @@ export function App() {
         />
       )}
     </div>
-  );
-}
-
-/** Today's set, in the order it's played: done, now, next, and the rest, as stations on a line.
- *  Drag a song up or down to move it. */
-function SetList({
-  songs,
-  openId,
-  button,
-  onReorder,
-  onClear,
-}: {
-  songs: Song[];
-  openId: string | null;
-  button: (s: Song, state: "played" | "now" | "next" | "later") => React.ReactNode;
-  onReorder: (ids: string[]) => void;
-  onClear: () => void;
-}) {
-  const at = songs.findIndex((s) => s.id === openId);
-  // A press becomes a drag only once it has moved, so a plain click still opens the song.
-  const [drag, setDrag] = useState<{ from: number; to: number; y: number; h: number; moved: boolean } | null>(null);
-  const dragged = useRef(false);
-  const shown = [...songs];
-  if (drag?.moved) shown.splice(drag.to, 0, shown.splice(drag.from, 1)[0]);
-  const state = (i: number) => (at < 0 ? "later" : i < at ? "played" : i === at ? "now" : i === at + 1 ? "next" : "later");
-  return (
-    <section className="set" aria-label="Today's set">
-      <h2 className="group">
-        Today's set <span>{songs.length}</span>
-        <button className="link" onClick={onClear} data-tip="Empty today's set; the songs stay in the library">
-          Clear
-        </button>
-      </h2>
-      <div className="set-line">
-        {shown.map((s) => {
-          const i = songs.indexOf(s);
-          return (
-            <div
-              key={s.id}
-              className={`set-item${drag?.moved && drag.from === i ? " lifted" : ""}`}
-              onPointerDown={(e) => {
-                if (e.button !== 0) return;
-                setDrag({ from: i, to: i, y: e.clientY, h: (e.currentTarget as HTMLElement).offsetHeight, moved: false });
-              }}
-              onPointerMove={(e) => {
-                if (!drag || !e.buttons) return;
-                const dy = e.clientY - drag.y;
-                if (!drag.moved && Math.abs(dy) < 6) return;
-                if (!drag.moved) (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-                const to = Math.min(songs.length - 1, Math.max(0, drag.from + Math.round(dy / drag.h)));
-                setDrag({ ...drag, to, moved: true });
-              }}
-              onPointerUp={() => {
-                dragged.current = !!drag?.moved;
-                if (drag?.moved && drag.to !== drag.from) onReorder(shown.map((x) => x.id));
-                setDrag(null);
-              }}
-              onClickCapture={(e) => {
-                // The click that ends a drag doesn't open the song.
-                if (dragged.current) e.stopPropagation();
-                dragged.current = false;
-              }}
-              onPointerCancel={() => setDrag(null)}
-              onKeyDown={(e) => {
-                if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
-                e.preventDefault();
-                const to = i + (e.key === "ArrowUp" ? -1 : 1);
-                if (to < 0 || to >= songs.length) return;
-                const ids = songs.map((x) => x.id);
-                [ids[i], ids[to]] = [ids[to], ids[i]];
-                onReorder(ids);
-              }}
-            >
-              {button(s, state(i))}
-            </div>
-          );
-        })}
-      </div>
-    </section>
   );
 }

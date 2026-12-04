@@ -1,3 +1,21 @@
 {
-  "buildPath": "code"
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "songloft dot",
+        "createdAt": "2026-12-04T16:33:01.150Z",
+        "reason": "DESIGN.md Typography: middle-dot fallback face for Overpass"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "sf mono",
+        "createdAt": "2026-12-04T16:33:01.217Z",
+        "reason": "DESIGN.md Typography: monospace only in the paste box"
+      }
+    ]
+  }
 }

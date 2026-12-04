@@ -283,7 +283,8 @@ textarea {
 .set-line::before {
   content: "";
   position: absolute;
-  left: 22px;
+  /* through the dots' centres: a row's 10px padding and half its 12px dot, less half the line */
+  left: 14px;
   top: 18px;
   bottom: 18px;
   width: 4px;
@@ -1776,4 +1777,177 @@ body.stage .song-head .by {
 .icon-btn.menu-toggle svg {
   width: 30px;
   height: 30px;
+}
+
+/* ---- the Sets screen (SetsScreen.tsx) ---- */
+.group .link.on {
+  color: var(--text);
+}
+.set-date-line {
+  margin: -4px 10px 6px;
+  font-size: 12.5px;
+}
+.sets-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 32px;
+  padding: 6px 40px 0;
+}
+.sets-list,
+.set-detail {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-bottom: 32px;
+}
+/* the rows' hover fill reaches 10px past the text, as in the rail, so the pane takes that room */
+.set-detail {
+  margin: 0 -10px;
+  padding: 0 10px 32px;
+}
+.sets-list {
+  margin: 0 -10px;
+  padding-left: 0;
+  padding-right: 0;
+}
+.sets-list.none {
+  grid-column: 1 / -1;
+  font-size: 17px;
+}
+.sets-list .group:first-child {
+  margin-top: 4px;
+}
+.set-row {
+  width: 100%;
+  display: block;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.set-row:hover {
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+}
+.set-row.on {
+  background: var(--raised);
+}
+.set-row-title {
+  display: block;
+  font-weight: 700;
+}
+.set-row small {
+  display: block;
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.set-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 8px;
+}
+.set-name input {
+  width: 100%;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  padding: 2px 0 4px;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.set-name input:hover {
+  border-bottom-color: var(--hair);
+}
+.set-name input:focus {
+  outline: none;
+  border-bottom-color: var(--text);
+}
+.set-name input::placeholder {
+  color: var(--text);
+}
+.set-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.set-actions .fact {
+  margin-right: 8px;
+}
+.set-actions .fact:focus-within {
+  border-color: var(--text);
+}
+.fact input.set-date {
+  width: auto;
+  font-size: 18px;
+  cursor: pointer;
+}
+.btn.danger-text {
+  color: var(--danger);
+}
+.set-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 8px 32px;
+  margin: 0 -10px;
+}
+.set-cols .group {
+  margin-top: 8px;
+}
+.set-detail .set-line::before {
+  top: 24px;
+  bottom: 24px;
+}
+.set-song {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px;
+  touch-action: pan-x;
+}
+.set-detail .set-song .dot {
+  position: relative;
+  border-color: var(--text);
+  background: var(--ground);
+}
+.set-song .icon-btn {
+  opacity: 0.7;
+}
+.set-song:hover .icon-btn,
+.set-song .icon-btn:focus-visible {
+  opacity: 1;
+}
+.set-detail .search {
+  margin: 0 10px 6px;
+  display: flex;
+}
+.set-add .song-item.add svg {
+  width: 14px;
+  height: 14px;
+  color: var(--mute);
+}
+.set-add .song-item.add:hover svg {
+  color: var(--text);
+}
+@media (max-width: 900px) {
+  .sets-body {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 20px;
+    padding: 6px 20px 0;
+  }
+}
+@media (pointer: coarse) {
+  .set-row {
+    min-height: 52px;
+  }
+  .set-song .icon-btn {
+    opacity: 1;
+  }
 }

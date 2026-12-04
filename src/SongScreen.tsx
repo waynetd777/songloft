@@ -15,8 +15,10 @@ type Props = {
   menuButton: React.ReactNode;
   /** The theme and help buttons, at the end of the header's row. */
   actions: React.ReactNode;
-  /** Whether the song is in today's set, and the next song in the set after it. */
+  /** Whether the song is in the set in use (named setName; null when no set is in use, and adding
+   *  starts one for today), and the next song in the set after it. */
   inSet: boolean;
+  setName: string | null;
   onToggleSet: () => void;
   next: { title: string; open: () => void } | null;
 };
@@ -24,7 +26,7 @@ type Props = {
 const MIN_BPM = 30;
 const MAX_BPM = 300;
 
-export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSet, onToggleSet, next }: Props) {
+export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSet, setName, onToggleSet, next }: Props) {
   const [current, setCurrent] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [click, setClick] = useState(false);
@@ -294,7 +296,7 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
             {playing ? "Stop" : "Play"}
           </button>
           {playing && next && (
-            <button className="btn ghost next-song" onClick={next.open} data-tip="The next song in today's set">
+            <button className="btn ghost next-song" onClick={next.open} data-tip="The next song in the set">
               Next: {next.title}
             </button>
           )}
@@ -382,7 +384,10 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
               label="More"
               onClose={() => setMore(null)}
               items={[
-                { label: inSet ? "Take out of today's set" : "Add to today's set", onSelect: onToggleSet },
+                {
+                  label: inSet ? `Take out of ${setName ?? "the set"}` : setName ? `Add to ${setName}` : "Add to today's set",
+                  onSelect: onToggleSet,
+                },
                 { separator: true },
                 { label: "Delete song", danger: true, onSelect: onDelete },
               ]}
