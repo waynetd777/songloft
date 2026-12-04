@@ -457,99 +457,107 @@ export function SongScreen({
       />
       {!stage && (
         <div className="controls sheet-tools">
-          <button
-            className={`btn small${click ? "" : " ghost"}`}
-            onClick={() => onClick(!click)}
-            aria-pressed={click}
-            data-tip={click ? "Turn the beat's sound off" : "Hear a click on every beat as it plays"}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true" className="ico">
-              <path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" fill="currentColor" />
-              {click ? (
-                <path
-                  d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              ) : (
-                <path d="M11 6l3.5 4M14.5 6L11 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              )}
-            </svg>
-            Sound {click ? "on" : "off"}
-          </button>
-          <button
-            className={`btn small${countIn ? "" : " ghost"}`}
-            onClick={() => onCountIn(!countIn)}
-            aria-pressed={countIn}
-            data-tip={countIn ? "Start on the song's first beat, with no count-in" : "Count two bars in before the song starts"}
-          >
-            Count-in {countIn ? "on" : "off"}
-          </button>
-          <button
-            className={`btn small${editing ? "" : " ghost"}`}
-            onClick={() => setEditing((v) => !v)}
-            aria-pressed={editing}
-            data-tip={editing ? "Stop editing" : "Change the chords and the words"}
-          >
-            Edit
-          </button>
-          <button
-            className="btn ghost small"
-            onClick={read}
-            data-tip="Just the words and chords, full screen, without playing"
-            data-key="F"
-          >
-            Full screen
-          </button>
-          <span className="segmented" role="group" aria-label="Text size">
+          <div className="tool-group">
             <button
-              onClick={() => setSize((x) => Math.max(MIN_SIZE, x - 2))}
-              aria-label="Smaller words"
-              data-tip="Smaller words"
-              data-key="⌘−"
+              className={`btn small${click ? "" : " ghost"}`}
+              onClick={() => onClick(!click)}
+              aria-pressed={click}
+              data-tip={click ? "Turn the beat's sound off" : "Hear a click on every beat as it plays"}
             >
-              A−
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="ico">
+                <path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" fill="currentColor" />
+                {click ? (
+                  <path
+                    d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                ) : (
+                  <path d="M11 6l3.5 4M14.5 6L11 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                )}
+              </svg>
+              Sound {click ? "on" : "off"}
             </button>
             <button
-              onClick={() => setSize((x) => Math.min(MAX_SIZE, x + 2))}
-              aria-label="Larger words"
-              data-tip="Larger words"
-              data-key="⌘+"
+              className={`btn small${countIn ? "" : " ghost"}`}
+              onClick={() => onCountIn(!countIn)}
+              aria-pressed={countIn}
+              data-tip={countIn ? "Start on the song's first beat, with no count-in" : "Count two bars in before the song starts"}
             >
-              A+
+              Count-in {countIn ? "on" : "off"}
             </button>
-          </span>
-          <button
-            className="btn ghost small"
-            onClick={(e) => setAddAt({ ...below(e.currentTarget), n: (addAt?.n ?? 0) + 1 })}
-            data-tip="Play a section again"
-          >
-            Add a section
-          </button>
-          <button
-            className="btn ghost small"
-            aria-haspopup="menu"
-            onClick={(e) => setListen(below(e.currentTarget))}
-            data-tip="Find a recording to listen to"
-          >
-            Listen
-          </button>
-          {listen && (
-            <Menu
-              x={listen.x}
-              y={listen.y}
-              label="Listen"
-              onClose={() => setListen(null)}
-              items={[
-                { heading: `Find “${song.title}” on` },
-                { label: "Apple Music", onSelect: () => listenTo("apple") },
-                { label: "YouTube", onSelect: () => listenTo("youtube") },
-              ]}
-            />
-          )}
+          </div>
+          <div className="tool-group">
+            <span className="segmented" role="group" aria-label="Text size">
+              <button
+                onClick={() => setSize((x) => Math.max(MIN_SIZE, x - 2))}
+                aria-label="Smaller words"
+                data-tip="Smaller words"
+                data-key="⌘−"
+              >
+                A−
+              </button>
+              <button
+                onClick={() => setSize((x) => Math.min(MAX_SIZE, x + 2))}
+                aria-label="Larger words"
+                data-tip="Larger words"
+                data-key="⌘+"
+              >
+                A+
+              </button>
+            </span>
+            <button
+              className="btn ghost small"
+              onClick={read}
+              data-tip="Just the words and chords, full screen, without playing"
+              data-key="F"
+            >
+              Full screen
+            </button>
+          </div>
+          <div className="tool-group">
+            <button
+              className="btn ghost small"
+              aria-haspopup="menu"
+              onClick={(e) => setListen(below(e.currentTarget))}
+              data-tip="Find a recording to listen to"
+            >
+              Listen
+            </button>
+            {listen && (
+              <Menu
+                x={listen.x}
+                y={listen.y}
+                label="Listen"
+                onClose={() => setListen(null)}
+                items={[
+                  { heading: `Find “${song.title}” on` },
+                  { label: "Apple Music", onSelect: () => listenTo("apple") },
+                  { label: "YouTube", onSelect: () => listenTo("youtube") },
+                ]}
+              />
+            )}
+          </div>
           <span style={{ flex: 1 }} />
+          <div className="tool-group">
+            <button
+              className="btn ghost small"
+              onClick={(e) => setAddAt({ ...below(e.currentTarget), n: (addAt?.n ?? 0) + 1 })}
+              data-tip="Play a section again"
+            >
+              Add a section
+            </button>
+            <button
+              className={`btn small${editing ? "" : " ghost"}`}
+              onClick={() => setEditing((v) => !v)}
+              aria-pressed={editing}
+              data-tip={editing ? "Stop editing" : "Change the chords and the words"}
+            >
+              Edit
+            </button>
+          </div>
           <button
             className="icon-btn"
             aria-label="More"

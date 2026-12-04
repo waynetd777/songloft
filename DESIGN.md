@@ -272,7 +272,7 @@ The middle dot (U+00B7) is taken from the system sans via a `Songloft Dot` face,
 
 ## Layout
 
-A two-column shell: a 286px rail (wordmark, search, today's set, library, Add a song) and the main column. The main column stacks the song head (title and byline left; key, tempo, time, Tap, Play, theme and help right; the beat dots join Play only while playing), the route map panel full width (about 150px tall), the sheet tools row, then the sheet. The window never scrolls; the sheet does, with 60vh of room under the last line so it can scroll up while playing.
+A two-column shell: a 286px rail (wordmark, search, today's set, library, Add a song) and the main column. The main column stacks the song head (title and byline left; key, tempo, time, Tap, Play, theme and help right; the beat dots join Play only while playing), the route map panel full width (about 150px tall), the sheet tools row (grouped by what you're doing, the groups 20px apart: Sound and Count-in; A−/A+ and Full screen; Listen; then, at the right, Add a section, Edit and ⋯), then the sheet. The window never scrolls; the sheet does, with 60vh of room under the last line so it can scroll up while playing.
 
 Page gutters are 40px (20px at 900px and below). The sheet sets sections in columns with a 64px gap; a section never breaks across columns. Spacing steps are 4, 8, 12, 16, 24 and 40px.
 

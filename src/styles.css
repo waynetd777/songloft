@@ -901,6 +901,13 @@ textarea {
 .sheet-tools {
   flex: none;
   padding: 12px 40px 0;
+  /* groups (playing, reading, hearing it, then changing the song at the right) are set apart by space */
+  column-gap: 20px;
+}
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 @media (max-width: 900px) {
   .sheet-tools {
