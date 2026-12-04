@@ -5,6 +5,7 @@ import { SetsScreen } from "./SetsScreen";
 import { DEFAULT_SIZE, MAX_SIZE, MIN_SIZE, SongScreen } from "./SongScreen";
 import { transposeKey } from "./chords";
 import { useLibrary } from "./store";
+import { useTempoFinder } from "./tempos";
 import { dayName, setTitle } from "./sets";
 import { ReorderList, SearchInput, Toast } from "./ui";
 import type { Song } from "./song";
@@ -35,9 +36,28 @@ function Logo() {
 }
 
 export function App() {
-  const { songs, sets, current, add, addMany, update, remove, setSet, saveSet, removeSet, chooseSet, undo, redo, notice, clearNotice } =
-    useLibrary();
+  const {
+    songs,
+    sets,
+    current,
+    add,
+    addMany,
+    setTempos,
+    saveFailed,
+    update,
+    remove,
+    setSet,
+    saveSet,
+    removeSet,
+    chooseSet,
+    undo,
+    redo,
+    notice,
+    clearNotice,
+  } = useLibrary();
   const set = useMemo(() => current?.songs ?? [], [current]);
+  const tempos = useTempoFinder(setTempos);
+  const noTempo = songs.filter((s) => !s.bpm);
   const [view, setView] = useState<"song" | "sets">("song");
   // How the song being opened arrives: started at once, or waiting on the stage (the set's next song).
   const [arrive, setArrive] = useState<{ id: string; how: "play" | "ready" } | null>(null);
@@ -245,7 +265,42 @@ export function App() {
           )}
           <h2 className="group">
             Library <span>{songs.length}</span>
+            {noTempo.length > 0 && !tempos.run?.running && (
+              <button
+                className="link"
+                onClick={() => void tempos.start(noTempo)}
+                data-tip={`Look up the tempo of the ${noTempo.length === 1 ? "song" : `${noTempo.length} songs`} with none`}
+              >
+                Find tempos
+              </button>
+            )}
           </h2>
+          {tempos.run && (
+            <p className="note tempo-run" role="status">
+              {tempos.run.running ? (
+                <>
+                  <span className="spinner" aria-hidden="true" />
+                  <span>
+                    Finding tempos: {tempos.run.done} of {tempos.run.total}
+                  </span>
+                  <button className="link" onClick={tempos.stop}>
+                    Stop
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span>
+                    {tempos.run.found
+                      ? `Tempos found for ${tempos.run.found} of ${tempos.run.total}. Some may be counted double: check them against a recording.`
+                      : `No tempos found for ${tempos.run.total === 1 ? "the song" : `the ${tempos.run.total} songs`}.`}
+                  </span>
+                  <button className="link" aria-label="Close" onClick={tempos.clear}>
+                    ×
+                  </button>
+                </>
+              )}
+            </p>
+          )}
           {shown.map((s) => songButton(s))}
           {shown.length === 0 && (
             <p className="note" style={{ padding: "8px 12px" }}>
@@ -311,6 +366,12 @@ export function App() {
         </main>
       )}
       {help && <HelpTray onClose={() => setHelp(false)} />}
+      {saveFailed && (
+        <div className="save-failed" role="alert">
+          <strong>Your changes aren't saved.</strong> This browser's storage is full. Undo the last change (⌘Z), or delete songs you don't
+          need, and they'll save again. The Mac app won't have this limit.
+        </div>
+      )}
       {notice && <Toast key={notice.n} n={notice.n} text={notice.label} onUndo={() => undo()} onDone={clearNotice} />}
       {importing && (
         <ImportDialog
@@ -320,6 +381,8 @@ export function App() {
           onAddMany={(many, sets, changed) => {
             addMany(many, sets, changed);
             if (many[0]) setOpenId(many[0].id);
+            // Songs from a backup mostly have no tempo, and Play needs one: look them up straight away.
+            void tempos.start(many.filter((s) => !s.bpm));
           }}
           onAdd={(s, tempo) => {
             add(s);

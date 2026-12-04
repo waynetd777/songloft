@@ -2423,3 +2423,50 @@ textarea.note-words {
 textarea.note-words:focus-visible {
   outline: none;
 }
+
+/* finding tempos for many songs: a line under the Library heading, with Stop, then what was found */
+.tempo-run {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 12px 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--raised);
+}
+.tempo-run > span:not(.spinner) {
+  flex: 1;
+}
+.tempo-run .link {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  color: var(--mute);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tempo-run .link:hover {
+  color: var(--text);
+}
+
+/* the library couldn't be saved: says so until it can be */
+.save-failed {
+  position: fixed;
+  left: 50%;
+  top: 14px;
+  z-index: 60;
+  transform: translateX(-50%);
+  width: min(620px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow:
+    inset 0 0 0 1.5px var(--chorus),
+    var(--shadow);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+}

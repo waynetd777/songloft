@@ -20,7 +20,7 @@ Before adding, check the title, artist, key and tempo. **Show the sheet** shows 
 In OnSong, make a backup (Utilities, then Backup), and copy the `.backup` file to this Mac. Then press **Add a song**, choose **File**, and choose the backup or drop it on the box.
 
 - Before anything is added, you see how many songs and sets are in it. **Show the songs** lists them.
-- Songs come in with their sections, chords, key, and the order OnSong plays them in (its Flow). OnSong's sticky notes become the song's note (see Add a note): those on the song, and those put on it in a set, each once. They aren't tidied by Claude, and the tempo isn't looked up: songs with a tempo in OnSong keep it.
+- Songs come in with their sections, chords, key, and the order OnSong plays them in (its Flow). OnSong's sticky notes become the song's note (see Add a note): those on the song, and those put on it in a set, each once. They aren't tidied by Claude. Songs with a tempo in OnSong keep it; for the rest, the tempos are looked up straight after (see Set the tempo).
 - A song already in your library, with the same title and artist, is left out, and the sets use the one you have. Its OnSong notes are added to its note, so bringing a backup in again brings in notes it didn't have. A set that's already there isn't brought in twice. A song that's in the backup twice comes in once.
 - Sets come in with their names, dates and songs, in order. Untick **Bring in the sets too** to bring in just the songs. A set with no date is dated today.
 - Songs OnSong deleted, and songs with no words or chords, are left out.
@@ -48,6 +48,8 @@ Choose a key from **Key**, or press [ and ] to go down or up a semitone. Every c
 ## Set the tempo
 
 Type the beats per minute in **Tempo**, or use − and + to nudge it. **Tap** along with a recording to set it from your taps. **Time** is the beats in a bar.
+
+Play needs a tempo. When songs in your library have none, **Find tempos** shows beside **Library** in the song list: it looks each one up (on SongBPM, or Deezer), a few at a time, with how far it's got and **Stop**. The tempos found are set together, and **Undo** takes them all back. Songs it can't find, such as your own, keep none: set those by hand. Some may be counted double: check them against a recording.
 
 ## Play in time
 

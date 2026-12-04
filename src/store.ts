@@ -73,11 +73,19 @@ export function useLibrary() {
   const future = useRef<State[]>([]);
   const [notice, setNotice] = useState<{ label: string; n: number } | null>(null);
 
+  // Saving can fail when the browser's storage is full: the change is kept on screen, and saveFailed
+  // says it isn't saved, until a later change (an undo, a song deleted) fits again.
+  const [saveFailed, setSaveFailed] = useState(false);
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(state.songs));
-    localStorage.setItem(SETS_KEY, JSON.stringify(state.sets));
-    if (state.current) localStorage.setItem(CURRENT_KEY, state.current);
-    else localStorage.removeItem(CURRENT_KEY);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state.songs));
+      localStorage.setItem(SETS_KEY, JSON.stringify(state.sets));
+      if (state.current) localStorage.setItem(CURRENT_KEY, state.current);
+      else localStorage.removeItem(CURRENT_KEY);
+      setSaveFailed(false);
+    } catch {
+      setSaveFailed(true);
+    }
   }, [state]);
 
   const change = useCallback((fn: (s: State) => State, label: string, announce = false) => {
@@ -94,6 +102,26 @@ export function useLibrary() {
   }, []);
 
   const add = useCallback((song: Song) => change((s) => ({ ...s, songs: [...s.songs, song] }), "Song added"), [change]);
+  /** Tempos found for songs that had none (Find tempos): one change, one Undo. A song given a tempo
+   *  meanwhile keeps it. */
+  const setTempos = useCallback(
+    (found: Map<string, number>) =>
+      change(
+        (s) => {
+          let n = 0;
+          const songs = s.songs.map((x) => {
+            const bpm = found.get(x.id);
+            if (!bpm || x.bpm) return x;
+            n++;
+            return { ...x, bpm };
+          });
+          return n ? { ...s, songs } : s;
+        },
+        `Tempos found for ${found.size === 1 ? "1 song" : `${found.size} songs`}`,
+        true,
+      ),
+    [change],
+  );
   /** Songs and sets brought in together (an OnSong backup): one change, announced, with one Undo. */
   const addMany = useCallback(
     (songs: Song[], sets: Setlist[], changed: Song[] = []) =>
@@ -193,6 +221,8 @@ export function useLibrary() {
     current,
     add,
     addMany,
+    setTempos,
+    saveFailed,
     update,
     remove,
     setSet,
