@@ -20,7 +20,7 @@ Type in **Search your songs** at the top of the list. Press × or Esc to clear i
 
 ## Get help
 
-Rest the pointer on a control to see what it does, and its shortcut if it has one. Press the **?** button at the top right (or the ? key) to open this help beside the song; press it again, or Esc, to close it. Click a heading to open its section, or type in **Search the help** to find every section that mentions a word.
+Rest the pointer on a control to see what it does, and its shortcut if it has one. Press the **?** button at the top right (or the ? key) to open this help beside the song; press it again, or Esc, to close it. Click a heading to open its section, or type in **Search the help** to find every section that mentions a word. Each match is marked; press Enter for the next one and Shift-Enter for the one before.
 
 The button to its left switches between the dark and light themes.
 

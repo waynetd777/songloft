@@ -1,6 +1,7 @@
 // The user guide (docs/using.md) in a tray on the right: the same text, so the two never drift apart.
 // Each ## section folds; one is open at a time. Typing searches every section. ? or the top-right
 // button opens and closes it; Esc or × closes it. It stays open while you use the song beside it.
+// A search marks every match; Enter goes to the next one and Shift-Enter to the one before.
 import guide from "../docs/using.md?raw";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SearchInput } from "./ui";
@@ -20,17 +21,46 @@ function sections(md: string): Section[] {
 }
 const SECTIONS = sections(guide);
 
+/** Each match of the search in a piece of text, marked. */
+function marked(text: string, q: string): ReactNode {
+  if (!q) return text;
+  const out: ReactNode[] = [];
+  const low = text.toLowerCase();
+  let at = 0;
+  for (let i = low.indexOf(q); i >= 0; i = low.indexOf(q, i + q.length)) {
+    if (i > at) out.push(text.slice(at, i));
+    out.push(
+      <mark key={i} className="hit">
+        {text.slice(i, i + q.length)}
+      </mark>,
+    );
+    at = i + q.length;
+  }
+  if (!out.length) return text;
+  if (at < text.length) out.push(text.slice(at));
+  return out;
+}
+
+const PIECES = /(\*\*[^*]+\*\*|`[^`]+`)/;
+
+/** How many marks a section gets: its title and each piece of its lines, as inline() splits them. */
+function matches(s: Section, q: string): number {
+  const inText = (t: string) => t.toLowerCase().split(q).length - 1;
+  const pieces = s.body.flatMap((l) => (l.startsWith("- ") ? l.slice(2) : l).split(PIECES));
+  return inText(s.title) + pieces.reduce((n, p) => n + inText(p.replace(/^\*\*|\*\*$|^`|`$/g, "")), 0);
+}
+
 /** Bold, and `keys`, in a line of the guide. */
-function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part, i) => {
-    if (part.startsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
-    if (part.startsWith("`")) return <kbd key={i}>{part.slice(1, -1)}</kbd>;
-    return part;
+function inline(text: string, q: string): ReactNode[] {
+  return text.split(PIECES).map((part, i) => {
+    if (part.startsWith("**")) return <strong key={i}>{marked(part.slice(2, -2), q)}</strong>;
+    if (part.startsWith("`")) return <kbd key={i}>{marked(part.slice(1, -1), q)}</kbd>;
+    return <span key={i}>{marked(part, q)}</span>;
   });
 }
 
 /** A section's text: paragraphs and - lists. That's all the guide uses. */
-function render(lines: string[]): ReactNode[] {
+function render(lines: string[], q: string): ReactNode[] {
   const out: ReactNode[] = [];
   let list: string[] = [];
   const flush = () => {
@@ -38,7 +68,7 @@ function render(lines: string[]): ReactNode[] {
       out.push(
         <ul key={out.length}>
           {list.map((l, i) => (
-            <li key={i}>{inline(l)}</li>
+            <li key={i}>{inline(l, q)}</li>
           ))}
         </ul>,
       );
@@ -50,13 +80,13 @@ function render(lines: string[]): ReactNode[] {
       continue;
     }
     flush();
-    if (line) out.push(<p key={out.length}>{inline(line)}</p>);
+    if (line) out.push(<p key={out.length}>{inline(line, q)}</p>);
   }
   flush();
   return out;
 }
 
-function Fold({ s, open, onToggle }: { s: Section; open: boolean; onToggle: (open: boolean) => void }) {
+function Fold({ s, q, open, onToggle }: { s: Section; q: string; open: boolean; onToggle: (open: boolean) => void }) {
   const ref = useRef<HTMLDetailsElement>(null);
   return (
     <details
@@ -74,9 +104,9 @@ function Fold({ s, open, onToggle }: { s: Section; open: boolean; onToggle: (ope
         <svg className="help-chev" viewBox="0 0 12 12" aria-hidden="true">
           <path d="M4.5 3l3 3-3 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        {s.title}
+        <span>{marked(s.title, q)}</span>
       </summary>
-      <div className="help-text">{render(s.body)}</div>
+      <div className="help-text">{render(s.body, q)}</div>
     </details>
   );
 }
@@ -89,6 +119,17 @@ export function HelpTray({ onClose }: { onClose: () => void }) {
     () => (query ? SECTIONS.filter((s) => `${s.title}\n${s.body.join("\n")}`.toLowerCase().includes(query)) : SECTIONS),
     [query],
   );
+
+  // The matches, counted the way they're marked, and the one you're on.
+  const body = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const count = useMemo(() => (query ? hits.reduce((n, s) => n + matches(s, query), 0) : 0), [hits, query]);
+  const now = count ? ((at % count) + count) % count : -1;
+  useEffect(() => {
+    const marks = body.current?.querySelectorAll("mark.hit");
+    marks?.forEach((m, i) => m.classList.toggle("now", i === now));
+    if (now >= 0) marks?.[now]?.scrollIntoView({ block: "center" });
+  }, [now, query, count]);
 
   // Esc closes it, unless a dialog or a search box has used the Esc.
   useEffect(() => {
@@ -111,12 +152,35 @@ export function HelpTray({ onClose }: { onClose: () => void }) {
           </svg>
         </button>
       </div>
-      <SearchInput className="search" value={q} onChange={setQ} placeholder="Search the help" aria-label="Search the help" />
-      <div className="help-body">
+      <div className="help-find">
+        <SearchInput
+          className="search"
+          value={q}
+          onChange={(v) => {
+            setQ(v);
+            setAt(0);
+          }}
+          placeholder="Search the help"
+          aria-label="Search the help"
+          data-tip="Enter for the next match, Shift-Enter for the one before"
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || !count) return;
+            e.preventDefault();
+            setAt(now + (e.shiftKey ? -1 : 1));
+          }}
+        />
+        {query && (
+          <span className="help-count" aria-live="polite">
+            {count ? `${now + 1} of ${count}` : "None"}
+          </span>
+        )}
+      </div>
+      <div className="help-body" ref={body}>
         {hits.map((s) => (
           <Fold
             key={s.title}
             s={s}
+            q={query}
             open={query ? true : openTitle === s.title}
             onToggle={(o) => !query && setOpenTitle(o ? s.title : null)}
           />
