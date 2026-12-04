@@ -6,8 +6,13 @@
 //   /api/tempo?title=…&artist=…  the song's BPM, from SongBPM or Deezer
 //   /api/search?q=…            chord pages for a song (server/search.ts)
 //   POST /api/tidy             a song tidied by the Claude CLI (server/tidy.ts)
+//   POST /api/onsong-backup    the songs and sets in an OnSong backup sent as the body (server/onsong.ts)
 import { firstOnSite, searchChords } from "./search";
 import { tidy, type TidyInput } from "./tidy";
+import { readBackup } from "./onsong";
+import { createWriteStream, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
@@ -197,6 +202,35 @@ function readBody(req: IncomingMessage): Promise<string> {
   });
 }
 
+/** A backup can be large (it may hold recordings), so it goes to a file rather than into memory. */
+const MAX_BACKUP = 4_000_000_000;
+function readBackupBody(req: IncomingMessage): Promise<unknown> {
+  const dir = mkdtempSync(join(tmpdir(), "songloft-upload-"));
+  const path = join(dir, "backup.zip");
+  const done = () => rmSync(dir, { recursive: true, force: true });
+  return new Promise<unknown>((resolve, reject) => {
+    let got = 0;
+    const out = createWriteStream(path);
+    req.on("data", (d: Buffer) => {
+      got += d.length;
+      if (got > MAX_BACKUP) {
+        req.destroy();
+        reject(new Error("That backup is too large."));
+      }
+    });
+    req.pipe(out);
+    out.on("finish", () => {
+      try {
+        resolve(readBackup(path));
+      } catch (e) {
+        reject(e);
+      }
+    });
+    out.on("error", reject);
+    req.on("error", reject);
+  }).finally(done);
+}
+
 export function proxy(req: IncomingMessage, res: ServerResponse, next: Next) {
   const url = new URL(req.url ?? "/", "http://localhost");
   const fail = (err: unknown) => send(res, 400, { error: err instanceof Error ? err.message : String(err) });
@@ -204,6 +238,10 @@ export function proxy(req: IncomingMessage, res: ServerResponse, next: Next) {
     readBody(req)
       .then((b) => tidy(JSON.parse(b) as TidyInput))
       .then((body) => send(res, 200, body), fail);
+    return;
+  }
+  if (url.pathname === "/api/onsong-backup" && req.method === "POST") {
+    readBackupBody(req).then((body) => send(res, 200, body), fail);
     return;
   }
   const route = routes[url.pathname];

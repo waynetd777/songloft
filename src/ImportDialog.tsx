@@ -2,18 +2,27 @@
 // Whatever comes in is read by code (which places the chords exactly), then tidied by Claude (junk out,
 // sections named, repeats folded), and shown before it's added, with the tempo looked up if none was given.
 import { useRef, useState } from "react";
-import { fetchPage, lookUpTempo, searchLyrics, searchSongs, tidySong, type LyricsHit, type SongHit } from "./api";
-import { pageText, parseChordPro, parseLyrics, parsePage, parseText, toChordPro, type Draft } from "./parse";
+import { fetchPage, lookUpTempo, readOnSongBackup, searchLyrics, searchSongs, tidySong, type LyricsHit, type SongHit } from "./api";
+import { pageText, parseChordPro, parseLyrics, parseOnSong, parsePage, parseText, toChordPro, type Draft } from "./parse";
+import { fromBackup, type FromBackup } from "./onsong";
 import { keyName, parseKey } from "./chords";
 import { KIND_COLOUR } from "./RouteMap";
 import { fromDraft } from "./store";
 import { uid, type Song } from "./song";
+import type { Setlist } from "./sets";
 import { Dialog, SearchInput } from "./ui";
 
 type Tab = "find" | "link" | "lyrics" | "file" | "paste" | "blank";
 type Tempo = Awaited<ReturnType<typeof lookUpTempo>>;
 /** `tempo` is a lookup still running when the song was added: the library sets the song's tempo when it answers. */
-type Props = { onClose: () => void; onAdd: (song: Song, tempo?: Promise<Tempo>) => void };
+type Props = {
+  onClose: () => void;
+  onAdd: (song: Song, tempo?: Promise<Tempo>) => void;
+  /** The library as it is, so a backup's songs already in it are left out. */
+  library: Song[];
+  /** Many songs at once, and sets of them, from an OnSong backup: one change, one Undo. */
+  onAddMany: (songs: Song[], sets: Setlist[]) => void;
+};
 type Origin = { source: string; pageText?: string; url?: string };
 
 const TABS: [Tab, string][] = [
@@ -34,12 +43,22 @@ const normalKey = (k: string) => {
   return p ? keyName(p.tonic, p.minor) : "C";
 };
 
+const longDay = (day: string) =>
+  new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+/** "Bring in the 291 sets too, from 15 September 2013 to 9 April 2023". */
+function setsSpan(sets: Setlist[]): string {
+  const days = sets.map((s) => s.date).sort();
+  const one = sets.length === 1;
+  const span = days[0] === days.at(-1) ? `, for ${longDay(days[0])}` : `, from ${longDay(days[0])} to ${longDay(days.at(-1)!)}`;
+  return `Bring in ${one ? "the set" : `the ${sets.length} sets`} too${span}`;
+}
+
 const chordsIn = (d: Draft) => d.sections.reduce((n, s) => n + s.lines.reduce((m, l) => m + l.chords.length, 0), 0);
 // Chords as played, so folding a repeat into {repeat: …} doesn't look like chords lost.
 const chordsPlayed = (d: Draft) =>
   d.order.reduce((n, id) => n + (d.sections.find((s) => s.id === id)?.lines.reduce((m, l) => m + l.chords.length, 0) ?? 0), 0);
 
-export function ImportDialog({ onClose, onAdd }: Props) {
+export function ImportDialog({ onClose, onAdd, library, onAddMany }: Props) {
   const [tab, setTab] = useState<Tab>("find");
   const [url, setUrl] = useState("");
   const [query, setQuery] = useState("");
@@ -54,6 +73,8 @@ export function ImportDialog({ onClose, onAdd }: Props) {
   const [tidyOn, setTidyOn] = useState(true);
   const [tidyNote, setTidyNote] = useState("");
   const [tempoNote, setTempoNote] = useState("");
+  const [backup, setBackup] = useState<(FromBackup & { file: string }) | null>(null);
+  const [withSets, setWithSets] = useState(true);
   // Each import gets a number, so a slow answer for an earlier one is ignored.
   const job = useRef(0);
   // The tempo lookup for a title and artist, started as soon as a song is read so it runs while Claude tidies.
@@ -151,15 +172,21 @@ export function ImportDialog({ onClose, onAdd }: Props) {
   const fromPaste = () => run("Reading…", () => prepare(parseText(paste), { source: "Pasted", pageText: paste }));
 
   const fromFile = (file: File) =>
-    run("Reading…", async () => {
-      if (/\.pdf$/i.test(file.name) || file.type === "application/pdf")
-        throw new Error("PDFs can't be read yet. Open it, copy the song's text, and use Paste.");
-      if (file.size > MAX_FILE) throw new Error("That file is too large to be a song.");
-      const text = await file.text();
-      const d = parseText(text);
-      if (d.title === "Untitled") d.title = file.name.replace(/\.[^.]+$/, "");
-      await prepare(d, { source: file.name, pageText: text });
-    });
+    /\.(backup|zip)$/i.test(file.name)
+      ? run("Reading the backup…", async () => {
+          const b = fromBackup(await readOnSongBackup(file), library);
+          if (!b.songs.length && !b.skipped) throw new Error("No songs were found in that backup.");
+          setBackup({ ...b, file: file.name });
+        })
+      : run("Reading…", async () => {
+          if (/\.pdf$/i.test(file.name) || file.type === "application/pdf")
+            throw new Error("PDFs can't be read yet. Open it, copy the song's text, and use Paste.");
+          if (file.size > MAX_FILE) throw new Error("That file is too large to be a song.");
+          const text = await file.text();
+          const d = /\.onsong$/i.test(file.name) ? parseOnSong(text) : parseText(text);
+          if (d.title === "Untitled") d.title = file.name.replace(/\.[^.]+$/, "");
+          await prepare(d, { source: file.name, pageText: text });
+        });
 
   const switchTab = (id: Tab) => {
     setTab(id);
@@ -210,14 +237,32 @@ export function ImportDialog({ onClose, onAdd }: Props) {
       onClose={onClose}
       foot={
         <>
-          {draft && (
-            <button className="btn ghost" onClick={startAgain}>
+          {(draft || backup) && (
+            <button
+              className="btn ghost"
+              onClick={() => {
+                setBackup(null);
+                startAgain();
+              }}
+            >
               {tab === "find" && songHits ? "Back to results" : "Start again"}
             </button>
           )}
           <button className="btn ghost" onClick={onClose}>
             Cancel
           </button>
+          {backup && (
+            <button
+              className="btn"
+              disabled={!backup.songs.length && !(withSets && backup.sets.length)}
+              onClick={() => {
+                onAddMany(backup.songs, withSets ? backup.sets : []);
+                onClose();
+              }}
+            >
+              {backup.songs.length === 1 ? "Add 1 song" : `Add ${backup.songs.length} songs`}
+            </button>
+          )}
           {draft && (
             <button
               className="btn"
@@ -242,7 +287,7 @@ export function ImportDialog({ onClose, onAdd }: Props) {
         ))}
       </div>
       <div className="dialog-body">
-        {!draft && tab === "find" && (
+        {!draft && !backup && tab === "find" && (
           <>
             {searchForm(() => void findSongs(), "Song title, and the artist if you know it")}
             {!songHits && <p className="note">Finds chord sheets on Ultimate Guitar and other chord sites. Pick one to read it in.</p>}
@@ -260,7 +305,7 @@ export function ImportDialog({ onClose, onAdd }: Props) {
             )}
           </>
         )}
-        {!draft && tab === "link" && (
+        {!draft && !backup && tab === "link" && (
           <>
             <form
               className="field"
@@ -283,7 +328,7 @@ export function ImportDialog({ onClose, onAdd }: Props) {
             <p className="note">Works with Ultimate Guitar, most chord sites, and ChordPro files.</p>
           </>
         )}
-        {!draft && tab === "lyrics" && (
+        {!draft && !backup && tab === "lyrics" && (
           <>
             {searchForm(() => void findLyrics(), "Song title, and the artist if you know it")}
             <p className="note">Words only, from a free lyrics library. Add the chords on the song screen.</p>
@@ -306,7 +351,7 @@ export function ImportDialog({ onClose, onAdd }: Props) {
             )}
           </>
         )}
-        {!draft && tab === "file" && (
+        {!draft && !backup && tab === "file" && (
           <label
             className="drop"
             onDragOver={(e) => e.preventDefault()}
@@ -318,7 +363,7 @@ export function ImportDialog({ onClose, onAdd }: Props) {
           >
             <input
               type="file"
-              accept=".cho,.chopro,.chordpro,.crd,.pro,.onsong,.txt,text/plain"
+              accept=".cho,.chopro,.chordpro,.crd,.pro,.onsong,.txt,.backup,.zip,text/plain"
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) void fromFile(f);
@@ -326,10 +371,10 @@ export function ImportDialog({ onClose, onAdd }: Props) {
               }}
             />
             <strong>Choose a file, or drop one here</strong>
-            <span className="note">ChordPro, OnSong or a plain-text chord sheet.</span>
+            <span className="note">ChordPro, OnSong or a plain-text chord sheet, or a whole OnSong backup (a .backup file).</span>
           </label>
         )}
-        {!draft && tab === "paste" && (
+        {!draft && !backup && tab === "paste" && (
           <>
             <textarea
               autoFocus
@@ -347,7 +392,7 @@ export function ImportDialog({ onClose, onAdd }: Props) {
             </div>
           </>
         )}
-        {!draft && tab === "blank" && (
+        {!draft && !backup && tab === "blank" && (
           <form
             className="blank-form"
             onSubmit={(e) => {
@@ -389,7 +434,7 @@ export function ImportDialog({ onClose, onAdd }: Props) {
             </div>
           </form>
         )}
-        {!draft && tab !== "blank" && (
+        {!draft && !backup && tab !== "blank" && (
           <label className="check">
             <input type="checkbox" checked={tidyOn} onChange={(e) => setTidyOn(e.target.checked)} />
             Tidy with Claude: take out ads and notes, name the sections, and mark the repeats
@@ -403,6 +448,60 @@ export function ImportDialog({ onClose, onAdd }: Props) {
           </p>
         )}
         {error && <p className="error">{error}</p>}
+        {backup && (
+          <div className="preview backup">
+            <p>
+              <strong>
+                {backup.songs.length === 1 ? "1 song" : `${backup.songs.length} songs`}
+                {backup.sets.length ? ` and ${backup.sets.length === 1 ? "1 set" : `${backup.sets.length} sets`}` : ""}
+              </strong>{" "}
+              from {backup.file}.
+            </p>
+            {backup.skipped > 0 && (
+              <p className="note">
+                {backup.skipped === 1 ? "1 is" : `${backup.skipped} are`} already in your library (the same title and artist), so{" "}
+                {backup.skipped === 1 ? "it's" : "they're"} left out; the sets use the one you have.
+              </p>
+            )}
+            {backup.twins > 0 && (
+              <p className="note">
+                {backup.twins === 1 ? "1 song is" : `${backup.twins} songs are`} in the backup twice (the same title and artist), and come
+                in once.
+              </p>
+            )}
+            {backup.unread > 0 && (
+              <p className="note warn">
+                {backup.unread === 1 ? "1 song has" : `${backup.unread} songs have`} no words or chords that could be read, and{" "}
+                {backup.unread === 1 ? "is" : "are"} left out.
+              </p>
+            )}
+            {backup.full > 0 && (
+              <p className="note warn">
+                {backup.full === 1 ? "1 song doesn't" : `${backup.full} songs don't`} fit in this prototype's storage, and{" "}
+                {backup.full === 1 ? "is" : "are"} left out. Songs in sets come first.
+              </p>
+            )}
+            {backup.sets.length > 0 && (
+              <label className="check">
+                <input type="checkbox" checked={withSets} onChange={(e) => setWithSets(e.target.checked)} />
+                {setsSpan(backup.sets)}
+              </label>
+            )}
+            <p className="note">Songs come in as OnSong has them, without tidying or a tempo lookup.</p>
+            <details className="sheet-peek">
+              <summary>Show the songs</summary>
+              <ul className="backup-songs">
+                {backup.songs.map((s) => (
+                  <li key={s.id}>
+                    {s.title}
+                    {s.artist && <small> · {s.artist}</small>}
+                    <small> · {s.key}</small>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </div>
+        )}
         {draft && (
           <div className={`preview${tidying ? " pending" : ""}`}>
             <div className="preview-grid">

@@ -35,7 +35,7 @@ function Logo() {
 }
 
 export function App() {
-  const { songs, sets, current, add, update, remove, setSet, saveSet, removeSet, chooseSet, undo, redo, notice, clearNotice } =
+  const { songs, sets, current, add, addMany, update, remove, setSet, saveSet, removeSet, chooseSet, undo, redo, notice, clearNotice } =
     useLibrary();
   const set = useMemo(() => current?.songs ?? [], [current]);
   const [view, setView] = useState<"song" | "sets">("song");
@@ -315,6 +315,11 @@ export function App() {
       {importing && (
         <ImportDialog
           onClose={() => setImporting(false)}
+          library={songs}
+          onAddMany={(many, sets) => {
+            addMany(many, sets);
+            if (many[0]) setOpenId(many[0].id);
+          }}
           onAdd={(s, tempo) => {
             add(s);
             setOpenId(s.id);

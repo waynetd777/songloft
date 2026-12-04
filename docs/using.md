@@ -7,13 +7,25 @@ Press **Add a song** at the bottom of the song list.
 - **Find a song:** type the title (and the artist, if you know it) and press **Search**. Pick one of the chord pages found; Ultimate Guitar and other chord sites come first. To try another, press **Back to results**.
 - **From a link:** paste the address of a page with the song's chords, such as Ultimate Guitar or another chord site, or a ChordPro file, then press **Fetch**.
 - **Lyrics only:** type the title and press **Search**, then pick a result. These lyrics have no chords; add them on the song screen.
-- **File:** choose a ChordPro, OnSong or plain-text chord sheet, or drop one on the box. PDFs can't be read yet: copy the song's text and use **Paste**.
+- **File:** choose a ChordPro, OnSong or plain-text chord sheet, or drop one on the box. PDFs can't be read yet: copy the song's text and use **Paste**. A whole OnSong backup can come in here too: see Bring in an OnSong library.
 - **Paste:** paste a chord sheet (chords on the line above the words) or ChordPro, then press **Read it**.
 - **Type it in:** give the title (and the artist, if you like) and press **Start the song**. It opens empty in edit mode with Verse 1, ready for **Add a line**. The tempo is looked up as for other songs.
 
 With **Tidy with Claude** ticked, Claude then cleans up what was read: it takes out what isn't the song (site names, ads, tab notes, copyright lines), names the sections and folds repeats. This takes up to half a minute and needs Claude Code installed on this Mac. To skip the wait, press **Add without tidying**. The chords stay where the page had them; if Claude's version has fewer, a note says so. Untick it to keep the song exactly as read.
 
 Before adding, check the title, artist, key and tempo. **Show the sheet** shows the whole song. The tempo is looked up on SongBPM (or Deezer) when the source has none; if you add the song before it's found, it's set on the song when it is. These often count slow songs at double time: if it feels twice as fast as the recording, press **Halve**.
+
+## Bring in an OnSong library
+
+In OnSong, make a backup (Utilities, then Backup), and copy the `.backup` file to this Mac. Then press **Add a song**, choose **File**, and choose the backup or drop it on the box.
+
+- Before anything is added, you see how many songs and sets are in it. **Show the songs** lists them.
+- Songs come in with their sections, chords, key, and the order OnSong plays them in (its Flow). They aren't tidied by Claude, and the tempo isn't looked up: songs with a tempo in OnSong keep it.
+- A song already in your library, with the same title and artist, is left out, and the sets use the one you have. A song that's in the backup twice comes in once.
+- Sets come in with their names, dates and songs, in order. Untick **Bring in the sets too** to bring in just the songs. A set with no date is dated today.
+- Songs OnSong deleted, and songs with no words or chords, are left out.
+- Press **Undo** (or ⌘Z) straight after to take the whole lot out again.
+- This prototype keeps your library in the browser, which holds about a thousand songs. If a backup has more than fits, the songs in sets come first, and a note says how many were left out.
 
 ## Find a song in your library
 

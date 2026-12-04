@@ -94,6 +94,16 @@ export function useLibrary() {
   }, []);
 
   const add = useCallback((song: Song) => change((s) => ({ ...s, songs: [...s.songs, song] }), "Song added"), [change]);
+  /** Songs and sets brought in together (an OnSong backup): one change, announced, with one Undo. */
+  const addMany = useCallback(
+    (songs: Song[], sets: Setlist[]) =>
+      change(
+        (s) => ({ ...s, songs: [...s.songs, ...songs], sets: [...s.sets, ...sets] }),
+        `${songs.length === 1 ? "1 song" : `${songs.length} songs`}${sets.length ? ` and ${sets.length === 1 ? "1 set" : `${sets.length} sets`}` : ""} added from OnSong`,
+        true,
+      ),
+    [change],
+  );
   /** label: what the change was, for Undo; announce: show it with an Undo button (for changes a slip of
    *  the finger could make, like taking a section out). */
   const update = useCallback(
@@ -177,6 +187,7 @@ export function useLibrary() {
     sets: state.sets,
     current,
     add,
+    addMany,
     update,
     remove,
     setSet,

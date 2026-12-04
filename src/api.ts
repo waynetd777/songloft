@@ -27,3 +27,13 @@ export async function tidySong(input: TidyInput): Promise<{ chordpro: string; mo
   if (!r.ok) throw new Error(body.error ?? `Tidying failed (${r.status}).`);
   return body;
 }
+
+export type BackupSong = { id: string; title: string; artist: string; key: string; content: string; flow?: string; file?: string };
+export type BackupSet = { name: string; date: string | null; songs: string[] };
+/** The songs and sets in an OnSong backup, read on the dev server (server/onsong.ts). */
+export async function readOnSongBackup(file: File): Promise<{ songs: BackupSong[]; sets: BackupSet[] }> {
+  const r = await fetch("/api/onsong-backup", { method: "POST", headers: { "Content-Type": "application/zip" }, body: file });
+  const body = (await r.json()) as { songs: BackupSong[]; sets: BackupSet[]; error?: string };
+  if (!r.ok) throw new Error(body.error ?? `The backup couldn't be read (${r.status}).`);
+  return body;
+}

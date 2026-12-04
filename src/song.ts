@@ -42,8 +42,8 @@ export function uid(prefix = "x"): string {
 export function kindOf(label: string): SectionKind {
   const l = label.toLowerCase();
   if (/pre[- ]?chorus/.test(l)) return "pre";
-  if (/chorus|refrain/.test(l)) return "chorus";
-  if (/bridge/.test(l)) return "bridge";
+  if (/chorus|chrous|refrain|refrein/.test(l)) return "chorus";
+  if (/bridge|brigde/.test(l)) return "bridge";
   if (/intro/.test(l)) return "intro";
   if (/outro|ending|end/.test(l)) return "outro";
   if (/tag|coda/.test(l)) return "tag";
@@ -65,7 +65,7 @@ export const KIND_NAMES: Record<SectionKind, string> = {
 /** The short name shown on a station: "V1", "Ch", "R", "Br". Never a lone A–G, which would read as a chord. */
 export function shortLabel(s: Section): string {
   const num = s.label.match(/\d+/)?.[0] ?? "";
-  const chorus = /^refrain/i.test(s.label) ? "R" : "Ch";
+  const chorus = /^refr[ae]in/i.test(s.label) ? "R" : "Ch";
   const letter = { verse: "V", chorus, bridge: "Br", pre: "P", intro: "In", outro: "Out", tag: "T", other: "S" }[s.kind];
   return letter + num;
 }

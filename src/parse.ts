@@ -255,6 +255,118 @@ export function parseChordSheet(text: string, meta: Meta = {}, format = "Chord s
   return assemble(blocksFromText(text), meta, format);
 }
 
+// OnSong's own format: the title, then the artist, then lines like "Key: G" and "Tempo: 80"; sections
+// headed "Verse 1:"; chords inline in brackets or written over the words; and "Flow: V1 C V2 C" for
+// the order the sections are played in.
+const ONSONG_META =
+  /^\s*(title|artist|author|by|key|original key|tempo|bpm|time|time signature|capo|copyright|ccli|ccli number|ccli song number|flow|book|books|keywords|topic|topics|duration|number|album|year|composer|lyricist|notes|theme|themes|midi|transpose|tuning|metronome)\s*:\s*(.*)$/i;
+const ONSONG_HEADING = /^\s*([A-Za-z][^:[\]{}]{0,30}?)\s*:\s*$/;
+
+function readOnSongMeta(name: string, value: string, meta: Meta & { flow?: string }) {
+  const n = name.toLowerCase();
+  const v = value.trim();
+  if (!v) return;
+  if (n === "title") meta.title ||= v;
+  else if (n === "artist" || n === "author" || n === "by") meta.artist ||= v;
+  else if (n === "key") meta.key ||= v;
+  else if (n === "tempo" || n === "bpm") meta.bpm ||= parseInt(v) || null;
+  else if (n === "time" || n === "time signature") meta.beats = parseInt(v) || meta.beats;
+  else if (n === "flow") meta.flow = v;
+}
+
+/** The section a Flow token names: "V1" Verse 1, "C" the chorus, "PC" the pre-chorus, or a section's own name. */
+function flowSection(sections: Section[], token: string): Section | undefined {
+  const t = token.toLowerCase().replace(/[.,;]+$/, "");
+  const byLabel = sections.find((s) => s.label.toLowerCase() === t);
+  if (byLabel) return byLabel;
+  const m = t.match(/^([a-z]+?)(\d*)$/);
+  if (!m) return undefined;
+  const kinds: Record<string, SectionKind> = {
+    v: "verse",
+    vs: "verse",
+    verse: "verse",
+    c: "chorus",
+    ch: "chorus",
+    cho: "chorus",
+    chorus: "chorus",
+    r: "chorus",
+    ref: "chorus",
+    b: "bridge",
+    br: "bridge",
+    bridge: "bridge",
+    pc: "pre",
+    p: "pre",
+    pre: "pre",
+    i: "intro",
+    in: "intro",
+    intro: "intro",
+    o: "outro",
+    out: "outro",
+    outro: "outro",
+    e: "outro",
+    end: "outro",
+    ending: "outro",
+    t: "tag",
+    tag: "tag",
+    coda: "tag",
+  };
+  const kind = kinds[m[1]];
+  if (!kind) return undefined;
+  const of = sections.filter((s) => s.kind === kind);
+  if (m[2]) return of.find((s) => (s.label.match(/\d+/)?.[0] ?? "1") === m[2]) ?? (of.length === 1 && m[2] === "1" ? of[0] : undefined);
+  return of[0];
+}
+
+/** An OnSong song. `known` is what OnSong's database says (title, artist, key); it wins over the text. */
+export function parseOnSong(text: string, known: Meta & { flow?: string } = {}): Draft {
+  // A song kept in ChordPro is read as ChordPro.
+  if (/^\s*\{\s*(title|t|start_of_|soc|sov)\b/im.test(text)) {
+    const d = parseChordPro(text);
+    return { ...d, title: known.title || d.title, artist: known.artist || d.artist, format: "OnSong" };
+  }
+  const meta: Meta & { flow?: string } = { ...Object.fromEntries(Object.entries(known).filter(([, v]) => v)) };
+  const lines = cleanText(text).split("\n");
+  let i = 0;
+  while (i < lines.length && !lines[i].trim()) i++;
+  // The header: title and artist on their own lines, and metadata, up to the first gap or section.
+  let named = 0;
+  for (; i < lines.length && lines[i].trim(); i++) {
+    const l = lines[i].trim();
+    const m = l.match(ONSONG_META);
+    if (m) {
+      readOnSongMeta(m[1], m[2], meta);
+      continue;
+    }
+    if (ONSONG_HEADING.test(l) || headingOf(l) || isChordLine(l) || /\[[^\]]+\]/.test(l)) break;
+    if (named === 0) meta.title ||= l;
+    else if (named === 1) meta.artist ||= l;
+    else break;
+    named++;
+  }
+  const body: string[] = [];
+  for (; i < lines.length; i++) {
+    const l = lines[i];
+    const m = l.match(ONSONG_META);
+    if (m) {
+      readOnSongMeta(m[1], m[2], meta);
+      continue;
+    }
+    const h = l.match(ONSONG_HEADING);
+    // "Verse 1:" becomes "[Verse 1]", which the chord-sheet reader takes as a heading. A line under
+    // chords, or a long one, is words that end in a colon ("Behold the King of glory pass:").
+    const prev = [...body].reverse().find((x) => x.trim());
+    const heading = h && !isChord(h[1]) && !(prev && isChordLine(prev)) && (kindOf(h[1]) !== "other" || h[1].split(/\s+/).length <= 3);
+    body.push(heading ? `[${h[1]}]` : l);
+  }
+  const d = assemble(blocksFromText(body.join("\n")), meta, "OnSong");
+  if (meta.flow) {
+    const tokens = meta.flow.split(/[\s,]+/).filter((t) => t && !/^x?\d+x?$/i.test(t));
+    const order = tokens.map((t) => flowSection(d.sections, t)?.id);
+    if (order.length && order.every(Boolean)) d.order = order as string[];
+  }
+  return d;
+}
+
 /** Plain lyrics (LRCLIB): stanzas become sections, and a stanza that repeats is the chorus. */
 export function parseLyrics(text: string, meta: Meta): Draft {
   let blocks = blocksFromText(text);
