@@ -11,7 +11,7 @@ Press **Add a song** at the bottom of the song list.
 - **Paste:** paste a chord sheet (chords on the line above the words) or ChordPro, then press **Read it**.
 - **Type it in:** give the title (and the artist, if you like) and press **Start the song**. It opens empty in edit mode with Verse 1, ready for **Add a line**. The tempo is looked up as for other songs.
 
-With **Tidy with Claude** ticked, Claude then cleans up what was read: it takes out what isn't the song (site names, ads, tab notes, copyright lines), names the sections and folds repeats. This takes up to half a minute and needs Claude Code installed on this Mac. To skip the wait, press **Add without tidying**. The chords stay where the page had them; if Claude's version has fewer, a note says so. Untick it to keep the song exactly as read.
+With **Tidy with Claude** ticked, Claude then cleans up what was read: it takes out what isn't the song (site names, ads, tab notes, copyright lines), names the sections and folds repeats. This takes up to half a minute and needs Claude Code installed on this Mac. To skip the wait, press **Add without tidying**. The chords stay where the page had them; if Claude's version has fewer, a note says so. Untick it to keep the song exactly as read. On a tablet it's off and can't be ticked: tidying needs the Mac.
 
 Before adding, check the title, artist, key and tempo. **Show the sheet** shows the whole song. The tempo is looked up on SongBPM (or Deezer) when the source has none; if you add the song before it's found, it's set on the song when it is. These often count slow songs at double time: if it feels twice as fast as the recording, press **Halve**.
 

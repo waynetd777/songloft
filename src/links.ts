@@ -5,6 +5,12 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 /** Whether this is the Tauri app rather than the browser prototype. */
 export const inApp = () => "__TAURI_INTERNALS__" in window;
 
+/** Whether this is the app on a tablet (Android, or an iPad, which calls itself a Mac but has touch). */
+export const onTablet = () => inApp() && (/Android/.test(navigator.userAgent) || "ontouchend" in document);
+
+/** Tidying runs the Claude CLI, which only the Mac has. */
+export const canTidy = () => !onTablet();
+
 /** On the Mac, the Music app opens Apple Music's links given as music://. */
 const isMac = () => /Macintosh/.test(navigator.userAgent) && !("ontouchend" in document);
 

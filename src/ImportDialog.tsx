@@ -2,6 +2,7 @@
 // Whatever comes in is read by code (which places the chords exactly), then tidied by Claude (junk out,
 // sections named, repeats folded), and shown before it's added, with the tempo looked up if none was given.
 import { useRef, useState } from "react";
+import { canTidy } from "./links";
 import { fetchPage, lookUpTempo, readOnSongBackup, searchLyrics, searchSongs, tidySong, type LyricsHit, type SongHit } from "./api";
 import { pageText, parseChordPro, parseLyrics, parseOnSong, parsePage, parseText, toChordPro, type Draft } from "./parse";
 import { fromBackup, type FromBackup } from "./onsong";
@@ -72,7 +73,7 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
   const [error, setError] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [source, setSource] = useState("");
-  const [tidyOn, setTidyOn] = useState(true);
+  const [tidyOn, setTidyOn] = useState(canTidy());
   const [tidyNote, setTidyNote] = useState("");
   const [tempoNote, setTempoNote] = useState("");
   const [backup, setBackup] = useState<(FromBackup & { file: string }) | null>(null);
@@ -445,9 +446,12 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
           </form>
         )}
         {!draft && !backup && tab !== "blank" && (
-          <label className="check">
-            <input type="checkbox" checked={tidyOn} onChange={(e) => setTidyOn(e.target.checked)} />
-            Tidy with Claude: take out ads and notes, name the sections, and mark the repeats
+          <label className={`check${canTidy() ? "" : " off"}`}>
+            <input type="checkbox" checked={tidyOn} disabled={!canTidy()} onChange={(e) => setTidyOn(e.target.checked)} />
+            <span>
+              Tidy with Claude: take out ads and notes, name the sections, and mark the repeats
+              {!canTidy() && " (on the Mac only)"}
+            </span>
           </label>
         )}
         {busy && (

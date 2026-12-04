@@ -1444,6 +1444,10 @@ body.reordering * {
   color: var(--mute);
   cursor: pointer;
 }
+.check.off {
+  opacity: 0.55;
+  cursor: default;
+}
 .check input {
   width: 17px;
   height: 17px;
