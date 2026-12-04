@@ -42,7 +42,7 @@ Type the beats per minute in **Tempo**, or use − and + to nudge it. **Tap** al
 Press **Play** (or the space bar) to play from the section you've chosen. The screen goes full screen, and everything but the key, the beat and **Stop** is put away. The words stay the size you chose with A− and A+.
 
 - **Count-in on** counts two bars in before the song starts: each bar's beats are numbered in the dots as they go by. Turn it off to start on the song's first beat.
-- **Sound** and **Count-in** stay as you set them from song to song.
+- **Sound**, **Count-in** and the size of the words (A− and A+) stay as you set them from song to song.
 - The chord being played is lit, the line being played is brighter, and the sheet scrolls to keep it in view.
 - The strip at the top shows where you are, which bar of the section, and the next stop (or Last, on the last one).
 - Each chord lasts a bar unless you've given it another length (see Edit the chords and words), and a line of words with no chords lasts two bars.
@@ -119,7 +119,7 @@ Press the **More** button (the three dots) and choose **Delete song**. It goes a
 - `Space`: play or stop.
 - `F`: full screen to read, without playing; again to leave.
 - `[` and `]`: the key down or up a semitone.
-- `⌘+` and `⌘−`: bigger or smaller words; `⌘0` puts them back to the usual size.
+- `⌘+` and `⌘−`: bigger or smaller words, for every song; `⌘0` puts them back to the usual size.
 - Up and down arrows, or `Page Up` and `Page Down`: the previous or next section.
 - `/` or `⌘K`: search your songs.
 - `⌘Z` and `⇧⌘Z`: undo and redo.

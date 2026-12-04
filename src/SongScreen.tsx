@@ -31,6 +31,9 @@ type Props = {
   onClick: (on: boolean) => void;
   countIn: boolean;
   onCountIn: (on: boolean) => void;
+  /** The words' size, the same for every song. */
+  size: number;
+  onSize: React.Dispatch<React.SetStateAction<number>>;
 };
 
 const MIN_BPM = 30;
@@ -38,9 +41,9 @@ const MAX_BPM = 300;
 // Bars counted in before the song, when the count-in is on.
 const COUNT_IN_BARS = 2;
 /** The words' size in pixels: A− and A+ (or ⌘− and ⌘+) step it by 2. */
-const DEFAULT_SIZE = 25;
-const MIN_SIZE = 16;
-const MAX_SIZE = 44;
+export const DEFAULT_SIZE = 25;
+export const MIN_SIZE = 16;
+export const MAX_SIZE = 44;
 
 export function SongScreen({
   song,
@@ -58,6 +61,8 @@ export function SongScreen({
   onClick,
   countIn,
   onCountIn,
+  size,
+  onSize: setSize,
 }: Props) {
   const [current, setCurrent] = useState(0);
   const [playing, setPlaying] = useState(arrive === "play");
@@ -69,7 +74,6 @@ export function SongScreen({
   readingRef.current = reading;
   // A song with no words yet (just started) opens ready to type them.
   const [editing, setEditing] = useState(() => song.sections.every((s) => !s.lines.length));
-  const [size, setSize] = useState(DEFAULT_SIZE);
   const [taps, setTaps] = useState<number[]>([]);
   const [addAt, setAddAt] = useState<{ x: number; y: number; n: number } | null>(null);
   const [more, setMore] = useState<{ x: number; y: number } | null>(null);
@@ -238,7 +242,7 @@ export function SongScreen({
     };
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
-  }, [song.order.length, toggle, shiftKey, read, leave]);
+  }, [song.order.length, toggle, shiftKey, read, leave, setSize]);
 
   const minor = parseKey(song.key)?.minor ?? false;
   const played = transposeKey(song.key, song.transpose);

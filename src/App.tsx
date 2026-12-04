@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { HelpTray } from "./Help";
 import { ImportDialog } from "./ImportDialog";
 import { SetsScreen } from "./SetsScreen";
-import { SongScreen } from "./SongScreen";
+import { DEFAULT_SIZE, MAX_SIZE, MIN_SIZE, SongScreen } from "./SongScreen";
 import { transposeKey } from "./chords";
 import { useLibrary } from "./store";
 import { dayName, setTitle } from "./sets";
@@ -43,10 +43,16 @@ export function App() {
   // The beat's click and the bar counted in: kept from song to song, so a set plays the same throughout.
   const [click, setClick] = useState(() => localStorage.getItem("songloft.click") === "on");
   const [countIn, setCountIn] = useState(() => localStorage.getItem("songloft.countin") !== "off");
+  // The words' size, for every song: set once for the screen it's read from.
+  const [size, setSize] = useState(() => {
+    const n = Number(localStorage.getItem("songloft.size"));
+    return n >= MIN_SIZE && n <= MAX_SIZE ? n : DEFAULT_SIZE;
+  });
   useEffect(() => {
     localStorage.setItem("songloft.click", click ? "on" : "off");
     localStorage.setItem("songloft.countin", countIn ? "on" : "off");
-  }, [click, countIn]);
+    localStorage.setItem("songloft.size", String(size));
+  }, [click, countIn, size]);
   const [help, setHelp] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const songsRef = useRef(songs);
@@ -286,6 +292,8 @@ export function App() {
           onClick={setClick}
           countIn={countIn}
           onCountIn={setCountIn}
+          size={size}
+          onSize={setSize}
         />
       ) : (
         <main className="main">
