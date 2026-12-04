@@ -611,7 +611,8 @@ function ChordPopover({
               key={n}
               aria-pressed={beats === n}
               className={beats === n ? "on" : ""}
-              onClick={() => setBeats(n)}
+              // a chord already there takes its new length at once; a new one when it's added
+              onClick={() => (pop.id && value.trim() ? onSave(value, n) : setBeats(n))}
               data-tip={n === bar ? "A bar" : n === bar * 2 ? "Two bars" : `${n} beat${n === 1 ? "" : "s"}`}
             >
               {n === bar ? "Bar" : n === bar * 2 ? "2 bars" : n}
