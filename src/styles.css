@@ -835,6 +835,17 @@ textarea {
   color: var(--danger);
   background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
+/* rows you drag to reorder are picked up, not selected as text */
+.set-item {
+  user-select: none;
+  -webkit-user-select: none;
+}
+body.reordering,
+body.reordering * {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grabbing;
+}
 .sheet.dragging,
 .sheet.dragging * {
   user-select: none;

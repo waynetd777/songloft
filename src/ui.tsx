@@ -421,6 +421,14 @@ export function ReorderList<T extends { id: string }>({
   const dragged = useRef(false);
   const shown = [...items];
   if (drag?.moved) shown.splice(drag.to, 0, shown.splice(drag.from, 1)[0]);
+  // While a row is being dragged, nothing on the page is selected by the sweep of the pointer.
+  const moving = !!drag?.moved;
+  useEffect(() => {
+    if (!moving) return;
+    window.getSelection()?.removeAllRanges();
+    document.body.classList.add("reordering");
+    return () => document.body.classList.remove("reordering");
+  }, [moving]);
   return (
     <div className={className}>
       {shown.map((it) => {
