@@ -80,7 +80,20 @@ export function SongScreen({
   const [scroll, setScroll] = useState<Scroll | null>(null);
   const scrollRef = useRef(scroll);
   scrollRef.current = scroll;
-  const toggleScroll = useCallback(() => setScroll((s) => (s ? { ...s, running: !s.running } : { running: true, speed: 1 })), []);
+  // Starting to scroll counts two bars in first, when Count-in is on, as Play does; pausing and going on doesn't.
+  const [leadIn, setLeadIn] = useState(false);
+  const leadInRef = useRef(leadIn);
+  leadInRef.current = leadIn;
+  const toggleScroll = useCallback(() => {
+    if (leadInRef.current) {
+      // Space or Scroll during the count-in calls it off, paused at the start.
+      setLeadIn(false);
+      return setScroll((s) => s && { ...s, running: false });
+    }
+    if (scrollRef.current) return setScroll((s) => s && { ...s, running: !s.running });
+    setScroll({ running: !countInRef.current, speed: 1 });
+    setLeadIn(countInRef.current);
+  }, []);
   const nudge = (by: number) =>
     setScroll((s) => s && { ...s, speed: Math.round(Math.min(MAX_SPEED, Math.max(MIN_SPEED, s.speed + by)) * 100) / 100 });
   // A song with no words yet (just started) opens ready to type them.
@@ -98,6 +111,14 @@ export function SongScreen({
   const [startBeat, setStartBeat] = useState(0);
   const count = useMetronome(song.bpm, song.beats, playing, click);
   const beat = count < 0 ? -1 : count % song.beats;
+  // The count-in before scrolling: its own beat (and click, if Sound is on), at the scrolling's pace.
+  const leadCount = useMetronome(song.bpm && song.bpm * (scroll?.speed ?? 1), song.beats, leadIn, click);
+  const leadBeat = leadCount < 0 ? -1 : leadCount % song.beats;
+  useEffect(() => {
+    if (!leadIn || leadCount < COUNT_IN_BARS * song.beats) return;
+    setLeadIn(false);
+    setScroll((s) => s && { ...s, running: true });
+  }, [leadIn, leadCount, song.beats]);
 
   // Where the song is: two bars of count-in (if it's on), then each chord takes its bar.
   const moments = useMemo(() => timeline(song), [song]);
@@ -126,6 +147,7 @@ export function SongScreen({
     setEditing(false);
     setWaiting(false);
     setScroll(null);
+    setLeadIn(false);
     setPlaying(true);
     // Full screen while playing. The Tauri app will use the window's own full screen instead.
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
@@ -144,6 +166,7 @@ export function SongScreen({
   const leave = useCallback(() => {
     setReading(false);
     setScroll(null);
+    setLeadIn(false);
     setPlaying(false);
     setWaiting(false);
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
@@ -160,6 +183,7 @@ export function SongScreen({
       setWaiting(false);
       setReading(false);
       setScroll(null);
+      setLeadIn(false);
     };
     document.addEventListener("fullscreenchange", left);
     return () => document.removeEventListener("fullscreenchange", left);
@@ -274,13 +298,17 @@ export function SongScreen({
     if (bpm) setBpm(bpm);
   };
 
-  const status = counting
-    ? beat < 0
+  const status = leadIn
+    ? leadBeat < 0
       ? "Count-in"
-      : `Count-in, beat ${beat + 1}`
-    : now
-      ? song.sections.find((x) => x.id === song.order[now.order])?.label
-      : "";
+      : `Count-in, beat ${leadBeat + 1}`
+    : counting
+      ? beat < 0
+        ? "Count-in"
+        : `Count-in, beat ${beat + 1}`
+      : now
+        ? song.sections.find((x) => x.id === song.order[now.order])?.label
+        : "";
 
   return (
     <main className={`main${playing ? " playing" : ""}${waiting ? " waiting" : ""}`}>
@@ -439,13 +467,16 @@ export function SongScreen({
             </button>
           )}
           {/* The beat dots only while playing or waiting to: stopped or just reading, the Time box already says the beats in a bar. */}
-          {(playing || waiting) && (
-            <div className={`beats${playing ? " live" : ""}`} aria-hidden="true">
-              {Array.from({ length: song.beats }, (_, i) => (
-                <i key={i} className={`${beat === i ? "on" : ""}${i === 0 ? " one" : ""}`}>
-                  {counting && i <= beat ? i + 1 : null}
-                </i>
-              ))}
+          {(playing || waiting || leadIn) && (
+            <div className={`beats${playing || leadIn ? " live" : ""}`} aria-hidden="true">
+              {Array.from({ length: song.beats }, (_, i) => {
+                const b = leadIn ? leadBeat : beat;
+                return (
+                  <i key={i} className={`${b === i ? "on" : ""}${i === 0 ? " one" : ""}`}>
+                    {(counting || leadIn) && i <= b ? i + 1 : null}
+                  </i>
+                );
+              })}
             </div>
           )}
           <span className="sr-only" role="status">
@@ -548,6 +579,10 @@ export function SongScreen({
               aria-pressed={countIn}
               data-tip={countIn ? "Start on the song's first beat, with no count-in" : "Count two bars in before the song starts"}
             >
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="ico">
+                <path d="M5.6 2.5h4.8L13 13.5H3z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                <path d="M8 11L11.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
               Count-in {countIn ? "on" : "off"}
             </button>
           </div>
@@ -578,6 +613,11 @@ export function SongScreen({
               onClick={(e) => setListen(below(e.currentTarget))}
               data-tip="Find a recording to listen to"
             >
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="ico">
+                <path d="M3 10V8a5 5 0 0 1 10 0v2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                <rect x="2.2" y="9.2" width="3" height="4.6" rx="1.2" fill="currentColor" />
+                <rect x="10.8" y="9.2" width="3" height="4.6" rx="1.2" fill="currentColor" />
+              </svg>
               Listen
             </button>
             {listen && (

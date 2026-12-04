@@ -43,7 +43,7 @@ Press **Play** (or the space bar) to play from the section you've chosen. The sc
 
 - **Count-in on** counts two bars in before the song starts: each bar's beats are numbered in the dots as they go by. Turn it off to start on the song's first beat.
 - **Sound**, **Count-in** and the size of the words (A− and A+) stay as you set them from song to song.
-- The chord being played is lit, the line being played is brighter, and the sheet scrolls to keep it in view.
+- The chord being played is lit, the line being played is brighter, on a soft band, and the sheet scrolls to keep it in view.
 - The strip at the top shows where you are, which bar of the section, and the next stop (or Last, on the last one).
 - Each chord lasts a bar unless you've given it another length (see Edit the chords and words), and a line of words with no chords lasts two bars.
 - **Sound on** adds a click on every beat.
@@ -106,7 +106,7 @@ The line across the top is the song's order. Each stop on it is one time a secti
 
 Press **Full screen** beside **Play** (or `F`) to see just the words and chords, filling the screen, as when playing but without the beat. The arrows go from section to section. Press **Play** (or `Space`) to play from there; stopping comes back to reading. Press **×** at the top right, `F` or `Esc` to go back.
 
-- **Scroll** (in full screen) moves the words up smoothly at the song's pace, the speed Play would go, but with no beat, no count-in and no lit chord. Press **Scroll** or `Space` to pause and go on.
+- **Scroll** (in full screen) moves the words up smoothly at the song's pace, the speed Play would go, with the line you're on lit and no beat. With **Count-in on**, it counts two bars in first, in the dots (and clicks, if **Sound** is on). Press **Scroll** or `Space` to pause and go on.
 - **−** and **+** beside it make the scrolling slower or faster, 5% at a time, if the tempo's a little off.
 - Scroll the sheet yourself, or choose a section, and the scrolling carries on from there.
 - It needs the song's tempo; set one first if it has none.

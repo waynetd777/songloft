@@ -41,11 +41,12 @@ export function useAutoscroll(
   scroll: Scroll | null,
   onCurrent: (i: number) => void,
   onEnd: () => void,
+  onLine: (at: { order: number; line: number }) => void,
 ) {
   const on = scroll !== null;
   const state = useRef({ beat: 0, offset: 0, order: -1, handsOff: 0, adjusting: false });
-  const live = useRef({ scroll, song, current, onCurrent, onEnd });
-  live.current = { scroll, song, current, onCurrent, onEnd };
+  const live = useRef({ scroll, song, current, onCurrent, onEnd, onLine });
+  live.current = { scroll, song, current, onCurrent, onEnd, onLine };
 
   // A section chosen while scrolling (the arrows, or a station) is where the scroll goes on from.
   useEffect(() => {
@@ -78,6 +79,7 @@ export function useAutoscroll(
       return line.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
     };
 
+    let lineAt = -1;
     let last = performance.now();
     let frame = 0;
     const tick = (t: number) => {
@@ -90,6 +92,10 @@ export function useAutoscroll(
         return;
       }
       const here = stops[at.i];
+      if (at.i !== lineAt) {
+        lineAt = at.i;
+        live.current.onLine({ order: here.order, line: here.line });
+      }
       if (here.order !== st.order) {
         st.order = here.order;
         live.current.onCurrent(here.order);

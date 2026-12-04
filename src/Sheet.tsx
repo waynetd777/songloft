@@ -131,7 +131,10 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
     refocus.current = null;
   });
 
-  useAutoscroll(box, song, current, scroll, onCurrent, onScrollEnd);
+  // While scrolling, the line being read is lit as Play lights the line being played (without its chord).
+  const [readLine, setReadLine] = useState<{ order: number; line: number } | null>(null);
+  const reading = scroll ? readLine : null;
+  useAutoscroll(box, song, current, scroll, onCurrent, onScrollEnd, setReadLine);
   // A section chosen is brought into view, unless the sheet is following the song (playing or scrolling).
   const scrolling = useRef(false);
   scrolling.current = scroll !== null;
@@ -285,7 +288,7 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
   return (
     <div
       ref={box}
-      className={`sheet${editing ? " editing" : ""}${drag?.moved ? " dragging" : ""}${now ? " following" : ""}`}
+      className={`sheet${editing ? " editing" : ""}${drag?.moved ? " dragging" : ""}${now || reading ? " following" : ""}`}
       style={{ ["--lyric-size" as string]: `${lyricSize}px` }}
     >
       <div className="sheet-cols" style={{ columns }}>
@@ -352,7 +355,7 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                     />
                   ) : (
                     <div
-                      className={`line${now?.order === i && now.line === li ? " playing" : ""}${line.text.trim() ? "" : " bare"}`}
+                      className={`line${(now?.order === i && now.line === li) || (reading?.order === i && reading.line === li) ? " playing" : ""}${line.text.trim() ? "" : " bare"}`}
                       key={li}
                       data-section={s.id}
                       data-line={li}

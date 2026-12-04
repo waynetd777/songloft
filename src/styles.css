@@ -1594,6 +1594,10 @@ body.stage .song-head .by {
 }
 .sheet.following .line.playing {
   color: var(--text);
+  /* a soft band behind the line being played or read, so the eye finds it at a glance */
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--text) 7%, transparent);
+  border-radius: 6px;
 }
 .sheet.following .line.playing .chord:not(.playing) {
   color: var(--ink, var(--verse-ink));
