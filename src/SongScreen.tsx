@@ -37,6 +37,10 @@ const MIN_BPM = 30;
 const MAX_BPM = 300;
 // Bars counted in before the song, when the count-in is on.
 const COUNT_IN_BARS = 2;
+/** The words' size in pixels: A− and A+ (or ⌘− and ⌘+) step it by 2. */
+const DEFAULT_SIZE = 25;
+const MIN_SIZE = 16;
+const MAX_SIZE = 44;
 
 export function SongScreen({
   song,
@@ -65,7 +69,7 @@ export function SongScreen({
   readingRef.current = reading;
   // A song with no words yet (just started) opens ready to type them.
   const [editing, setEditing] = useState(() => song.sections.every((s) => !s.lines.length));
-  const [size, setSize] = useState(25);
+  const [size, setSize] = useState(DEFAULT_SIZE);
   const [taps, setTaps] = useState<number[]>([]);
   const [addAt, setAddAt] = useState<{ x: number; y: number; n: number } | null>(null);
   const [more, setMore] = useState<{ x: number; y: number } | null>(null);
@@ -195,6 +199,24 @@ export function SongScreen({
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
+      // ⌘+ and ⌘− make the words bigger and smaller (instead of zooming the whole page); ⌘0 puts them back.
+      if ((e.metaKey || e.ctrlKey) && !e.altKey) {
+        if (e.key === "=" || e.key === "+") {
+          e.preventDefault();
+          setSize((x) => Math.min(MAX_SIZE, x + 2));
+          return;
+        }
+        if (e.key === "-" || e.key === "_") {
+          e.preventDefault();
+          setSize((x) => Math.max(MIN_SIZE, x - 2));
+          return;
+        }
+        if (e.key === "0") {
+          e.preventDefault();
+          setSize(DEFAULT_SIZE);
+          return;
+        }
+      }
       if (t.closest("input, textarea, select, [contenteditable]")) return;
       if (e.key === " " && !t.closest("button")) {
         e.preventDefault();
@@ -478,10 +500,20 @@ export function SongScreen({
             Full screen
           </button>
           <span className="segmented" role="group" aria-label="Text size">
-            <button onClick={() => setSize((x) => Math.max(16, x - 2))} aria-label="Smaller words" data-tip="Smaller words">
+            <button
+              onClick={() => setSize((x) => Math.max(MIN_SIZE, x - 2))}
+              aria-label="Smaller words"
+              data-tip="Smaller words"
+              data-key="⌘−"
+            >
               A−
             </button>
-            <button onClick={() => setSize((x) => Math.min(44, x + 2))} aria-label="Larger words" data-tip="Larger words">
+            <button
+              onClick={() => setSize((x) => Math.min(MAX_SIZE, x + 2))}
+              aria-label="Larger words"
+              data-tip="Larger words"
+              data-key="⌘+"
+            >
               A+
             </button>
           </span>

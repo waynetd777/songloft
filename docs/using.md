@@ -119,6 +119,7 @@ Press the **More** button (the three dots) and choose **Delete song**. It goes a
 - `Space`: play or stop.
 - `F`: full screen to read, without playing; again to leave.
 - `[` and `]`: the key down or up a semitone.
+- `⌘+` and `⌘−`: bigger or smaller words; `⌘0` puts them back to the usual size.
 - Up and down arrows, or `Page Up` and `Page Down`: the previous or next section.
 - `/` or `⌘K`: search your songs.
 - `⌘Z` and `⇧⌘Z`: undo and redo.
