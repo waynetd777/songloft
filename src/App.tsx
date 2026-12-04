@@ -7,7 +7,8 @@ import { transposeKey } from "./chords";
 import { useLibrary } from "./store";
 import { useTempoFinder } from "./tempos";
 import { dayName, setTitle } from "./sets";
-import { ReorderList, SearchInput, Toast } from "./ui";
+import { Menu, ReorderList, SearchInput, Toast, useConfirm } from "./ui";
+import { download, makeBackup, readBackup } from "./share";
 import type { Song } from "./song";
 import type { Follow } from "./Sheet";
 
@@ -43,6 +44,7 @@ export function App() {
     add,
     addMany,
     setTempos,
+    replaceAll,
     saveFailed,
     update,
     remove,
@@ -57,6 +59,43 @@ export function App() {
   } = useLibrary();
   const set = useMemo(() => current?.songs ?? [], [current]);
   const tempos = useTempoFinder(setTempos);
+  const confirm = useConfirm();
+  const [libMenu, setLibMenu] = useState<{ x: number; y: number } | null>(null);
+  const restoreInput = useRef<HTMLInputElement>(null);
+  const [said, setSaid] = useState<{ text: string; n: number } | null>(null);
+  const say = (text: string) => {
+    clearNotice();
+    setSaid((s) => ({ text, n: (s?.n ?? 0) + 1 }));
+  };
+  const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+  const backUp = () => {
+    const day = new Date().toISOString().slice(0, 10);
+    download(`Songloft ${day}.songloft`, JSON.stringify(makeBackup(songs, sets, current?.id ?? null)), "application/json");
+    say(`Backed up: ${plural(songs.length, "song")} and ${plural(sets.length, "set")}, in your Downloads`);
+  };
+  const restore = async (file: File) => {
+    try {
+      const b = readBackup(await file.text());
+      const saved = b.saved ? new Date(b.saved).toLocaleString(undefined, { dateStyle: "long", timeStyle: "short" }) : "at an unknown time";
+      const yes = await confirm({
+        title: "Restore from this backup?",
+        body: (
+          <p>
+            {file.name} has {plural(b.songs.length, "song")} and {plural(b.sets.length, "set")}, saved {saved}. It replaces your library now
+            ({plural(songs.length, "song")} and {plural(sets.length, "set")}). Undo brings yours back.
+          </p>
+        ),
+        ok: "Restore",
+        danger: true,
+      });
+      if (!yes) return;
+      replaceAll(b.songs, b.sets, b.current, `Restored ${plural(b.songs.length, "song")} and ${plural(b.sets.length, "set")}`);
+      // The song on screen stays, if the backup has it.
+      setOpenId(open && b.songs.some((s) => s.id === open.id) ? open.id : null);
+    } catch (e) {
+      say(e instanceof Error ? e.message : String(e));
+    }
+  };
   const noTempo = songs.filter((s) => !s.bpm);
   const [view, setView] = useState<"song" | "sets">("song");
   // How the song being opened arrives: started at once, or waiting on the stage (the set's next song).
@@ -312,6 +351,45 @@ export function App() {
           <button className="btn wide" onClick={() => setImporting(true)}>
             Add a song
           </button>
+          <button
+            className="icon-btn"
+            aria-label="Library"
+            aria-haspopup="menu"
+            data-tip="Back up or restore the library"
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              setLibMenu({ x: r.right - 230, y: r.top - 8 });
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="5" cy="12" r="2" fill="currentColor" />
+              <circle cx="12" cy="12" r="2" fill="currentColor" />
+              <circle cx="19" cy="12" r="2" fill="currentColor" />
+            </svg>
+          </button>
+          <input
+            ref={restoreInput}
+            type="file"
+            accept=".songloft,application/json"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f) void restore(f);
+            }}
+          />
+          {libMenu && (
+            <Menu
+              x={libMenu.x}
+              y={libMenu.y}
+              label="Library"
+              onClose={() => setLibMenu(null)}
+              items={[
+                { label: "Back up the library", onSelect: backUp },
+                { label: "Restore from a backup…", onSelect: () => restoreInput.current?.click() },
+              ]}
+            />
+          )}
         </div>
       </aside>
       {view === "sets" ? (
@@ -329,6 +407,7 @@ export function App() {
       ) : open ? (
         <SongScreen
           key={open.id}
+          say={say}
           song={open}
           onChange={update}
           onDelete={() => remove(open.id)}
@@ -366,6 +445,7 @@ export function App() {
         </main>
       )}
       {help && <HelpTray onClose={() => setHelp(false)} />}
+      {said && !notice && <Toast key={said.n} n={said.n} text={said.text} onDone={() => setSaid(null)} />}
       {saveFailed && (
         <div className="save-failed" role="alert">
           <strong>Your changes aren't saved.</strong> This browser's storage is full. Undo the last change (⌘Z), or delete songs you don't

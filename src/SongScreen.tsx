@@ -7,8 +7,11 @@ import { Sheet, type Follow } from "./Sheet";
 import type { Song } from "./song";
 import { momentAt, startOf, timeline } from "./timeline";
 import { below, Menu, TextInput } from "./ui";
+import { download, fileName, songAsChordPro, songAsText } from "./share";
 
 type Props = {
+  /** Says briefly, at the bottom, what just happened ("Copied"). */
+  say: (text: string) => void;
   song: Song;
   onChange: (song: Song, label?: string, announce?: boolean) => void;
   onDelete: () => void;
@@ -53,6 +56,7 @@ export function SongScreen({
   song,
   onChange,
   onDelete,
+  say,
   menuButton,
   actions,
   inSet,
@@ -84,6 +88,19 @@ export function SongScreen({
   const [addAt, setAddAt] = useState<{ x: number; y: number; n: number } | null>(null);
   const [more, setMore] = useState<{ x: number; y: number } | null>(null);
   const [noting, setNoting] = useState(false);
+  const chordProFile = () => new File([songAsChordPro(song)], `${fileName(song.title)}.cho`, { type: "text/plain" });
+  // The device's own share sheet, where the browser has one for files (Safari does; the app will).
+  const canShareFile = () => typeof navigator.canShare === "function" && navigator.canShare({ files: [chordProFile()] });
+  const copyText = () =>
+    navigator.clipboard.writeText(songAsText(song)).then(
+      () => say("Copied: chords over the words, in the key you play it in"),
+      () => say("It couldn't be copied"),
+    );
+  const saveChordPro = () => {
+    download(`${fileName(song.title)}.cho`, songAsChordPro(song), "text/plain");
+    say("Saved as ChordPro, in your Downloads");
+  };
+  const shareFile = () => navigator.share({ title: song.title, files: [chordProFile()] }).catch(() => null);
   const [listen, setListen] = useState<{ x: number; y: number } | null>(null);
   // A recording to listen to: a search for the title and artist, opened outside Songloft.
   const listenTo = (where: "apple" | "youtube") => {
@@ -625,6 +642,11 @@ export function SongScreen({
                   onSelect: onToggleSet,
                 },
                 { label: song.note ? "Change the note" : "Add a note", onSelect: () => setNoting(true) },
+                { separator: true },
+                { heading: "Share the song" },
+                { label: "Copy as text", onSelect: () => void copyText() },
+                { label: "Save as ChordPro file", onSelect: saveChordPro },
+                ...(canShareFile() ? [{ label: "Share…", onSelect: () => void shareFile() }] : []),
                 { separator: true },
                 { label: "Delete song", danger: true, onSelect: onDelete },
               ]}

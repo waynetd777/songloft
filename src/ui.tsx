@@ -219,7 +219,8 @@ export function below(el: Element): { x: number; y: number } {
 
 /** A short message at the bottom of the window, with Undo, for a change made by a slip of the finger
  *  as easily as on purpose. It goes after a few seconds. */
-export function Toast({ text, n, onUndo, onDone }: { text: string; n: number; onUndo: () => void; onDone: () => void }) {
+/** A short message at the bottom: what just happened, with Undo when it can be undone. */
+export function Toast({ text, n, onUndo, onDone }: { text: string; n: number; onUndo?: () => void; onDone: () => void }) {
   const done = useRef(onDone);
   done.current = onDone;
   useEffect(() => {
@@ -229,9 +230,11 @@ export function Toast({ text, n, onUndo, onDone }: { text: string; n: number; on
   return (
     <div className="toast" role="status">
       <span>{text}</span>
-      <button className="btn small" onClick={onUndo} data-tip="Put it back" data-key="⌘Z">
-        Undo
-      </button>
+      {onUndo && (
+        <button className="btn small" onClick={onUndo} data-tip="Put it back" data-key="⌘Z">
+          Undo
+        </button>
+      )}
     </div>
   );
 }

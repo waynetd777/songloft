@@ -131,6 +131,23 @@ A note is for playing the song: who starts, a capo, a cue, the way you do the en
 
 Press **Listen** under the route map, then **Apple Music** or **YouTube**. It searches there for the song's title and artist, in a new tab; pick the recording you want to hear.
 
+## Share a song
+
+Press the **More** button (the three dots) on the song. Under **Share the song**:
+
+- **Copy as text** copies the song with the chords over the words, ready to paste into a message or an email.
+- **Save as ChordPro file** saves it as a `.cho` file, in your Downloads, that OnSong and most other chord apps open.
+- **Share…**, where your browser can, opens the device's share sheet with that file, for Messages, Mail or AirDrop.
+
+It's shared in the key you play it in, with every section written out in the order it's played, and the song's note at the top.
+
+## Back up and restore your library
+
+Press the three dots beside **Add a song**.
+
+- **Back up the library** saves every song, set and note to one `.songloft` file, in your Downloads, named with today's date. Keep it somewhere safe, like iCloud Drive.
+- **Restore from a backup…** reads a `.songloft` file and, once you've said yes, replaces your library and sets with what's in it. Press **Undo** (or ⌘Z) straight after to have yours back.
+
 ## Delete a song
 
 Press the **More** button (the three dots) and choose **Delete song**. It goes at once; press **Undo** on the notice, or ⌘Z, to bring it back.

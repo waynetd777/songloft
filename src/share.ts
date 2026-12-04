@@ -1,0 +1,134 @@
+// Getting songs out: one song shared with someone (as text, or as ChordPro that OnSong and other chord
+// apps read), and the whole library backed up to one file and restored from it.
+import { transposeChord, transposeKey } from "./chords";
+import type { Setlist } from "./sets";
+import type { Line, Section, Song } from "./song";
+
+/** The song as it's played: its chords and key moved to the key chosen, so the team plays it there. */
+export function asPlayed(song: Song): Song {
+  if (!song.transpose) return song;
+  const t = (c: string) => transposeChord(c, song.transpose, song.key);
+  return {
+    ...song,
+    key: transposeKey(song.key, song.transpose),
+    transpose: 0,
+    sections: song.sections.map((s) => ({
+      ...s,
+      lines: s.lines.map((l) => ({ ...l, chords: l.chords.map((c) => ({ ...c, chord: t(c.chord) })) })),
+    })),
+  };
+}
+
+/** Each section in playing order, written out every time it's played: other apps don't know Songloft's repeats. */
+function played(song: Song): Section[] {
+  return song.order.map((id) => song.sections.find((s) => s.id === id)).filter((s): s is Section => !!s);
+}
+
+const facts = (song: Song) =>
+  [`Key: ${song.key}`, song.bpm ? `Tempo: ${song.bpm}` : "", song.beats !== 4 ? `Time: ${song.beats}/4` : ""].filter(Boolean);
+
+/** ChordPro, with the chords inline ("[G]Amazing [G7]grace"). The note goes in as comments at the top. */
+export function songAsChordPro(original: Song): string {
+  const song = asPlayed(original);
+  const out = [`{title: ${song.title}}`];
+  if (song.artist) out.push(`{artist: ${song.artist}}`);
+  out.push(`{key: ${song.key}}`);
+  if (song.bpm) out.push(`{tempo: ${song.bpm}}`);
+  if (song.beats !== 4) out.push(`{time: ${song.beats}/4}`);
+  for (const l of song.note?.split("\n") ?? []) if (l.trim()) out.push(`{comment: ${l.trim()}}`);
+  for (const s of played(song)) {
+    out.push("");
+    const env = s.kind === "verse" || s.kind === "chorus" || s.kind === "bridge" ? s.kind : null;
+    out.push(env ? `{start_of_${env}: ${s.label}}` : `{comment: ${s.label}}`);
+    for (const l of s.lines) out.push(inline(l));
+    if (env) out.push(`{end_of_${env}}`);
+  }
+  return out.join("\n") + "\n";
+}
+
+export function inline(l: Line): string {
+  const chords = [...l.chords].sort((a, b) => a.at - b.at);
+  // A chord past the last letter (over a held note) is written after spaces to reach it.
+  const words = l.text.padEnd(Math.max(l.text.length, ...chords.map((c) => c.at)), " ");
+  let out = "";
+  let at = 0;
+  for (const c of chords) {
+    out += words.slice(at, c.at) + `[${c.chord}]`;
+    at = c.at;
+  }
+  return (out + words.slice(at)).replace(/\s+$/, "");
+}
+
+/** Chords over the words, in a fixed-width font's columns, as a message or a printed sheet has them. */
+export function songAsText(original: Song): string {
+  const song = asPlayed(original);
+  const out = [song.title];
+  if (song.artist) out.push(song.artist);
+  out.push(facts(song).join(" · "));
+  if (song.note) out.push("", ...song.note.split("\n").map((l) => `Note: ${l}`));
+  for (const s of played(song)) {
+    out.push("", `[${s.label}]`);
+    for (const l of s.lines) out.push(...overWords(l));
+  }
+  return out.join("\n") + "\n";
+}
+
+/** A line as two: the chords, each over its letter (pushed right if the one before is in the way), then the words. */
+export function overWords(l: Line): string[] {
+  if (!l.chords.length) return [l.text];
+  let chords = "";
+  for (const c of [...l.chords].sort((a, b) => a.at - b.at)) {
+    const at = Math.max(c.at, chords.length ? chords.length + 1 : 0);
+    chords = chords.padEnd(at, " ") + c.chord;
+  }
+  return l.text.trim() ? [chords, l.text] : [chords];
+}
+
+/** A file name from a title: what the Mac and the iPad allow, and short enough to read. */
+export const fileName = (title: string) =>
+  title
+    .replace(/[/\\:*?"<>|]+/g, "-")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 80) || "Song";
+
+// --- The library backed up ------------------------------------------------------------------------
+
+export type Backup = { songloft: 1; saved: string; songs: Song[]; sets: Setlist[]; current: string | null };
+
+export function makeBackup(songs: Song[], sets: Setlist[], current: string | null, now = new Date()): Backup {
+  return { songloft: 1, saved: now.toISOString(), songs, sets, current };
+}
+
+/** A backup read back, checked enough that a wrong file can't break the library. Throws, in words, if it isn't one. */
+export function readBackup(text: string): Backup {
+  let b: Partial<Backup>;
+  try {
+    b = JSON.parse(text) as Partial<Backup>;
+  } catch {
+    throw new Error("That isn't a Songloft backup: it can't be read.");
+  }
+  if (!b || b.songloft !== 1 || !Array.isArray(b.songs) || !Array.isArray(b.sets))
+    throw new Error("That isn't a Songloft backup. Choose a .songloft file made with Back up.");
+  const songOk = (s: Song) =>
+    s && typeof s.id === "string" && typeof s.title === "string" && Array.isArray(s.sections) && Array.isArray(s.order);
+  if (!b.songs.every(songOk)) throw new Error("That backup is damaged: some of its songs can't be read.");
+  const ids = new Set(b.songs.map((s) => s.id));
+  const sets = b.sets
+    .filter((s) => s && typeof s.id === "string" && typeof s.date === "string" && Array.isArray(s.songs))
+    .map((s) => ({ ...s, name: s.name ?? "", songs: s.songs.filter((id) => ids.has(id)) }));
+  const current = sets.some((s) => s.id === b.current) ? (b.current as string) : null;
+  return { songloft: 1, saved: typeof b.saved === "string" ? b.saved : "", songs: b.songs, sets, current };
+}
+
+/** Saves text as a file the browser downloads. The Tauri app will ask where, with the save dialog. */
+export function download(name: string, text: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

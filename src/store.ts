@@ -102,6 +102,11 @@ export function useLibrary() {
   }, []);
 
   const add = useCallback((song: Song) => change((s) => ({ ...s, songs: [...s.songs, song] }), "Song added"), [change]);
+  /** Everything replaced by a backup's songs and sets (Restore). One change: Undo brings the library back. */
+  const replaceAll = useCallback(
+    (songs: Song[], sets: Setlist[], current: string | null, label: string) => change((s) => ({ ...s, songs, sets, current }), label, true),
+    [change],
+  );
   /** Tempos found for songs that had none (Find tempos): one change, one Undo. A song given a tempo
    *  meanwhile keeps it. */
   const setTempos = useCallback(
@@ -222,6 +227,7 @@ export function useLibrary() {
     add,
     addMany,
     setTempos,
+    replaceAll,
     saveFailed,
     update,
     remove,
