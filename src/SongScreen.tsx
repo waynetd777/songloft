@@ -311,6 +311,24 @@ export function SongScreen({
               </button>
             </>
           )}
+          <button
+            className={`btn play${playing ? " stop" : ""}`}
+            disabled={!song.bpm}
+            onClick={toggle}
+            data-tip={
+              song.bpm ? (playing ? "Stop, and leave full screen" : "Play along, full screen, from this section") : "Set a tempo to play"
+            }
+            data-key={song.bpm ? "Space" : undefined}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              {playing ? (
+                <rect x="3.5" y="3.5" width="9" height="9" rx="1.5" fill="currentColor" />
+              ) : (
+                <path d="M5 3.2v9.6L13 8z" fill="currentColor" />
+              )}
+            </svg>
+            {playing ? "Stop" : "Play"}
+          </button>
           <div
             className={`beats${playing ? " live" : ""}`}
             aria-hidden="true"
@@ -331,24 +349,6 @@ export function SongScreen({
           <span className="sr-only" role="status">
             {status}
           </span>
-          <button
-            className={`btn play${playing ? " stop" : ""}`}
-            disabled={!song.bpm}
-            onClick={toggle}
-            data-tip={
-              song.bpm ? (playing ? "Stop, and leave full screen" : "Play along, full screen, from this section") : "Set a tempo to play"
-            }
-            data-key={song.bpm ? "Space" : undefined}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              {playing ? (
-                <rect x="3.5" y="3.5" width="9" height="9" rx="1.5" fill="currentColor" />
-              ) : (
-                <path d="M5 3.2v9.6L13 8z" fill="currentColor" />
-              )}
-            </svg>
-            {playing ? "Stop" : "Play"}
-          </button>
           {waiting && (
             <button className="btn ghost next-song" onClick={stop} data-tip="Leave full screen; the set stays in the song list">
               Leave
