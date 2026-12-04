@@ -17,7 +17,12 @@ const isMac = () => /Macintosh/.test(navigator.userAgent) && !("ontouchend" in d
 /** The Android app's own bridge (MainActivity.kt), for what a link can't do. */
 declare global {
   interface Window {
-    SongloftAndroid?: { mediaSearch(pkg: string, query: string): boolean };
+    SongloftAndroid?: {
+      mediaSearch(pkg: string, query: string): boolean;
+      keepAwake(on: boolean): void;
+      lightBars(light: boolean): void;
+    };
+    songloftBack?: () => boolean;
   }
 }
 

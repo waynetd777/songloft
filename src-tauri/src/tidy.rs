@@ -7,6 +7,8 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
+// read only on the Mac
+#[cfg_attr(mobile, allow(dead_code))]
 pub struct TidyInput {
     chordpro: String,
     page_text: Option<String>,
@@ -16,6 +18,7 @@ pub struct TidyInput {
 }
 
 #[derive(Serialize)]
+#[cfg_attr(mobile, allow(dead_code))]
 pub struct Tidied {
     chordpro: String,
     model: String,

@@ -6,7 +6,7 @@ Songloft starts as a browser prototype (`make dev`), so the song screen can be t
 
 | What | Where | Replaced by |
 | --- | --- | --- |
-| The dev server's fetch proxy | `server/proxy.ts`, the `fetchProxy` plugin in `vite.config.ts` | **Done (2026-12-05):** `src-tauri/src/web.rs`, commands `src/api.ts` calls in the app (same calls, same private-address checks, redirects checked hop by hop). The routes stay for the browser prototype until it goes |
+| The dev server's fetch proxy | `server/proxy.ts`, the `fetchProxy` plugin in `vite.config.ts` | **Done (2026-12-05):** `src-tauri/src/web.rs`, commands `src/api.ts` calls in the app (same calls, same private-address checks, redirects checked hop by hop). Its search asks Brave first (resolving each result's redirect page) and DuckDuckGo only if that fails, since some networks can't reach DuckDuckGo; the dev server still asks DuckDuckGo only. The routes stay for the browser prototype until it goes |
 | `fetch("/api/…")` calls | `src/api.ts` | `invoke()` of those commands; keep the function names so callers don't change |
 | The library and the sets in `localStorage` | `src/store.ts` (`load`, `loadSets`, the `useEffect` that saves; `songloft.sets.v1`, `songloft.sets.current`, and the old `songloft.set.v1` read once to carry today's set over) | The library and sets kept on the Mac by the Rust side, with backups, synced to tablets (which set is in use may be per device) |
 | Other `localStorage` keys | `songloft.open`, `songloft.theme`, `songloft.click`, `songloft.countin`, `songloft.size`, `songloft.follow`, `songloft.route` in `src/App.tsx`; `songloft.hint.route` in `src/RouteMap.tsx` | The app's settings store |

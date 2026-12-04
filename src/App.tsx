@@ -11,6 +11,7 @@ import { dayName, setTitle } from "./sets";
 import { Menu, ReorderList, SearchInput, Toast, useConfirm } from "./ui";
 import { download, makeBackup, readBackup } from "./share";
 import type { Song } from "./song";
+import { barsFor } from "./device";
 import type { Follow } from "./Sheet";
 
 type Theme = "dark" | "light";
@@ -151,6 +152,7 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    barsFor(theme);
     localStorage.setItem("songloft.theme", theme);
   }, [theme]);
   useEffect(() => {

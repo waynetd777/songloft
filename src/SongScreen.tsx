@@ -7,6 +7,7 @@ import { Sheet, type Follow } from "./Sheet";
 import type { Song } from "./song";
 import { momentAt, startOf, timeline } from "./timeline";
 import { appleMusicSearch, openLink } from "./links";
+import { keepAwake } from "./device";
 import { below, EditableText, Menu } from "./ui";
 import { download, fileName, songAsChordPro, songAsText } from "./share";
 
@@ -221,6 +222,12 @@ export function SongScreen({
       void lock?.release();
     };
   }, [stage]);
+  // The screen stays on while the song plays, waits to start, or is full screen: nobody touches a
+  // tablet on a music stand.
+  useEffect(() => {
+    keepAwake(stage);
+    return () => keepAwake(false);
+  }, [stage]);
   useEffect(() => {
     document.body.classList.toggle("stage", stage);
     return () => document.body.classList.remove("stage");
@@ -334,7 +341,13 @@ export function SongScreen({
   const onTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
     swipe.current =
-      e.touches.length === 1 && !editing && !playing && (e.target as Element).closest(".sheet")
+      e.touches.length === 1 &&
+      !editing &&
+      !playing &&
+      (e.target as Element).closest(".sheet") &&
+      // a stroke in from either edge is Android's Back gesture, not a song change
+      t.clientX > 24 &&
+      t.clientX < window.innerWidth - 24
         ? { x: t.clientX, y: t.clientY, t: e.timeStamp }
         : null;
   };

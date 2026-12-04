@@ -352,7 +352,7 @@ pub async fn look_up_tempo(title: String, artist: String) -> Res<Tempo> {
     })
 }
 
-// Finding chord pages: a DuckDuckGo search (its plain HTML page), keeping results from chord sites,
+// Finding chord pages: a web search (Brave, or DuckDuckGo's plain HTML page), keeping results from chord sites,
 // best first. The user picks one; the page is then fetched like a pasted link.
 
 /// Sites whose pages hold a chord sheet as text, roughly best first. Others still show, after these.
@@ -428,7 +428,7 @@ static SITE_WORDS: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)ultimate[- ]?guitar(\.com)?|worship ?chords|worship together|pnwchords|e-chords|psalmnote|chordie|cifra club|chords easy|guitaretab|reawaken hymns|essential worship",
     )
 });
-static SEPARATOR: LazyLock<Regex> = LazyLock::new(|| re(r"\s+[-|–—·]\s+"));
+static SEPARATOR: LazyLock<Regex> = LazyLock::new(|| re(r"\s+[-|–—·@]\s+"));
 static VERSION: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)^ver(sion)? ?\d+$"));
 static LABEL: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\s*\((chords?|acordes|tabs?|ver(sion)? ?\d+)\)"));
@@ -466,9 +466,120 @@ fn rank(site: &str) -> usize {
         .unwrap_or(CHORD_SITES.len())
 }
 
+/// A search result: its address (for Brave, its redirect page until resolved), site, title and snippet.
+struct Found {
+    url: String,
+    host: String,
+    title: String,
+    snippet: String,
+    cloaked: bool,
+}
+
+fn search_error(e: reqwest::Error) -> String {
+    if e.is_timeout() {
+        "The search took too long.".to_string()
+    } else {
+        err(e)
+    }
+}
+
+static BRAVE_LINK: LazyLock<Regex> = LazyLock::new(|| re(r#"<a href="([^"]+)""#));
+static BRAVE_TITLE: LazyLock<Regex> =
+    LazyLock::new(|| re(r#"(?s)class="title search-snippet-title[^"]*"[^>]*>(.*?)</div>"#));
+static BRAVE_SNIPPET: LazyLock<Regex> =
+    LazyLock::new(|| re(r#"(?s)class="content [^"]*"[^>]*>(.*?)</div>"#));
+static BRAVE_CITE: LazyLock<Regex> =
+    LazyLock::new(|| re(r#"(?s)<cite class="snippet-url[^"]*"[^>]*>(.*?)</cite>"#));
+static COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<!--.*?-->"));
+
+/// Brave Search's results page. Its links go through a redirect page (resolved by `resolve`); the
+/// site is the one it shows under each title.
+async fn brave(query: &str) -> Res<Vec<Found>> {
+    let mut url = Url::parse("https://search.brave.com/search").unwrap();
+    url.query_pairs_mut()
+        .append_pair("q", query)
+        .append_pair("source", "web");
+    let r = CLIENT
+        .get(url)
+        .header("User-Agent", BROWSER_UA)
+        .header("Accept", "text/html")
+        .send()
+        .await
+        .map_err(search_error)?;
+    if !r.status().is_success() {
+        return Err(format!(
+            "The search answered {}; try again in a minute.",
+            r.status().as_u16()
+        ));
+    }
+    let html = r.text().await.map_err(err)?;
+    let mut out = Vec::new();
+    for block in html.split(r#"data-type="web""#).skip(1) {
+        let (Some(link), Some(title), Some(cite)) = (
+            BRAVE_LINK.captures(block),
+            BRAVE_TITLE.captures(block),
+            BRAVE_CITE.captures(block),
+        ) else {
+            continue;
+        };
+        let href = link[1].replace("&amp;", "&");
+        let shown = decode(&COMMENT.replace_all(&cite[1], ""));
+        let host = shown
+            .trim_start_matches("https://")
+            .trim_start_matches("http://")
+            .split([' ', '›', '/'])
+            .next()
+            .unwrap_or("")
+            .trim_start_matches("www.")
+            .to_string();
+        if host.is_empty() {
+            continue;
+        }
+        let (url, cloaked) = if href.starts_with("http") {
+            (href, false)
+        } else if href.starts_with("/go/") {
+            (format!("https://search.brave.com{href}"), true)
+        } else {
+            continue;
+        };
+        let snippet = BRAVE_SNIPPET
+            .captures(block)
+            .map(|m| decode(&COMMENT.replace_all(&m[1], "")))
+            .unwrap_or_default();
+        out.push(Found {
+            url,
+            host,
+            title: decode(&COMMENT.replace_all(&title[1], "")),
+            snippet,
+            cloaked,
+        });
+    }
+    Ok(out)
+}
+
+static ANY_URL: LazyLock<Regex> = LazyLock::new(|| re(r#"https?://[^"'<>\s\\]+"#));
+
+/// A Brave result's real address: the first one on its redirect page on the site it showed.
+async fn resolve(f: &Found) -> Option<String> {
+    if !f.cloaked {
+        return Some(f.url.clone());
+    }
+    let r = CLIENT
+        .get(&f.url)
+        .header("User-Agent", BROWSER_UA)
+        .send()
+        .await
+        .ok()?;
+    let html = r.text().await.ok()?;
+    ANY_URL
+        .find_iter(&html)
+        .map(|m| m.as_str().replace("&amp;", "&"))
+        .find(|u| host_of(u).as_deref() == Some(f.host.as_str()))
+}
+
 /// A plain form POST to DuckDuckGo's HTML search, with a browser's user agent and few headers (more
 /// draw its bot check).
-async fn ddg(query: &str) -> Res<String> {
+async fn ddg(query: &str) -> Res<Vec<Found>> {
     let body = url::form_urlencoded::Serializer::new(String::new())
         .append_pair("q", query)
         .finish();
@@ -480,20 +591,45 @@ async fn ddg(query: &str) -> Res<String> {
         .body(body)
         .send()
         .await
-        .map_err(|e| {
-            if e.is_timeout() {
-                "The search took too long.".to_string()
-            } else {
-                err(e)
-            }
-        })?;
+        .map_err(search_error)?;
     if r.status().as_u16() != 200 {
         return Err(format!(
             "The search answered {}; try again in a minute.",
             r.status().as_u16()
         ));
     }
-    r.text().await.map_err(err)
+    let html = r.text().await.map_err(err)?;
+    let mut out = Vec::new();
+    for block in html.split(r#"<div class="result results_links"#).skip(1) {
+        let Some(a) = RESULT.captures(block) else {
+            continue;
+        };
+        let Some(url) = real_url(&a[1].replace("&amp;", "&")) else {
+            continue;
+        };
+        let Some(host) = host_of(&url) else { continue };
+        let snippet = SNIPPET
+            .captures(block)
+            .map(|m| decode(&m[1]))
+            .unwrap_or_default();
+        out.push(Found {
+            url,
+            host,
+            title: decode(&a[2]),
+            snippet,
+            cloaked: false,
+        });
+    }
+    Ok(out)
+}
+
+/// The web's results for a search: Brave's, or DuckDuckGo's when Brave fails or finds nothing (some
+/// networks can't reach DuckDuckGo at all).
+async fn web_search(query: &str) -> Res<Vec<Found>> {
+    match brave(query).await {
+        Ok(found) if !found.is_empty() => Ok(found),
+        first => ddg(query).await.map_err(|e| first.err().unwrap_or(e)),
+    }
 }
 
 fn host_of(url: &str) -> Option<String> {
@@ -503,15 +639,13 @@ fn host_of(url: &str) -> Option<String> {
         .map(|h| h.trim_start_matches("www.").to_string())
 }
 
-static RESULT_LINK: LazyLock<Regex> = LazyLock::new(|| re(r#"class="result__a" href="([^"]+)""#));
-
 /// The first search result on one site for a song: its address, or None.
 async fn first_on_site(query: &str, site: &str) -> Res<Option<String>> {
-    let html = ddg(&format!("{query} site:{site}")).await?;
-    Ok(RESULT_LINK
-        .captures_iter(&html)
-        .filter_map(|m| real_url(&m[1].replace("&amp;", "&")))
-        .find(|u| host_of(u).as_deref() == Some(site)))
+    let found = web_search(&format!("{query} site:{site}")).await?;
+    match found.iter().find(|f| f.host == site) {
+        Some(f) => Ok(resolve(f).await),
+        None => Ok(None),
+    }
 }
 
 static RESULT: LazyLock<Regex> =
@@ -530,34 +664,28 @@ pub async fn search_songs(q: String) -> Res<Vec<SongHit>> {
     if term.is_empty() {
         return Err("Type a song title to search for.".into());
     }
-    let html = ddg(&format!("{term} chords")).await?;
+    // Sites that never hold a sheet, and translated copies, are left out before any is resolved.
+    let found: Vec<Found> = web_search(&format!("{term} chords"))
+        .await?
+        .into_iter()
+        .filter(|f| !SKIP.iter().any(|s| f.host.contains(s)) && !TRANSLATED.is_match(&f.host))
+        .take(20)
+        .collect();
+    let urls = join_all(found.iter().map(resolve)).await;
     let mut hits: Vec<SongHit> = Vec::new();
-    for block in html.split(r#"<div class="result results_links"#).skip(1) {
-        let Some(a) = RESULT.captures(block) else {
-            continue;
-        };
-        let Some(url) = real_url(&a[1].replace("&amp;", "&")) else {
-            continue;
-        };
-        if hits.iter().any(|h| h.url == url) {
-            continue;
-        }
+    for (f, url) in found.into_iter().zip(urls) {
+        let Some(url) = url else { continue };
         let Some(host) = host_of(&url) else { continue };
-        if SKIP.iter().any(|s| host.contains(s)) || PDF.is_match(&url) {
+        if hits.iter().any(|h| h.url == url)
+            || PDF.is_match(&url)
+            || SKIP.iter().any(|s| host.contains(s))
+        {
             continue;
         }
         // Ultimate Guitar's paid "Pro" and "Official" versions aren't readable.
         if host.ends_with("ultimate-guitar.com") && !url.contains("/tab/") {
             continue;
         }
-        // Translated copies of a site hold the same sheet with foreign labels.
-        if TRANSLATED.is_match(&host) {
-            continue;
-        }
-        let snippet = SNIPPET
-            .captures(block)
-            .map(|m| decode(&m[1]))
-            .unwrap_or_default();
         let kind = if CHORDS_URL.is_match(&url) {
             "chords"
         } else if TAB_URL.is_match(&url) {
@@ -566,10 +694,10 @@ pub async fn search_songs(q: String) -> Res<Vec<SongHit>> {
             "page"
         };
         hits.push(SongHit {
-            title: clean_title(&decode(&a[2])),
+            title: clean_title(&f.title),
             url,
             site: host,
-            snippet,
+            snippet: f.snippet,
             kind,
         });
     }

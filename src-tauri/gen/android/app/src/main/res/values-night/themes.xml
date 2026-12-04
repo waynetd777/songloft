@@ -1,6 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Base application theme. The window is Graphite from the start, so no white frame shows before
+         the web view paints. -->
     <style name="Theme.songloft" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your theme here. -->
+        <item name="android:windowBackground">@color/ground</item>
     </style>
 </resources>

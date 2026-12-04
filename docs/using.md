@@ -124,6 +124,8 @@ The line across the top is the song's order. Each stop on it is one time a secti
 
 Press **Full screen** beside **Play** (or `F`) to see just the words and chords, filling the screen, as when playing but without the beat. The arrows go from section to section. Press **Play** (or `Space`) to play from there; stopping comes back to reading. Press **×** at the top right, `F` or `Esc` to go back.
 
+The screen stays on while a song plays, waits to start or is full screen, so a tablet on a stand doesn't dim. On an Android tablet, **Back** leaves full screen and closes the song list, a menu or a box, as `Esc` does.
+
 ## Add a note
 
 A note is for playing the song: who starts, a capo, a cue, the way you do the ending. It shows above the words, and stays there while playing.

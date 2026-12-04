@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Graphite's ground (the ground colour in src/styles.css): the window behind the web view before it paints. -->
+    <color name="ground">#121417</color>
+</resources>

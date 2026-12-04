@@ -2,14 +2,17 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./styles.css";
+import "./device";
 import { inApp } from "./links";
 import { DialogHost, Tips } from "./ui";
 
 // In the app, right-click gives the web view's own menu (Reload, and Inspect in a debug build) unless
-// stopped. The app's own menus (a route stop's) still open, and text fields keep Cut, Copy and Paste.
+// stopped. The app's own menus (a route stop's) still open, and text fields and selected words keep
+// Cut, Copy and Paste.
 if (inApp())
   document.addEventListener("contextmenu", (e) => {
-    if (!(e.target as Element).closest("input, textarea, [contenteditable]:not([contenteditable=false])")) e.preventDefault();
+    if (!(e.target as Element).closest("input, textarea, [contenteditable]:not([contenteditable=false])") && !getSelection()?.toString())
+      e.preventDefault();
   });
 
 // WebKit (Safari, and Tauri on the Mac) tabs only to text fields unless a control asks for the focus,

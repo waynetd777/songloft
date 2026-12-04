@@ -100,6 +100,34 @@ body {
   font-size: 15px;
   -webkit-font-smoothing: antialiased;
 }
+/* The page holds still: no bounce or pull at its ends, no zoom on a double tap, the browser's text size
+   left alone (A− and A+ are the app's), and no grey flash on a tap. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* On a touch screen a long press doesn't select the words (it's a finger resting on a music stand);
+   text boxes and words being edited still can. */
+@media (pointer: coarse) {
+  body {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  input,
+  textarea,
+  [contenteditable]:not([contenteditable="false"]) {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+}
 ::selection {
   background: color-mix(in srgb, var(--verse) 45%, transparent);
 }
