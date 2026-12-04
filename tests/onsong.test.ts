@@ -193,3 +193,19 @@ describe("sticky notes", () => {
     expect(b.songs[0].note).toBe("Capo 2\nAll join on V2\nSlow ending");
   });
 });
+
+describe("bringing the same backup in again", () => {
+  it("adds only OnSong's notes to the songs there, and no set twice", () => {
+    const content = "Holy Holy Holy\n\n[D]Holy, holy";
+    const backup = {
+      songs: [{ id: "1", title: "Holy Holy Holy", artist: "", key: "D", content, notes: ["Capo 2"] }],
+      sets: [{ name: "Sunday", date: "2025-01-05", songs: ["1"] }],
+    };
+    const first = fromBackup({ ...backup, songs: [{ ...backup.songs[0], notes: [] }] }, []);
+    expect(first.songs[0].note).toBeUndefined();
+    const again = fromBackup(backup, first.songs, undefined, undefined, first.sets);
+    expect([again.songs.length, again.sets.length, again.skipped]).toEqual([0, 0, 1]);
+    expect(again.noted.map((s) => [s.id, s.note])).toEqual([[first.songs[0].id, "Capo 2"]]);
+    expect(fromBackup(backup, again.noted, undefined, undefined, first.sets).noted).toEqual([]);
+  });
+});

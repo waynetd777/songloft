@@ -20,8 +20,10 @@ type Props = {
   onAdd: (song: Song, tempo?: Promise<Tempo>) => void;
   /** The library as it is, so a backup's songs already in it are left out. */
   library: Song[];
+  /** The sets there already, so a backup's sets aren't brought in twice. */
+  sets: Setlist[];
   /** Many songs at once, and sets of them, from an OnSong backup: one change, one Undo. */
-  onAddMany: (songs: Song[], sets: Setlist[]) => void;
+  onAddMany: (songs: Song[], sets: Setlist[], changed: Song[]) => void;
 };
 type Origin = { source: string; pageText?: string; url?: string };
 
@@ -58,7 +60,7 @@ const chordsIn = (d: Draft) => d.sections.reduce((n, s) => n + s.lines.reduce((m
 const chordsPlayed = (d: Draft) =>
   d.order.reduce((n, id) => n + (d.sections.find((s) => s.id === id)?.lines.reduce((m, l) => m + l.chords.length, 0) ?? 0), 0);
 
-export function ImportDialog({ onClose, onAdd, library, onAddMany }: Props) {
+export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props) {
   const [tab, setTab] = useState<Tab>("find");
   const [url, setUrl] = useState("");
   const [query, setQuery] = useState("");
@@ -174,7 +176,7 @@ export function ImportDialog({ onClose, onAdd, library, onAddMany }: Props) {
   const fromFile = (file: File) =>
     /\.(backup|zip)$/i.test(file.name)
       ? run("Reading the backup…", async () => {
-          const b = fromBackup(await readOnSongBackup(file), library);
+          const b = fromBackup(await readOnSongBackup(file), library, undefined, undefined, sets);
           if (!b.songs.length && !b.skipped) throw new Error("No songs were found in that backup.");
           setBackup({ ...b, file: file.name });
         })
@@ -254,13 +256,19 @@ export function ImportDialog({ onClose, onAdd, library, onAddMany }: Props) {
           {backup && (
             <button
               className="btn"
-              disabled={!backup.songs.length && !(withSets && backup.sets.length)}
+              disabled={!backup.songs.length && !(withSets && backup.sets.length) && !backup.noted.length}
               onClick={() => {
-                onAddMany(backup.songs, withSets ? backup.sets : []);
+                onAddMany(backup.songs, withSets ? backup.sets : [], backup.noted);
                 onClose();
               }}
             >
-              {backup.songs.length === 1 ? "Add 1 song" : `Add ${backup.songs.length} songs`}
+              {backup.songs.length
+                ? backup.songs.length === 1
+                  ? "Add 1 song"
+                  : `Add ${backup.songs.length} songs`
+                : backup.noted.length
+                  ? "Add the notes"
+                  : "Add the sets"}
             </button>
           )}
           {draft && (
@@ -451,16 +459,27 @@ export function ImportDialog({ onClose, onAdd, library, onAddMany }: Props) {
         {backup && (
           <div className="preview backup">
             <p>
-              <strong>
-                {backup.songs.length === 1 ? "1 song" : `${backup.songs.length} songs`}
-                {backup.sets.length ? ` and ${backup.sets.length === 1 ? "1 set" : `${backup.sets.length} sets`}` : ""}
-              </strong>{" "}
-              from {backup.file}.
+              {backup.songs.length || backup.sets.length ? (
+                <>
+                  <strong>
+                    {backup.songs.length === 1 ? "1 song" : `${backup.songs.length} songs`}
+                    {backup.sets.length ? ` and ${backup.sets.length === 1 ? "1 set" : `${backup.sets.length} sets`}` : ""}
+                  </strong>{" "}
+                  from {backup.file}.
+                </>
+              ) : (
+                <>
+                  <strong>No new songs or sets</strong> in {backup.file}
+                  {backup.noted.length ? ", only notes for songs you have." : ": it's all in your library already."}
+                </>
+              )}
             </p>
             {backup.skipped > 0 && (
               <p className="note">
                 {backup.skipped === 1 ? "1 is" : `${backup.skipped} are`} already in your library (the same title and artist), so{" "}
                 {backup.skipped === 1 ? "it's" : "they're"} left out; the sets use the one you have.
+                {backup.noted.length > 0 &&
+                  ` OnSong's notes are added to ${backup.noted.length === 1 ? "1 of them" : `${backup.noted.length} of them`}.`}
               </p>
             )}
             {backup.twins > 0 && (
@@ -487,19 +506,21 @@ export function ImportDialog({ onClose, onAdd, library, onAddMany }: Props) {
                 {setsSpan(backup.sets)}
               </label>
             )}
-            <p className="note">Songs come in as OnSong has them, without tidying or a tempo lookup.</p>
-            <details className="sheet-peek">
-              <summary>Show the songs</summary>
-              <ul className="backup-songs">
-                {backup.songs.map((s) => (
-                  <li key={s.id}>
-                    {s.title}
-                    {s.artist && <small> · {s.artist}</small>}
-                    <small> · {s.key}</small>
-                  </li>
-                ))}
-              </ul>
-            </details>
+            {backup.songs.length > 0 && <p className="note">Songs come in as OnSong has them, without tidying or a tempo lookup.</p>}
+            {backup.songs.length > 0 && (
+              <details className="sheet-peek">
+                <summary>Show the songs</summary>
+                <ul className="backup-songs">
+                  {backup.songs.map((s) => (
+                    <li key={s.id}>
+                      {s.title}
+                      {s.artist && <small> · {s.artist}</small>}
+                      <small> · {s.key}</small>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </div>
         )}
         {draft && (

@@ -316,8 +316,9 @@ export function App() {
         <ImportDialog
           onClose={() => setImporting(false)}
           library={songs}
-          onAddMany={(many, sets) => {
-            addMany(many, sets);
+          sets={sets}
+          onAddMany={(many, sets, changed) => {
+            addMany(many, sets, changed);
             if (many[0]) setOpenId(many[0].id);
           }}
           onAdd={(s, tempo) => {

@@ -21,7 +21,7 @@ In OnSong, make a backup (Utilities, then Backup), and copy the `.backup` file t
 
 - Before anything is added, you see how many songs and sets are in it. **Show the songs** lists them.
 - Songs come in with their sections, chords, key, and the order OnSong plays them in (its Flow). OnSong's sticky notes become the song's note (see Add a note): those on the song, and those put on it in a set, each once. They aren't tidied by Claude, and the tempo isn't looked up: songs with a tempo in OnSong keep it.
-- A song already in your library, with the same title and artist, is left out, and the sets use the one you have. A song that's in the backup twice comes in once.
+- A song already in your library, with the same title and artist, is left out, and the sets use the one you have. Its OnSong notes are added to its note, so bringing a backup in again brings in notes it didn't have. A set that's already there isn't brought in twice. A song that's in the backup twice comes in once.
 - Sets come in with their names, dates and songs, in order. Untick **Bring in the sets too** to bring in just the songs. A set with no date is dated today.
 - Songs OnSong deleted, and songs with no words or chords, are left out.
 - Press **Undo** (or ⌘Z) straight after to take the whole lot out again.

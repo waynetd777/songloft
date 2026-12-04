@@ -12,6 +12,8 @@ export type FromBackup = {
   sets: Setlist[];
   /** Already in the library. */
   skipped: number;
+  /** Songs already in the library, with OnSong's notes added to theirs: changed in place. */
+  noted: Song[];
   /** In the backup more than once (the same title and artist): brought in once. */
   twins: number;
   /** Nothing in them could be read. */
@@ -44,6 +46,8 @@ export function fromBackup(
   library: Song[],
   room = LIBRARY_ROOM,
   today = isoDay(new Date()),
+  /** The sets there already: one the same (its name, date and songs) isn't brought in again. */
+  haveSets: Setlist[] = [],
 ): FromBackup {
   const have = new Map(library.map((s) => [identity(s.title, s.artist), s.id]));
   const inLibrary = new Set(have.keys());
@@ -51,6 +55,7 @@ export function fromBackup(
   const ids = new Map<string, string>();
   const read: { from: string; song: Song }[] = [];
   let skipped = 0;
+  const noted = new Map<string, Song>();
   let twins = 0;
   let unread = 0;
   for (const s of b.songs) {
@@ -67,8 +72,13 @@ export function fromBackup(
       // The same song twice in the backup: its notes go to the one brought in.
       const twin = read.find((r) => r.song.id === existing);
       if (twin) twin.song.note = joinNotes(twin.song.note, s.notes);
-      if (inLibrary.has(who)) skipped++;
-      else twins++;
+      if (inLibrary.has(who)) {
+        skipped++;
+        // Already here: OnSong's notes are added to its note, so bringing a library in again brings them.
+        const mine = noted.get(existing) ?? library.find((x) => x.id === existing)!;
+        const note = joinNotes(mine.note, s.notes);
+        if (note !== mine.note) noted.set(existing, { ...mine, note });
+      } else twins++;
       continue;
     }
     const song = fromDraft(d, "OnSong backup");
@@ -97,10 +107,16 @@ export function fromBackup(
   }
 
   const sets: Setlist[] = [];
+  const setKey = (s: Setlist) => `${s.name}\n${s.date}\n${s.songs.join(",")}`;
+  const there = new Set(haveSets.map(setKey));
   for (const s of b.sets) {
     const songIds = s.songs.map((id) => ids.get(id)).filter((id): id is string => !!id);
-    if (songIds.length) sets.push(newSet(s.date ?? today, songIds, s.name));
+    if (!songIds.length) continue;
+    const set = newSet(s.date ?? today, songIds, s.name);
+    if (there.has(setKey(set))) continue;
+    there.add(setKey(set));
+    sets.push(set);
   }
   songs.sort((x, y) => x.title.localeCompare(y.title));
-  return { songs, sets, skipped, twins, unread, full };
+  return { songs, sets, skipped, noted: [...noted.values()], twins, unread, full };
 }

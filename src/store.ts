@@ -96,10 +96,15 @@ export function useLibrary() {
   const add = useCallback((song: Song) => change((s) => ({ ...s, songs: [...s.songs, song] }), "Song added"), [change]);
   /** Songs and sets brought in together (an OnSong backup): one change, announced, with one Undo. */
   const addMany = useCallback(
-    (songs: Song[], sets: Setlist[]) =>
+    (songs: Song[], sets: Setlist[], changed: Song[] = []) =>
       change(
-        (s) => ({ ...s, songs: [...s.songs, ...songs], sets: [...s.sets, ...sets] }),
-        `${songs.length === 1 ? "1 song" : `${songs.length} songs`}${sets.length ? ` and ${sets.length === 1 ? "1 set" : `${sets.length} sets`}` : ""} added from OnSong`,
+        (s) => {
+          const by = new Map(changed.map((x) => [x.id, x]));
+          return { ...s, songs: [...s.songs.map((x) => by.get(x.id) ?? x), ...songs], sets: [...s.sets, ...sets] };
+        },
+        songs.length || sets.length
+          ? `${songs.length === 1 ? "1 song" : `${songs.length} songs`}${sets.length ? ` and ${sets.length === 1 ? "1 set" : `${sets.length} sets`}` : ""} added from OnSong`
+          : `Notes added to ${changed.length === 1 ? "1 song" : `${changed.length} songs`} from OnSong`,
         true,
       ),
     [change],
