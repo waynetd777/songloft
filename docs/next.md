@@ -2,17 +2,19 @@
 
 The plan, from the README and `docs/prototype.md`: get the song screen right in the browser prototype, then wrap it in the Tauri app (Mac and tablets, like two-edged-sword), with sync.
 
-## Where it stands (2026-12-04)
+## Where it stands (2026-12-05)
 
 - The song screen prototype works end to end: library rail with the set in use, a Sets screen (named, dated sets, coming up and past; copy for next week), search, import (find a song, a link, lyrics only, a file, paste, a whole OnSong backup with its sets, tidied as it comes in (cues into the order, tempos out of notes; Tidy up the songs does the library); tidying with the Claude CLI), the route map you drag to rearrange, transposing, tempo and tap tempo, the metronome, playing full screen with the lit chord and line and the next stop named in the strip, an optional two-bar count-in, sets that play through (Next starts the next song; at a song's end the next one waits for Play), editing in place (chords outlined to drag, a line's words and a section's name; chords stay over their syllables), drag grips on set rows, typing a song in from nothing, editing title and artist, chords that last other than a bar, full screen reading, following while playing chord by chord or line by line (gliding at the song's pace), Listen (Apple Music, YouTube), help in a tray with marked matches, undo.
 - Two Impeccable polish rounds and a finish review are done and committed. Their decisions are in `.impeccable/surfaces/src-songscreen-tsx.md` ("Decided in build", "Decided in polish").
 - `DESIGN.md` (and its sidecar `.impeccable/design.json`) records the design system as shipped: Graphite and Porcelain tokens, Overpass, the route map, the rules (one yellow, one blue button, the line carries the chord). Keep it current when tokens or components change.
 
+- The Tauri app shell is in (2026-12-05): `src-tauri/`, one crate for the Mac app and the Android tablet app, the same front end. `make app` builds `Songloft.app`; `make android-tablet` builds and installs on the tablet connected to adb (a Galaxy Tab A9+). Both run the UI and keep the library in the webview's storage, but the dev server's routes (search, a link, lyrics, tempo, OnSong backups, tidying) aren't Rust commands yet, so those don't work in a built app. `make app-dev` runs the Mac app on the dev server, where they do.
+
 ## Next, in order
 
-1. **Close the song screen's open items** (the brief's "Unresolved" line):
-   - Edit-mode chord dragging details: the chips, the hint and word editing are in (2026-12-04); anything still unsettled is the user's to name.
-2. **Move to the Tauri app**, following `docs/prototype.md`: what to remove and replace, what to keep, and what to bring over from two-edged-sword (`/Users/wayned/Projects/two-edged-sword`).
+1. **Finish the move to the Tauri app**, following `docs/prototype.md`: the dev-server routes as Rust commands (`src/api.ts` keeps its function names), the library on disk instead of `localStorage`, the save/open dialogs, the window's own full screen, keeping the screen on, the opener for Listen.
+2. **Sync** from the Mac to the tablets, as two-edged-sword does it.
+3. **Close the song screen's open items** (the brief's "Unresolved" line): anything still unsettled in edit-mode chord dragging is the user's to name.
 
 Set lists were settled on 2026-12-04: named, dated sets; one in use shows in the rail; a song's key stays the song's, not the set's. Still undecided in PRODUCT.md: sharing songs with the rest of the worship team, and which web sources are searched.
 

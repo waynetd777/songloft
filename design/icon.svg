@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Songloft's mark (src/App.tsx Logo) on Graphite, in the macOS icon grid: an 824px tile, 100px in -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#1a1d21"/>
+  <g transform="translate(512 512) scale(22) translate(-14 -14)">
+    <path d="M4 20h8l6-12h6" stroke="#e8412c" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="12" cy="20" r="4" fill="#f2f2ef" stroke="#1a1d21" stroke-width="2"/>
+  </g>
+</svg>

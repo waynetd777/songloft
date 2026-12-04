@@ -14,7 +14,7 @@ Songloft starts as a browser prototype (`make dev`), so the song screen can be t
 | Reading OnSong backups on the dev server | `server/onsong.ts` (`POST /api/onsong-backup`: the ZIP read by hand, `OnSong.sqlite3` with `node:sqlite`) | A Rust command doing the same (the `zip` and `rusqlite` crates), given the file's path rather than its bytes. `src/onsong.ts`, which turns what it returns into songs and sets, stays |
 | The room left in `localStorage` | `LIBRARY_ROOM` in `src/onsong.ts`, and the import's "doesn't fit" note; `saveFailed` in `src/store.ts` and its warning in `src/App.tsx` | Nothing: the Mac has room for any library. Take the limit and the notes out, but keep a warning for a save that fails (a full disk) |
 | Saving files as downloads, and the browser's share sheet | `download` in `src/share.ts` (Save as ChordPro, Back up); `navigator.share` and `navigator.clipboard` in `src/SongScreen.tsx`; the hidden file input for Restore in `src/App.tsx` | The save and open dialogs (the dialog plugin) so the user chooses where; the share sheet on the Mac and iPad; the clipboard plugin. The text written stays `src/share.ts`'s |
-| Port 5181 / 5182 | `vite.config.ts`, `Makefile` | The Tauri dev URL (a fixed port, like two-edged-sword's) |
+| Port 5182 (preview) | `vite.config.ts`, `Makefile` | Nothing: the Tauri app's dev URL is 5181, the same dev server (`src-tauri/tauri.conf.json`) |
 | Browser full screen while playing or reading (`requestFullscreen`) | `play`, `stop`, `read` and `leave` in `src/SongScreen.tsx` | The window's own full screen (`setFullscreen`), so the title bar and Dock go too |
 | Keeping the screen on while playing (`navigator.wakeLock`) | the wake-lock effect in `src/SongScreen.tsx` | The platform's own: `isIdleTimerDisabled` on iPad, `FLAG_KEEP_SCREEN_ON` on Android, an IOKit power assertion on the Mac (the webview's wake lock isn't reliable in every Tauri webview) |
 | Opening Listen's searches in a new tab (`window.open`) | `listenTo` in `src/SongScreen.tsx` | The opener plugin: Apple Music as `music://` so the Music app opens on the Mac and iPad, YouTube in the default browser |
@@ -26,8 +26,6 @@ Everything else in `src/` is the app's: the song model (`song.ts`), chords and t
 
 ## Bring over from two-edged-sword when the app shell goes in
 
-- `make lint` in full: rustfmt and clippy with `-D warnings`, for desktop and the tablet app, beside Prettier and ESLint.
-- The release build settings: path remapping, the lld workaround for macOS 27's linker, signing from `signing.local`, the version bump.
+- Done (2026-12-05): rustfmt and clippy in `make lint`; the release build's path remapping and lld workaround; `panic = "unwind"`. Still to bring: signing from `signing.local` is read but no identity is set up, and the version bump.
 - Sync as two-edged-sword does it: Bonjour, SPAKE2 pairing with a six-digit code, AES-GCM, a ledger where the newer change wins and removals spread, and its guards against mass deletion (backups before a sync writes, a cap on removals, an empty side never taken for deletions).
 - Screenshot mode for checking screens, and the help drawer built from `docs/`.
-- `panic = "unwind"` in the release profile, so the tablet app survives WebKit's dropped-request exception.

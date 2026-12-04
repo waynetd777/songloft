@@ -1,0 +1,34 @@
+[package]
+name = "songloft"
+version = "0.1.0"
+description = "Songloft: chords, words and time, kept together"
+authors = ["Wayne Davies"]
+edition = "2021"
+
+[lib]
+name = "songloft_lib"
+# staticlib for iOS, cdylib for Android, rlib for the Mac app's binary (main.rs).
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+codegen-units = 16
+lto = "thin"
+opt-level = 3
+# Not "abort": wry catches WebKit's exception when it answers a request the web view has already dropped,
+# and that catch only works if it can unwind through Rust frames (two-edged-sword's lesson on iOS).
+panic = "unwind"
+strip = true
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
