@@ -1,0 +1,906 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T15:47:32.147842+00:00",
+  "title": "Design System: Songloft",
+  "extensions": {
+    "colorMeta": {
+      "graphite-ground": {
+        "role": "neutral",
+        "displayName": "Ground (Graphite)",
+        "canonical": "#121417",
+        "tonalRamp": [
+          "#050606",
+          "#090a0b",
+          "#0c0e10",
+          "#101214",
+          "#353739",
+          "#707273",
+          "#acacad",
+          "#dbdbdc"
+        ]
+      },
+      "graphite-rail": {
+        "role": "neutral",
+        "displayName": "Rail (Graphite)",
+        "canonical": "#1a1d21",
+        "tonalRamp": [
+          "#070809",
+          "#0d0e10",
+          "#121417",
+          "#171a1d",
+          "#3c3e42",
+          "#757779",
+          "#aeafb1",
+          "#dcdddd"
+        ]
+      },
+      "graphite-raised": {
+        "role": "neutral",
+        "displayName": "Raised (Graphite)",
+        "canonical": "#24282d",
+        "tonalRamp": [
+          "#0a0c0d",
+          "#121416",
+          "#191c1f",
+          "#202428",
+          "#44484c",
+          "#7b7e81",
+          "#b2b3b5",
+          "#dededf"
+        ]
+      },
+      "graphite-hair": {
+        "role": "neutral",
+        "displayName": "Hairline (Graphite)",
+        "canonical": "#30353c",
+        "tonalRamp": [
+          "#0e0f12",
+          "#181a1e",
+          "#21252a",
+          "#2b2f36",
+          "#4f5359",
+          "#82858a",
+          "#b6b8ba",
+          "#dfe0e1"
+        ]
+      },
+      "graphite-text": {
+        "role": "neutral",
+        "displayName": "Text (Graphite)",
+        "canonical": "#f2f2ef",
+        "tonalRamp": [
+          "#484847",
+          "#797977",
+          "#a9a9a7",
+          "#d9d9d7",
+          "#f3f3f1",
+          "#f7f7f5",
+          "#fafaf9",
+          "#fdfdfc"
+        ]
+      },
+      "graphite-mute": {
+        "role": "neutral",
+        "displayName": "Mute (Graphite)",
+        "canonical": "#a2a8b0",
+        "tonalRamp": [
+          "#303234",
+          "#515458",
+          "#71757b",
+          "#91979e",
+          "#afb5bb",
+          "#c7cacf",
+          "#dee0e3",
+          "#f1f1f3"
+        ]
+      },
+      "graphite-ghost": {
+        "role": "neutral",
+        "displayName": "Ghost (Graphite)",
+        "canonical": "#4d545c",
+        "tonalRamp": [
+          "#17191b",
+          "#262a2e",
+          "#353a40",
+          "#454b52",
+          "#676d74",
+          "#94989d",
+          "#c0c3c5",
+          "#e4e5e6"
+        ]
+      },
+      "graphite-verse": {
+        "role": "secondary",
+        "displayName": "Sky Line (Graphite)",
+        "canonical": "#1aa3e8",
+        "tonalRamp": [
+          "#073045",
+          "#0d5174",
+          "#1272a2",
+          "#1792d0",
+          "#3cb0eb",
+          "#75c7f1",
+          "#aedef6",
+          "#dcf1fb"
+        ]
+      },
+      "graphite-verse-ink": {
+        "role": "secondary",
+        "displayName": "Sky Line ink (Graphite)",
+        "canonical": "#7fd0ff",
+        "tonalRamp": [
+          "#263e4c",
+          "#3f687f",
+          "#5891b2",
+          "#72bbe5",
+          "#92d7ff",
+          "#b2e2ff",
+          "#d2eeff",
+          "#ebf7ff"
+        ]
+      },
+      "graphite-chorus": {
+        "role": "secondary",
+        "displayName": "Signal Red (Graphite)",
+        "canonical": "#e8412c",
+        "tonalRamp": [
+          "#45130d",
+          "#742016",
+          "#a22d1e",
+          "#d03a27",
+          "#eb5d4b",
+          "#f18d80",
+          "#f6bcb5",
+          "#fbe2df"
+        ]
+      },
+      "graphite-chorus-ink": {
+        "role": "secondary",
+        "displayName": "Signal Red ink (Graphite)",
+        "canonical": "#ff8a78",
+        "tonalRamp": [
+          "#4c2924",
+          "#7f453c",
+          "#b26054",
+          "#e57c6c",
+          "#ff9b8c",
+          "#ffb8ae",
+          "#ffd6cf",
+          "#ffedea"
+        ]
+      },
+      "graphite-bridge": {
+        "role": "secondary",
+        "displayName": "Branch Green (Graphite)",
+        "canonical": "#2ea866",
+        "tonalRamp": [
+          "#0d321e",
+          "#175433",
+          "#207547",
+          "#29975b",
+          "#4db57c",
+          "#81caa3",
+          "#b5e0c9",
+          "#dff1e8"
+        ]
+      },
+      "graphite-bridge-ink": {
+        "role": "secondary",
+        "displayName": "Branch Green ink (Graphite)",
+        "canonical": "#79dba3",
+        "tonalRamp": [
+          "#244130",
+          "#3c6d51",
+          "#549972",
+          "#6cc592",
+          "#8de0b0",
+          "#aee9c7",
+          "#d0f2de",
+          "#eaf9f1"
+        ]
+      },
+      "graphite-pre": {
+        "role": "secondary",
+        "displayName": "Violet Loop (Graphite)",
+        "canonical": "#9b7bff",
+        "tonalRamp": [
+          "#2e244c",
+          "#4d3d7f",
+          "#6c56b2",
+          "#8b6ee5",
+          "#aa8eff",
+          "#c3afff",
+          "#dcd0ff",
+          "#f0ebff"
+        ]
+      },
+      "graphite-pre-ink": {
+        "role": "secondary",
+        "displayName": "Violet Loop ink (Graphite)",
+        "canonical": "#c3b1ff",
+        "tonalRamp": [
+          "#3a354c",
+          "#61587f",
+          "#887bb2",
+          "#af9fe5",
+          "#ccbcff",
+          "#dbd0ff",
+          "#eae3ff",
+          "#f6f3ff"
+        ]
+      },
+      "graphite-other": {
+        "role": "secondary",
+        "displayName": "Slate Spur (Graphite)",
+        "canonical": "#7d8794",
+        "tonalRamp": [
+          "#25282c",
+          "#3e434a",
+          "#575e67",
+          "#707985",
+          "#9099a4",
+          "#b1b7be",
+          "#d1d5d9",
+          "#ebedee"
+        ]
+      },
+      "graphite-other-ink": {
+        "role": "secondary",
+        "displayName": "Slate Spur ink (Graphite)",
+        "canonical": "#b9c1cc",
+        "tonalRamp": [
+          "#37393d",
+          "#5c6066",
+          "#81878e",
+          "#a6adb7",
+          "#c3cad3",
+          "#d5d9e0",
+          "#e6e9ed",
+          "#f4f5f7"
+        ]
+      },
+      "graphite-now": {
+        "role": "tertiary",
+        "displayName": "Now Yellow (Graphite)",
+        "canonical": "#ffd23f",
+        "tonalRamp": [
+          "#4c3f12",
+          "#7f691f",
+          "#b2932c",
+          "#e5bd38",
+          "#ffd85b",
+          "#ffe48b",
+          "#ffefbb",
+          "#fff8e2"
+        ]
+      },
+      "graphite-press": {
+        "role": "primary",
+        "displayName": "Route Blue (Graphite)",
+        "canonical": "#1d6ad0",
+        "tonalRamp": [
+          "#081f3e",
+          "#0e3568",
+          "#144a91",
+          "#1a5fbb",
+          "#3e80d7",
+          "#77a5e2",
+          "#afcaee",
+          "#dde8f7"
+        ]
+      },
+      "graphite-press-ink": {
+        "role": "primary",
+        "displayName": "Route Blue ink (Graphite)",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#4c4c4c",
+          "#7f7f7f",
+          "#b2b2b2",
+          "#e5e5e5",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "graphite-danger": {
+        "role": "neutral",
+        "displayName": "Danger (Graphite)",
+        "canonical": "#ff6b5a",
+        "tonalRamp": [
+          "#4c201b",
+          "#7f352d",
+          "#b24a3e",
+          "#e56051",
+          "#ff8172",
+          "#ffa69c",
+          "#ffcbc5",
+          "#ffe8e6"
+        ]
+      },
+      "graphite-danger-ink": {
+        "role": "neutral",
+        "displayName": "Danger ink (Graphite)",
+        "canonical": "#121417",
+        "tonalRamp": [
+          "#050606",
+          "#090a0b",
+          "#0c0e10",
+          "#101214",
+          "#353739",
+          "#707273",
+          "#acacad",
+          "#dbdbdc"
+        ]
+      },
+      "porcelain-ground": {
+        "role": "neutral",
+        "displayName": "Ground (Porcelain)",
+        "canonical": "#f4f1ea",
+        "tonalRamp": [
+          "#494846",
+          "#7a7875",
+          "#aaa8a3",
+          "#dbd8d2",
+          "#f5f3ed",
+          "#f8f6f2",
+          "#fbfaf7",
+          "#fdfcfb"
+        ]
+      },
+      "porcelain-rail": {
+        "role": "neutral",
+        "displayName": "Rail (Porcelain)",
+        "canonical": "#ebe6db",
+        "tonalRamp": [
+          "#464541",
+          "#75736d",
+          "#a4a199",
+          "#d3cfc5",
+          "#eee9e0",
+          "#f3f0e9",
+          "#f8f6f2",
+          "#fcfbf9"
+        ]
+      },
+      "porcelain-raised": {
+        "role": "neutral",
+        "displayName": "Raised (Porcelain)",
+        "canonical": "#ddd6c6",
+        "tonalRamp": [
+          "#42403b",
+          "#6e6b63",
+          "#9a958a",
+          "#c6c0b2",
+          "#e2dcce",
+          "#eae6dc",
+          "#f3f0eb",
+          "#f9f8f6"
+        ]
+      },
+      "porcelain-hair": {
+        "role": "neutral",
+        "displayName": "Hairline (Porcelain)",
+        "canonical": "#cfc6b2",
+        "tonalRamp": [
+          "#3e3b35",
+          "#676359",
+          "#908a7c",
+          "#bab2a0",
+          "#d6cebd",
+          "#e2dcd0",
+          "#eeebe4",
+          "#f7f6f3"
+        ]
+      },
+      "porcelain-text": {
+        "role": "neutral",
+        "displayName": "Text (Porcelain)",
+        "canonical": "#0f1d3d",
+        "tonalRamp": [
+          "#040812",
+          "#070e1e",
+          "#0a142a",
+          "#0d1a36",
+          "#333e5a",
+          "#6f778a",
+          "#abafbb",
+          "#dbdde1"
+        ]
+      },
+      "porcelain-mute": {
+        "role": "neutral",
+        "displayName": "Mute (Porcelain)",
+        "canonical": "#4a5470",
+        "tonalRamp": [
+          "#161921",
+          "#252a38",
+          "#333a4e",
+          "#424b64",
+          "#656d85",
+          "#9298a9",
+          "#bfc3cc",
+          "#e3e5e9"
+        ]
+      },
+      "porcelain-ghost": {
+        "role": "neutral",
+        "displayName": "Ghost (Porcelain)",
+        "canonical": "#8c96ad",
+        "tonalRamp": [
+          "#2a2d33",
+          "#464b56",
+          "#626979",
+          "#7e879b",
+          "#9da5b9",
+          "#bac0cd",
+          "#d6dae2",
+          "#edeff2"
+        ]
+      },
+      "porcelain-verse": {
+        "role": "secondary",
+        "displayName": "Sky Line (Porcelain)",
+        "canonical": "#2257c4",
+        "tonalRamp": [
+          "#0a1a3a",
+          "#112b62",
+          "#173c89",
+          "#1e4eb0",
+          "#4370cc",
+          "#7a9adb",
+          "#b1c4ea",
+          "#dde5f6"
+        ]
+      },
+      "porcelain-verse-ink": {
+        "role": "secondary",
+        "displayName": "Sky Line ink (Porcelain)",
+        "canonical": "#1f4fb3",
+        "tonalRamp": [
+          "#091735",
+          "#0f2759",
+          "#15377d",
+          "#1b47a1",
+          "#4069be",
+          "#7895d1",
+          "#b0c1e4",
+          "#dde4f3"
+        ]
+      },
+      "porcelain-chorus": {
+        "role": "secondary",
+        "displayName": "Signal Red (Porcelain)",
+        "canonical": "#c41e35",
+        "tonalRamp": [
+          "#3a090f",
+          "#620f1a",
+          "#891525",
+          "#b01b2f",
+          "#cc3f53",
+          "#db7885",
+          "#eab0b8",
+          "#f6dde0"
+        ]
+      },
+      "porcelain-chorus-ink": {
+        "role": "secondary",
+        "displayName": "Signal Red ink (Porcelain)",
+        "canonical": "#b31b30",
+        "tonalRamp": [
+          "#35080e",
+          "#590d18",
+          "#7d1221",
+          "#a1182b",
+          "#be3d4f",
+          "#d17682",
+          "#e4afb6",
+          "#f3dcdf"
+        ]
+      },
+      "porcelain-bridge": {
+        "role": "secondary",
+        "displayName": "Branch Green (Porcelain)",
+        "canonical": "#1d7f48",
+        "tonalRamp": [
+          "#082615",
+          "#0e3f24",
+          "#145832",
+          "#1a7240",
+          "#3e9263",
+          "#77b291",
+          "#afd2be",
+          "#ddebe3"
+        ]
+      },
+      "porcelain-bridge-ink": {
+        "role": "secondary",
+        "displayName": "Branch Green ink (Porcelain)",
+        "canonical": "#176a3b",
+        "tonalRamp": [
+          "#061f11",
+          "#0b351d",
+          "#104a29",
+          "#145f35",
+          "#398058",
+          "#73a589",
+          "#adcaba",
+          "#dce8e1"
+        ]
+      },
+      "porcelain-pre": {
+        "role": "secondary",
+        "displayName": "Violet Loop (Porcelain)",
+        "canonical": "#6a46d8",
+        "tonalRamp": [
+          "#1f1540",
+          "#35236c",
+          "#4a3197",
+          "#5f3fc2",
+          "#8061dd",
+          "#a590e7",
+          "#cabef1",
+          "#e8e3f9"
+        ]
+      },
+      "porcelain-pre-ink": {
+        "role": "secondary",
+        "displayName": "Violet Loop ink (Porcelain)",
+        "canonical": "#5a39bf",
+        "tonalRamp": [
+          "#1b1139",
+          "#2d1c5f",
+          "#3e2785",
+          "#5133ab",
+          "#7256c8",
+          "#9c88d8",
+          "#c5b9e8",
+          "#e6e1f5"
+        ]
+      },
+      "porcelain-other": {
+        "role": "secondary",
+        "displayName": "Slate Spur (Porcelain)",
+        "canonical": "#6b7383",
+        "tonalRamp": [
+          "#202227",
+          "#353941",
+          "#4a505b",
+          "#606775",
+          "#818895",
+          "#a6abb4",
+          "#cbced3",
+          "#e8eaec"
+        ]
+      },
+      "porcelain-other-ink": {
+        "role": "secondary",
+        "displayName": "Slate Spur ink (Porcelain)",
+        "canonical": "#4f5666",
+        "tonalRamp": [
+          "#17191e",
+          "#272b33",
+          "#373c47",
+          "#474d5b",
+          "#696f7c",
+          "#9599a3",
+          "#c1c3c9",
+          "#e4e5e8"
+        ]
+      },
+      "porcelain-now": {
+        "role": "tertiary",
+        "displayName": "Now Yellow (Porcelain)",
+        "canonical": "#d98a00",
+        "tonalRamp": [
+          "#412900",
+          "#6c4500",
+          "#976000",
+          "#c37c00",
+          "#de9b26",
+          "#e8b866",
+          "#f1d6a5",
+          "#f9edd8"
+        ]
+      },
+      "porcelain-now-ink": {
+        "role": "tertiary",
+        "displayName": "Now Yellow ink (Porcelain)",
+        "canonical": "#8a5000",
+        "tonalRamp": [
+          "#291800",
+          "#452800",
+          "#603800",
+          "#7c4800",
+          "#9b6a26",
+          "#b89666",
+          "#d6c1a5",
+          "#ede4d8"
+        ]
+      },
+      "porcelain-press": {
+        "role": "primary",
+        "displayName": "Route Blue (Porcelain)",
+        "canonical": "#0f1d3d",
+        "tonalRamp": [
+          "#040812",
+          "#070e1e",
+          "#0a142a",
+          "#0d1a36",
+          "#333e5a",
+          "#6f778a",
+          "#abafbb",
+          "#dbdde1"
+        ]
+      },
+      "porcelain-press-ink": {
+        "role": "primary",
+        "displayName": "Route Blue ink (Porcelain)",
+        "canonical": "#f4f1ea",
+        "tonalRamp": [
+          "#494846",
+          "#7a7875",
+          "#aaa8a3",
+          "#dbd8d2",
+          "#f5f3ed",
+          "#f8f6f2",
+          "#fbfaf7",
+          "#fdfcfb"
+        ]
+      },
+      "porcelain-danger": {
+        "role": "neutral",
+        "displayName": "Danger (Porcelain)",
+        "canonical": "#c41e35",
+        "tonalRamp": [
+          "#3a090f",
+          "#620f1a",
+          "#891525",
+          "#b01b2f",
+          "#cc3f53",
+          "#db7885",
+          "#eab0b8",
+          "#f6dde0"
+        ]
+      },
+      "porcelain-danger-ink": {
+        "role": "neutral",
+        "displayName": "Danger ink (Porcelain)",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#4c4c4c",
+          "#7f7f7f",
+          "#b2b2b2",
+          "#e5e5e5",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Song title; 30px while playing."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Dialog titles."
+      },
+      "fact": {
+        "displayName": "Fact",
+        "purpose": "Key, tempo, time and Tap values."
+      },
+      "lyric": {
+        "displayName": "Lyric",
+        "purpose": "The words; sized by --lyric-size, fitted to width while playing."
+      },
+      "chord": {
+        "displayName": "Chord",
+        "purpose": "Chords above the words, in their line's ink."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Rail rows, help text, notes."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, station names, section headings."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Fact-tile labels, rail bylines, menu headings."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 14px 30px -12px rgba(0,0,0,0.7)",
+        "purpose": "Menus, popovers, dialogs, drawer, dragged items (Graphite; Porcelain uses 0 14px 30px -14px rgba(15,29,61,0.35))."
+      },
+      {
+        "name": "tip",
+        "value": "0 10px 24px -8px rgba(0,0,0,0.5)",
+        "purpose": "Tooltips."
+      },
+      {
+        "name": "notice",
+        "value": "0 10px 28px -8px rgba(0,0,0,0.45)",
+        "purpose": "The undo toast."
+      },
+      {
+        "name": "now-ring",
+        "value": "0 0 0 3px var(--rail), 0 0 0 6px var(--now)",
+        "purpose": "The current station and current set song."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-settle",
+        "value": "cubic-bezier(0.2, 0.8, 0.3, 1)",
+        "purpose": "Dialogs (180ms), route height (160ms), toast (200ms)."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "The rail drawer, 200ms."
+      },
+      {
+        "name": "beat",
+        "value": "60ms",
+        "purpose": "Beat-dot fill."
+      },
+      {
+        "name": "hover",
+        "value": "120ms",
+        "purpose": "Station disc scale."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "drawer",
+        "value": "900px"
+      },
+      {
+        "name": "help-beside",
+        "value": "1240px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action in a view.",
+      "html": "<button class=\"ds-btn\">Add a song</button>",
+      "css": ".ds-btn{border:0;border-radius:999px;padding:9px 16px;font:700 14px 'Overpass Variable',system-ui,sans-serif;background:var(--press,#1d6ad0);color:var(--press-ink,#fff);cursor:pointer}.ds-btn:hover{filter:brightness(1.08)}.ds-btn:focus-visible{outline:2px solid var(--text,#f2f2ef);outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Every secondary action: a ringed pill.",
+      "html": "<button class=\"ds-btn-ghost\">Edit chords</button>",
+      "css": ".ds-btn-ghost{border:0;border-radius:999px;padding:6px 12px;font:700 13px 'Overpass Variable',system-ui,sans-serif;background:transparent;color:var(--text,#f2f2ef);box-shadow:inset 0 0 0 1.5px var(--ghost,#4d545c);cursor:pointer}.ds-btn-ghost:hover{box-shadow:inset 0 0 0 1.5px var(--mute,#a2a8b0)}.ds-btn-ghost[aria-pressed=true]{background:var(--text,#f2f2ef);color:var(--ground,#121417)}.ds-btn-ghost:focus-visible{outline:2px solid var(--text,#f2f2ef);outline-offset:2px}"
+    },
+    {
+      "name": "Play Button",
+      "kind": "button",
+      "refersTo": "button-play",
+      "description": "Starts playing; becomes Stop in Raised.",
+      "html": "<button class=\"ds-play\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><path d=\"M4 2.5v11l9-5.5z\" fill=\"currentColor\"/></svg>Play</button>",
+      "css": ".ds-play{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:13px 24px 12px 20px;font:700 16px 'Overpass Variable',system-ui,sans-serif;background:var(--press,#1d6ad0);color:var(--press-ink,#fff);cursor:pointer}.ds-play:focus-visible{outline:2px solid var(--text,#f2f2ef);outline-offset:2px}"
+    },
+    {
+      "name": "Fact Tile",
+      "kind": "card",
+      "refersTo": "fact-tile",
+      "description": "Key, tempo or time: caption over a heavy value.",
+      "html": "<div class=\"ds-fact\"><span>Tempo</span><b>80</b></div>",
+      "css": ".ds-fact{display:inline-flex;flex-direction:column;min-width:64px;padding:6px 12px 5px;border-radius:10px;background:var(--rail,#1a1d21);border:1px solid var(--hair,#30353c);color:var(--text,#f2f2ef);font-family:'Overpass Variable',system-ui,sans-serif}.ds-fact span{font-size:12.5px;font-weight:700;color:var(--mute,#a2a8b0)}.ds-fact b{font-size:24px;font-weight:800;line-height:1.15}"
+    },
+    {
+      "name": "Search",
+      "kind": "input",
+      "refersTo": "search-input",
+      "description": "The rail's search pill.",
+      "html": "<input class=\"ds-search\" placeholder=\"Search your songs\">",
+      "css": ".ds-search{width:240px;background:var(--ground,#121417);color:var(--text,#f2f2ef);border:1px solid var(--hair,#30353c);border-radius:999px;padding:9px 14px;font:15px 'Overpass Variable',system-ui,sans-serif;caret-color:var(--verse,#1aa3e8)}.ds-search::placeholder{color:var(--mute,#a2a8b0)}.ds-search:focus-visible{outline:2px solid var(--text,#f2f2ef);outline-offset:2px}"
+    },
+    {
+      "name": "Rail Row",
+      "kind": "nav",
+      "refersTo": "song-item",
+      "description": "A song in the library or today's set.",
+      "html": "<button class=\"ds-row\"><i></i><span>Amazing Grace<small>John Newton · 80 BPM</small></span><em>G</em></button>",
+      "css": ".ds-row{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;width:260px;padding:8px 10px;border:0;border-radius:8px;background:var(--raised,#24282d);color:var(--text,#f2f2ef);text-align:left;font:15px 'Overpass Variable',system-ui,sans-serif;cursor:pointer}.ds-row:hover{background:var(--raised,#24282d)}.ds-row i{width:12px;height:12px;border-radius:50%;background:var(--text,#f2f2ef)}.ds-row small{display:block;color:var(--mute,#a2a8b0);font-size:12.5px}.ds-row em{font-style:normal;font-weight:700;font-size:14px;color:var(--mute,#a2a8b0)}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "A detected section or fact in import.",
+      "html": "<span class=\"ds-chip\">Verse 1</span>",
+      "css": ".ds-chip{display:inline-flex;padding:3px 10px 2px;border-radius:999px;background:var(--raised,#24282d);color:var(--text,#f2f2ef);font:700 13px 'Overpass Variable',system-ui,sans-serif}"
+    },
+    {
+      "name": "Route Map",
+      "kind": "custom",
+      "refersTo": "route-panel",
+      "description": "The arrangement as a metro line; the current station ringed in yellow.",
+      "html": "<div class=\"ds-route\"><svg viewBox=\"0 0 360 80\" width=\"360\" height=\"80\"><path d=\"M40 50H140L160 30H220L240 50H320\" stroke=\"#1aa3e8\" stroke-width=\"12\" fill=\"none\" stroke-linejoin=\"round\"/><path d=\"M160 30H220\" stroke=\"#e8412c\" stroke-width=\"12\"/><circle cx=\"40\" cy=\"50\" r=\"17\" fill=\"#f2f2ef\" stroke=\"#ffd23f\" stroke-width=\"3\"/><circle cx=\"190\" cy=\"30\" r=\"13\" fill=\"#121417\" stroke=\"#f2f2ef\" stroke-width=\"4\"/><circle cx=\"320\" cy=\"50\" r=\"13\" fill=\"#121417\" stroke=\"#f2f2ef\" stroke-width=\"4\"/></svg></div>",
+      "css": ".ds-route{display:inline-block;padding:8px;background:var(--rail,#1a1d21);border:1px solid var(--hair,#30353c);border-radius:16px}"
+    },
+    {
+      "name": "Beat Dots",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "One dot per beat; the beat lights in Now.",
+      "html": "<div class=\"ds-beats\"><i class=\"on\"></i><i></i><i></i></div>",
+      "css": ".ds-beats{display:flex;gap:6px}.ds-beats i{width:14px;height:14px;border-radius:50%;background:var(--raised,#24282d);box-shadow:inset 0 0 0 2px var(--ghost,#4d545c)}.ds-beats i.on{background:var(--now,#ffd23f);box-shadow:0 0 0 4px color-mix(in srgb,var(--now,#ffd23f) 25%,transparent)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Midnight Line",
+    "overview": "A song's arrangement is a transit route. Each section is a station on a coloured line: verse sky blue, refrain red, bridge green, pre-chorus violet, intro, outro and tag slate. The player sees where they are the way a rider reads a metro map: a single lit station, a line running on, the next stop in reach. The world borrows highway and transit signage, not sheet music: one humanist signage face (Overpass) in heavy weights, pill buttons, round station markers, lines that bend only at 45° and 90°.\n\nIt is an Operate surface read at arm's length, often from a music stand with both hands on an instrument. Density is low and type is large: lyrics at 25px, chords and facts at 800 weight, every pressable thing at least 44px on touch. Two themes carry one system. Graphite is the dark ground for the stage; Porcelain is a warm paper light for daytime. Both use the same tokens by role, so a component never names a theme.\n\nThe system refuses the category default: a toolbar over a white chord sheet. Colour carries meaning (which line, where you are now), never decoration.",
+    "keyCharacteristics": [
+      "One typeface, Overpass, in heavy weights; size and weight do the hierarchy.",
+      "Section colour runs through the route map's lines and the chords above the words.",
+      "Yellow means \"now\" and nothing else.",
+      "Flat tonal layers (ground, rail, raised) with hairline borders; shadow only on things that float.",
+      "Pills and circles; no sharp-cornered buttons."
+    ],
+    "rules": [
+      {
+        "name": "The One Yellow Rule",
+        "body": "Yellow marks only where you are now. It is never a line colour, a focus ring, a toggle, a tab or a highlight. Amber is not used for any line because it reads as \"now\".",
+        "section": "colors"
+      },
+      {
+        "name": "The Line Carries the Chord Rule",
+        "body": "A chord takes its section's line colour (`--ink`, the `-ink` variant). Section headings carry no coloured dash; the chords under them carry the colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Blue Button Rule",
+        "body": "Route Blue is the single primary action in a view. Everything else is a ghost pill; a toggle that is on is filled in the text colour, not blue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Heavy Signal Rule",
+        "body": "Anything a player reads while playing (title, facts, chords, station codes) is 800. Words are 500 so the chords stand above them.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Lone Letter Rule",
+        "body": "Station codes read V1, Ch, R, Br, P, In, Out, T: never a single A–G, which reads as a chord.",
+        "section": "typography"
+      },
+      {
+        "name": "The Float Only Rule",
+        "body": "A surface at rest has no shadow. Shadow means \"this is above the page and will go away\".",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use role tokens (`var(--verse)`, `var(--now)`) so a component works in Graphite and Porcelain unchanged.",
+      "Do colour chords with their section's `-ink` and keep section headings neutral.",
+      "Do keep every pressable thing at least 44px on touch, and 56px for fact tiles.",
+      "Do use 800 weight for anything read while playing.",
+      "Do bend lines only at 45° and 90°.",
+      "Do keep transitions short (60–200ms) with `cubic-bezier(0.2, 0.8, 0.3, 1)` and turn them off under reduced motion."
+    ],
+    "donts": [
+      "Don't use yellow or amber for anything but \"now\": not a line, a focus ring, a toggle or a tab.",
+      "Don't put a coloured dash or bar on section headings at rest.",
+      "Don't use more than one Route Blue button in a view; toggles that are on are Text-filled.",
+      "Don't label a station with a lone A–G.",
+      "Don't add shadow to a surface at rest.",
+      "Don't confirm a delete; do it and offer Undo.",
+      "Don't add a second typeface beyond the monospace paste box."
+    ]
+  }
+}

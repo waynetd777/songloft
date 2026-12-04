@@ -1,0 +1,368 @@
+---
+name: Songloft
+description: chords, words and time, kept together
+colors:
+  graphite-ground: "#121417"
+  graphite-rail: "#1a1d21"
+  graphite-raised: "#24282d"
+  graphite-hair: "#30353c"
+  graphite-text: "#f2f2ef"
+  graphite-mute: "#a2a8b0"
+  graphite-ghost: "#4d545c"
+  graphite-verse: "#1aa3e8"
+  graphite-verse-ink: "#7fd0ff"
+  graphite-chorus: "#e8412c"
+  graphite-chorus-ink: "#ff8a78"
+  graphite-bridge: "#2ea866"
+  graphite-bridge-ink: "#79dba3"
+  graphite-pre: "#9b7bff"
+  graphite-pre-ink: "#c3b1ff"
+  graphite-other: "#7d8794"
+  graphite-other-ink: "#b9c1cc"
+  graphite-now: "#ffd23f"
+  graphite-press: "#1d6ad0"
+  graphite-press-ink: "#ffffff"
+  graphite-danger: "#ff6b5a"
+  graphite-danger-ink: "#121417"
+  porcelain-ground: "#f4f1ea"
+  porcelain-rail: "#ebe6db"
+  porcelain-raised: "#ddd6c6"
+  porcelain-hair: "#cfc6b2"
+  porcelain-text: "#0f1d3d"
+  porcelain-mute: "#4a5470"
+  porcelain-ghost: "#8c96ad"
+  porcelain-verse: "#2257c4"
+  porcelain-verse-ink: "#1f4fb3"
+  porcelain-chorus: "#c41e35"
+  porcelain-chorus-ink: "#b31b30"
+  porcelain-bridge: "#1d7f48"
+  porcelain-bridge-ink: "#176a3b"
+  porcelain-pre: "#6a46d8"
+  porcelain-pre-ink: "#5a39bf"
+  porcelain-other: "#6b7383"
+  porcelain-other-ink: "#4f5666"
+  porcelain-now: "#d98a00"
+  porcelain-now-ink: "#8a5000"
+  porcelain-press: "#0f1d3d"
+  porcelain-press-ink: "#f4f1ea"
+  porcelain-danger: "#c41e35"
+  porcelain-danger-ink: "#ffffff"
+typography:
+  display:
+    fontFamily: "Overpass Variable, system-ui, sans-serif"
+    fontSize: "38px"
+    fontWeight: 800
+    lineHeight: 1.05
+    letterSpacing: "-0.015em"
+  headline:
+    fontFamily: "Overpass Variable, system-ui, sans-serif"
+    fontSize: "22px"
+    fontWeight: 800
+  fact:
+    fontFamily: "Overpass Variable, system-ui, sans-serif"
+    fontSize: "24px"
+    fontWeight: 800
+    lineHeight: 1.15
+  lyric:
+    fontFamily: "Overpass Variable, system-ui, sans-serif"
+    fontSize: "25px"
+    fontWeight: 500
+    lineHeight: 1.1
+  chord:
+    fontFamily: "Overpass Variable, system-ui, sans-serif"
+    fontSize: "0.9em"
+    fontWeight: 800
+  body:
+    fontFamily: "Overpass Variable, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+  label:
+    fontFamily: "Overpass Variable, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 700
+  caption:
+    fontFamily: "Overpass Variable, system-ui, sans-serif"
+    fontSize: "12.5px"
+    fontWeight: 700
+rounded:
+  hint: "4px"
+  chord: "5px"
+  item: "8px"
+  field: "10px"
+  panel: "12px"
+  drop: "14px"
+  route: "16px"
+  dialog: "18px"
+  pill: "999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "24px"
+  page: "40px"
+  page-narrow: "20px"
+components:
+  button-primary:
+    backgroundColor: "{colors.graphite-press}"
+    textColor: "{colors.graphite-press-ink}"
+    rounded: "{rounded.pill}"
+    padding: "9px 16px"
+    typography: "{typography.label}"
+  button-ghost:
+    backgroundColor: "transparent"
+    textColor: "{colors.graphite-text}"
+    rounded: "{rounded.pill}"
+    padding: "9px 16px"
+  button-toggle-on:
+    backgroundColor: "{colors.graphite-text}"
+    textColor: "{colors.graphite-ground}"
+    rounded: "{rounded.pill}"
+  button-play:
+    backgroundColor: "{colors.graphite-press}"
+    textColor: "{colors.graphite-press-ink}"
+    rounded: "{rounded.pill}"
+    padding: "13px 24px 12px 20px"
+  button-stop:
+    backgroundColor: "{colors.graphite-raised}"
+    textColor: "{colors.graphite-text}"
+    rounded: "{rounded.pill}"
+    padding: "13px 24px 12px 20px"
+  button-danger:
+    backgroundColor: "{colors.graphite-danger}"
+    textColor: "{colors.graphite-danger-ink}"
+    rounded: "{rounded.pill}"
+  icon-button:
+    textColor: "{colors.graphite-mute}"
+    rounded: "{rounded.pill}"
+    size: "36px"
+  fact-tile:
+    backgroundColor: "{colors.graphite-rail}"
+    textColor: "{colors.graphite-text}"
+    rounded: "{rounded.field}"
+    padding: "6px 12px 5px"
+    typography: "{typography.fact}"
+  search-input:
+    backgroundColor: "{colors.graphite-ground}"
+    textColor: "{colors.graphite-text}"
+    rounded: "{rounded.pill}"
+    padding: "9px 14px"
+  text-field:
+    backgroundColor: "{colors.graphite-rail}"
+    textColor: "{colors.graphite-text}"
+    rounded: "{rounded.field}"
+    padding: "10px 14px"
+  song-item:
+    textColor: "{colors.graphite-text}"
+    rounded: "{rounded.item}"
+    padding: "8px 10px"
+  song-item-on:
+    backgroundColor: "{colors.graphite-raised}"
+    rounded: "{rounded.item}"
+  chip:
+    backgroundColor: "{colors.graphite-raised}"
+    rounded: "{rounded.pill}"
+    padding: "3px 10px 2px"
+  route-panel:
+    backgroundColor: "{colors.graphite-rail}"
+    rounded: "{rounded.route}"
+  station-disc:
+    backgroundColor: "{colors.graphite-ground}"
+    textColor: "{colors.graphite-text}"
+    rounded: "{rounded.pill}"
+    size: "30px"
+  station-disc-now:
+    backgroundColor: "{colors.graphite-text}"
+    textColor: "{colors.graphite-ground}"
+    rounded: "{rounded.pill}"
+    size: "34px"
+  menu:
+    backgroundColor: "{colors.graphite-rail}"
+    rounded: "{rounded.panel}"
+    padding: "6px"
+  dialog:
+    backgroundColor: "{colors.graphite-ground}"
+    rounded: "{rounded.dialog}"
+  toast:
+    backgroundColor: "{colors.graphite-raised}"
+    textColor: "{colors.graphite-text}"
+    rounded: "{rounded.pill}"
+    padding: "8px 8px 8px 18px"
+---
+
+# Design System: Songloft
+
+## Overview
+
+**Creative North Star: "The Midnight Line"**
+
+A song's arrangement is a transit route. Each section is a station on a coloured line: verse sky blue, refrain red, bridge green, pre-chorus violet, intro, outro and tag slate. The player sees where they are the way a rider reads a metro map: a single lit station, a line running on, the next stop in reach. The world borrows highway and transit signage, not sheet music: one humanist signage face (Overpass) in heavy weights, pill buttons, round station markers, lines that bend only at 45° and 90°.
+
+It is an Operate surface read at arm's length, often from a music stand with both hands on an instrument. Density is low and type is large: lyrics at 25px, chords and facts at 800 weight, every pressable thing at least 44px on touch. Two themes carry one system. Graphite is the dark ground for the stage; Porcelain is a warm paper light for daytime. Both use the same tokens by role, so a component never names a theme.
+
+The system refuses the category default: a toolbar over a white chord sheet. Colour carries meaning (which line, where you are now), never decoration.
+
+**Key Characteristics:**
+- One typeface, Overpass, in heavy weights; size and weight do the hierarchy.
+- Section colour runs through the route map's lines and the chords above the words.
+- Yellow means "now" and nothing else.
+- Flat tonal layers (ground, rail, raised) with hairline borders; shadow only on things that float.
+- Pills and circles; no sharp-cornered buttons.
+
+## Colors
+
+Two palettes, one set of roles: a near-black graphite and a warm porcelain, each with five line colours and a single "now" yellow. Tokens are CSS custom properties in `src/styles.css`, set on `:root`/`[data-theme="dark"]` and `[data-theme="light"]`; components use the role names (`--ground`, `--verse`, `--now`), never a theme's hex.
+
+### Primary
+- **Route Blue** (graphite-press / porcelain-press): the one primary action per view: Play, Add a song, a dialog's confirm. In Graphite it is the route's own blue, not a white slab; in Porcelain it is the navy of the text.
+
+### Secondary (the lines)
+- **Sky Line** (verse): verse stations, the verse line, and verse chords (its `-ink` variant, brighter in Graphite and deeper in Porcelain, is the chord text).
+- **Signal Red** (chorus): the refrain line and its chords.
+- **Branch Green** (bridge): bridge line and chords.
+- **Violet Loop** (pre): pre-chorus line and chords.
+- **Slate Spur** (other): intro, outro and tag.
+
+### Tertiary
+- **Now Yellow** (graphite-now / porcelain-now): the current station's ring, the current section's dot and stage bar, the playing chord, the beat, today's current song. `porcelain-now-ink` is its text-safe form on paper.
+
+### Neutral
+- **Ground** (graphite-ground / porcelain-ground): the page and the song sheet.
+- **Rail** (graphite-rail / porcelain-rail): the library rail, the route panel, fact tiles, menus, popovers, the help tray.
+- **Raised** (graphite-raised / porcelain-raised): hover and selected rows, chips, the stop button, the toast.
+- **Hairline** (graphite-hair / porcelain-hair): every 1px border and divider; the set line in the rail.
+- **Text** (graphite-text / porcelain-text): words, station discs, focus rings, toggles that are on, tab underlines.
+- **Mute** (graphite-mute / porcelain-mute): bylines, labels, section headings not in play, played songs.
+- **Ghost** (graphite-ghost / porcelain-ghost): ghost-button rings, dashed drop zones, idle beat dots.
+- **Danger** (graphite-danger / porcelain-danger): delete in menus, a station being dragged off the line. In Graphite the coral is bright enough for text, so a filled danger button takes dark text (`graphite-danger-ink`).
+
+### Named Rules
+
+**The One Yellow Rule.** Yellow marks only where you are now. It is never a line colour, a focus ring, a toggle, a tab or a highlight. Amber is not used for any line because it reads as "now".
+
+**The Line Carries the Chord Rule.** A chord takes its section's line colour (`--ink`, the `-ink` variant). Section headings carry no coloured dash; the chords under them carry the colour.
+
+**The One Blue Button Rule.** Route Blue is the single primary action in a view. Everything else is a ghost pill; a toggle that is on is filled in the text colour, not blue.
+
+## Typography
+
+**Display Font:** Overpass Variable (with system-ui, sans-serif)
+**Body Font:** Overpass Variable
+**Label/Mono Font:** Overpass for labels; ui-monospace (SF Mono, Menlo) only in the paste box, where raw chord sheets need their columns.
+
+**Character:** A highway-signage humanist sans, legible at distance and confident at 800. One family, so weight and size carry every distinction.
+
+The middle dot (U+00B7) is taken from the system sans via a `Songloft Dot` face, because Overpass draws it with no width. Separators in any text are safe.
+
+### Hierarchy
+- **Display** (800, 38px, line-height 1.05, -0.015em): the song title. 30px while playing.
+- **Headline** (800, 22px): dialog titles; 20px for the help tray, 21px for the wordmark.
+- **Fact** (800, 24px, line-height 1.15): key, tempo, time, Tap, inside fact tiles.
+- **Lyric** (500, 25px by default via `--lyric-size`, line-height 1.1): the words. A long line wraps with a 1.2em hanging indent. While playing, the size is fitted so lines fill the width without wrapping.
+- **Chord** (800, 0.9em of the lyric): above the syllable it falls on, in its line's ink.
+- **Body** (400, 15px): rail rows, help text (14px, line-height 1.55), notes.
+- **Label** (700, 14px): buttons, station names, section headings.
+- **Caption** (700, 12.5px): fact-tile labels, bylines in the rail, group links, menu headings.
+
+### Named Rules
+
+**The Heavy Signal Rule.** Anything a player reads while playing (title, facts, chords, station codes) is 800. Words are 500 so the chords stand above them.
+
+**The No Lone Letter Rule.** Station codes read V1, Ch, R, Br, P, In, Out, T: never a single A–G, which reads as a chord.
+
+## Layout
+
+A two-column shell: a 286px rail (wordmark, search, today's set, library, Add a song) and the main column. The main column stacks the song head (title and byline left; key, tempo, time, Tap, beat dots, Play, theme and help right), the route map panel full width (about 150px tall), the sheet tools row, then the sheet. The window never scrolls; the sheet does, with 60vh of room under the last line so it can scroll up while playing.
+
+Page gutters are 40px (20px at 900px and below). The sheet sets sections in columns with a 64px gap; a section never breaks across columns. Spacing steps are 4, 8, 12, 16, 24 and 40px.
+
+At 900px and below (iPad portrait, narrow windows) the rail becomes a 300px drawer from the left with a scrim, opened by a 48px song-list button beside the title. The facts wrap below the title. At 1240px and wider, the 420px help tray pushes the song over instead of covering it.
+
+Playing (the stage view) hides the rail and sheet tools, sets the sheet in one column, shrinks the route to a compact strip with the bar count under the current station, and keeps only key, beat and Stop in the head.
+
+On coarse pointers everything pressable is at least 44px; fact tiles are 56px and rail rows 52px.
+
+## Elevation & Depth
+
+Flat by default. Depth is tonal: ground, then rail, then raised, separated by 1px hairlines. Shadow appears only on things that float above the page: menus, popovers, dialogs, the drawer, a dragged station or chord, tooltips, the toast and the help tray.
+
+### Shadow Vocabulary
+- **Float** (`--shadow`: `0 14px 30px -12px rgba(0,0,0,0.7)` in Graphite, `0 14px 30px -14px rgba(15,29,61,0.35)` in Porcelain): menus, popovers, dialogs, the drawer, dragged items.
+- **Tip** (`0 10px 24px -8px rgba(0,0,0,0.5)`): tooltips.
+- **Notice** (`0 10px 28px -8px rgba(0,0,0,0.45)`): the undo toast.
+- **Now Ring** (`0 0 0 3px var(--rail), 0 0 0 6px var(--now)`): the current station; the gap ring is the panel colour so the yellow reads as a separate halo. It widens to 9px on the beat.
+
+### Named Rules
+
+**The Float Only Rule.** A surface at rest has no shadow. Shadow means "this is above the page and will go away".
+
+## Shapes
+
+Round and pill-shaped. Buttons, search, toggles, segmented controls, chips and the toast are full pills (999px). Station markers and beat dots are circles. Containers step up in radius with size: kbd hints 4px, chords 5px, rows and menu items 8px, fields and fact tiles 10px, menus and popovers 12px, file drop 14px, the route panel 16px, dialogs 18px.
+
+Route lines are 12px strokes (6px in the compact strip) and bend only at 45° and 90°, like a transit diagram. The set in the rail is drawn the same way: a 4px line through the song dots.
+
+Dashed 2px borders in Ghost mean "drop here" (the route's remove zone, the file drop).
+
+## Components
+
+### Buttons
+- **Shape:** full pill (999px), 700 weight, 14px; 9px 16px padding, 6px 12px when small.
+- **Primary:** Route Blue with white (Graphite) or porcelain (Porcelain) text. One per view.
+- **Ghost:** transparent with a 1.5px inset ring in Ghost; the ring goes to Mute on hover.
+- **Toggle on** (`aria-pressed="true"`): filled in Text with Ground text.
+- **Play:** a larger primary pill (16px, 13px 24px 12px 20px) with a play glyph. **Stop** is the same size in Raised with a Ghost ring.
+- **Danger:** Danger fill, Danger ink text; used for a confirm that deletes.
+- **Icon button:** a 36px circle (44px on touch), Mute icon, Text and Raised on hover.
+- **Segmented:** two halves of one pill; the ring and the divider are the Ghost container showing through a 1.5px gap.
+- **Focus:** a 2px Text outline, offset 2px, on everything. Never yellow.
+
+### Chips
+- **Style:** Raised pill, 13px 700, 3px 10px 2px. Used for detected sections and facts in import preview.
+
+### Cards / Containers
+- **Fact tile:** Rail fill, hairline border, 10px radius, a 12.5px Mute caption over a 24px 800 value. Fact buttons (Tap) are the same shape with no fill; the border goes to Mute on hover.
+- **Route panel:** Rail fill, hairline border, 16px radius (12px compact), scrolls sideways when the song is long.
+- **Dialog:** Ground fill, hairline border, 18px radius, Float shadow; head, tabs, body and foot separated by hairlines. Opens with a 180ms rise.
+- **Menu / popover:** Rail fill, hairline, 12px radius, Float shadow, 6px padding; items are 8px-radius rows that take Raised on hover and focus.
+
+### Inputs / Fields
+- **Search:** Ground fill inside the rail, hairline border, pill, 9px 14px, with a round clear button.
+- **Text field / textarea:** Rail fill, hairline border, 10px radius, 10px 14px. The caret is the verse blue.
+- **Focus:** the global 2px Text outline.
+
+### Navigation
+- **Rail rows:** 14px marker, title (two lines at most) with a 12.5px Mute byline, the key at the right in Mute 700. Hover is Raised at 60%; the open song is Raised with a filled Text dot.
+- **Today's set:** the same rows strung on a 4px Hairline line: played songs Mute and filled Mute, the current song filled Text with the Now Ring, the next one ringed in Text.
+- **Tabs:** 700 Mute labels; the active one is Text with a 3px Text underline.
+
+### Route Map (signature)
+The arrangement drawn as a metro line. Rows by kind: refrain on top, bridge and pre-chorus in the middle, verse and the rest below, 28px apart (9px compact); stations at least 76px apart. Each station is a 30px Ground disc with a 4px Text ring and its code at 11px 800; the name sits below or above at 14px 700. The current station is a 34px Text disc with the Now Ring, pulsing on the beat. Drag a station along the line to reorder; drag it to the dashed zone to remove it (it turns Danger). Every station is at least 44px to press, and its focus ring circles the disc, not the press area.
+
+### Beat dots
+One 14px circle per beat, Raised with a 2px Ghost ring. The beat fills Now with a soft 4px halo; beat one also scales to 1.25. While counting in they grow to 30px and number their beats inside.
+
+### Song sheet
+Section label (14px 700 Mute; Text with an 8px Now dot when current), then lines of words with chords above. Repeated sections show at 55% opacity. While playing, the current section gets a 6px bar in its line colour at the left, the current line stays full Text, upcoming words fade toward the ground while chords keep their hue, and the playing chord is filled Now with dark text.
+
+### Toast
+A Raised pill at the bottom centre with an Undo action, rising in over 200ms. Delete happens at once; the toast and ⌘Z are the safety net, never a confirm.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** use role tokens (`var(--verse)`, `var(--now)`) so a component works in Graphite and Porcelain unchanged.
+- **Do** colour chords with their section's `-ink` and keep section headings neutral.
+- **Do** keep every pressable thing at least 44px on touch, and 56px for fact tiles.
+- **Do** use 800 weight for anything read while playing.
+- **Do** bend lines only at 45° and 90°.
+- **Do** keep transitions short (60–200ms) with `cubic-bezier(0.2, 0.8, 0.3, 1)` and turn them off under reduced motion.
+
+### Don't:
+- **Don't** use yellow or amber for anything but "now": not a line, a focus ring, a toggle or a tab.
+- **Don't** put a coloured dash or bar on section headings at rest.
+- **Don't** use more than one Route Blue button in a view; toggles that are on are Text-filled.
+- **Don't** label a station with a lone A–G.
+- **Don't** add shadow to a surface at rest.
+- **Don't** confirm a delete; do it and offer Undo.
+- **Don't** add a second typeface beyond the monospace paste box.
