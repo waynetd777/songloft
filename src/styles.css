@@ -2328,3 +2328,10 @@ body.stage .song-head .segmented.speed button {
   width: 20px;
   height: 20px;
 }
+/* a ghost button in the song's header (Full screen) is Play's height, beside it */
+.btn.head-btn {
+  box-sizing: border-box;
+  height: 45px;
+  padding: 0 20px;
+  font-size: 15px;
+}

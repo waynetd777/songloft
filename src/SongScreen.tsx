@@ -428,6 +428,16 @@ export function SongScreen({
             </svg>
             {playing ? "Stop" : "Play"}
           </button>
+          {!stage && (
+            <button
+              className="btn ghost head-btn"
+              onClick={read}
+              data-tip="Just the words and chords, full screen, without playing"
+              data-key="F"
+            >
+              Full screen
+            </button>
+          )}
           {/* The beat dots only while playing or waiting to: stopped or just reading, the Time box already says the beats in a bar. */}
           {(playing || waiting) && (
             <div className={`beats${playing ? " live" : ""}`} aria-hidden="true">
@@ -560,14 +570,6 @@ export function SongScreen({
                 A+
               </button>
             </span>
-            <button
-              className="btn ghost small"
-              onClick={read}
-              data-tip="Just the words and chords, full screen, without playing"
-              data-key="F"
-            >
-              Full screen
-            </button>
           </div>
           <div className="tool-group">
             <button

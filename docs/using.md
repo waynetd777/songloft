@@ -104,7 +104,7 @@ The line across the top is the song's order. Each stop on it is one time a secti
 
 ## Read full screen
 
-Press **Full screen** (or `F`) to see just the words and chords, filling the screen, as when playing but without the beat. The arrows go from section to section. Press **Play** (or `Space`) to play from there; stopping comes back to reading. Press **×** at the top right, `F` or `Esc` to go back.
+Press **Full screen** beside **Play** (or `F`) to see just the words and chords, filling the screen, as when playing but without the beat. The arrows go from section to section. Press **Play** (or `Space`) to play from there; stopping comes back to reading. Press **×** at the top right, `F` or `Esc` to go back.
 
 - **Scroll** (in full screen) moves the words up smoothly at the song's pace, the speed Play would go, but with no beat, no count-in and no lit chord. Press **Scroll** or `Space` to pause and go on.
 - **−** and **+** beside it make the scrolling slower or faster, 5% at a time, if the tempo's a little off.
