@@ -267,6 +267,13 @@ export function SongScreen({
         }
       }
       if (t.closest("input, textarea, select, [contenteditable]")) return;
+      // Esc leaves the stage (and stops the song) itself: the browser does it through its full screen,
+      // but the app's web views have none (and Android's Back arrives as Esc). A menu or dialog over it
+      // takes Esc first.
+      if (e.key === "Escape" && !e.defaultPrevented && document.body.classList.contains("stage")) {
+        if (!document.querySelector("[role=dialog], [role=menu], .popover")) leave();
+        return;
+      }
       // Space is play and stop, even after a click left a button focused. Only a button reached with the
       // keyboard (Tab, since the last click) keeps Space for pressing it.
       const pressing = !byPointer.current && t.closest("button, [role=menuitem], [role=tab], summary, a");
