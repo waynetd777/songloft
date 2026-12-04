@@ -106,6 +106,11 @@ The line across the top is the song's order. Each stop on it is one time a secti
 
 Press **Full screen** (or `F`) to see just the words and chords, filling the screen, as when playing but without the beat. The arrows go from section to section. Press **Play** (or `Space`) to play from there; stopping comes back to reading. Press **Leave**, `F` or `Esc` to go back.
 
+- **Scroll** (in full screen) moves the words up smoothly at the song's pace, the speed Play would go, but with no beat, no count-in and no lit chord. Press **Scroll** or `Space` to pause and go on.
+- **−** and **+** beside it make the scrolling slower or faster, 5% at a time, if the tempo's a little off.
+- Scroll the sheet yourself, or choose a section, and the scrolling carries on from there.
+- It needs the song's tempo; set one first if it has none.
+
 ## Listen to a recording
 
 Press **Listen** under the route map, then **Apple Music** or **YouTube**. It searches there for the song's title and artist, in a new tab; pick the recording you want to hear.

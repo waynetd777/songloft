@@ -19,6 +19,7 @@ import {
   type Song,
 } from "./song";
 import type { Moment } from "./timeline";
+import { useAutoscroll, type Scroll } from "./autoscroll";
 import { Menu, TextInput } from "./ui";
 
 type Spot = { section: string; line: number; at: number };
@@ -33,6 +34,9 @@ type Props = {
   oneColumn: boolean;
   onChange: (song: Song, label: string, announce?: boolean) => void;
   onCurrent: (i: number) => void;
+  /** Scrolling at the song's pace while reading full screen, or null. */
+  scroll: Scroll | null;
+  onScrollEnd: () => void;
 };
 
 const TAIL = 6; // spaces after the words, so a chord can go past the last syllable
@@ -80,7 +84,7 @@ function spotBelow(x: number, y: number): Spot | null {
   return spotAt(x, y) ?? spotAt(x, y + 22) ?? spotAt(x, y + 36);
 }
 
-export function Sheet({ song, current, now, editing, size, oneColumn, onChange, onCurrent }: Props) {
+export function Sheet({ song, current, now, editing, size, oneColumn, onChange, onCurrent, scroll, onScrollEnd }: Props) {
   const played = transposeKey(song.key, song.transpose);
   const show = (c: string) => transposeChord(c, song.transpose, song.key);
   const toOriginal = (c: string) => transposeChord(c, -song.transpose, played);
@@ -127,8 +131,12 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
     refocus.current = null;
   });
 
+  useAutoscroll(box, song, current, scroll, onCurrent, onScrollEnd);
+  // A section chosen is brought into view, unless the sheet is following the song (playing or scrolling).
+  const scrolling = useRef(false);
+  scrolling.current = scroll !== null;
   useEffect(() => {
-    if (!now) refs.current[current]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (!now && !scrolling.current) refs.current[current]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [current, now]);
 
   // While playing, the line being played is kept in the upper part of the screen.

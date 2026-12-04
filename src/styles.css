@@ -2263,3 +2263,16 @@ input.artist-input:focus {
   height: 0;
   overflow: hidden;
 }
+/* scrolling's speed, while reading full screen: − 100% + */
+.segmented.speed {
+  align-items: stretch;
+}
+.segmented .speed-val {
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  background: var(--ground);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
