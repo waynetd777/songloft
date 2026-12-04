@@ -7,10 +7,10 @@ import { pageText, parseChordPro, parseLyrics, parsePage, parseText, toChordPro,
 import { keyName, parseKey } from "./chords";
 import { KIND_COLOUR } from "./RouteMap";
 import { fromDraft } from "./store";
-import type { Song } from "./song";
+import { uid, type Song } from "./song";
 import { Dialog, SearchInput } from "./ui";
 
-type Tab = "find" | "link" | "lyrics" | "file" | "paste";
+type Tab = "find" | "link" | "lyrics" | "file" | "paste" | "blank";
 type Tempo = Awaited<ReturnType<typeof lookUpTempo>>;
 /** `tempo` is a lookup still running when the song was added: the library sets the song's tempo when it answers. */
 type Props = { onClose: () => void; onAdd: (song: Song, tempo?: Promise<Tempo>) => void };
@@ -22,6 +22,7 @@ const TABS: [Tab, string][] = [
   ["lyrics", "Lyrics only"],
   ["file", "File"],
   ["paste", "Paste"],
+  ["blank", "Type it in"],
 ];
 const KIND_NAME = { chords: "Chords", tab: "Tab", page: "Page" } as const;
 const MAX_PAGE_TEXT = 15_000;
@@ -43,6 +44,7 @@ export function ImportDialog({ onClose, onAdd }: Props) {
   const [url, setUrl] = useState("");
   const [query, setQuery] = useState("");
   const [paste, setPaste] = useState("");
+  const [blank, setBlank] = useState({ title: "", artist: "" });
   const [songHits, setSongHits] = useState<SongHit[] | null>(null);
   const [lyricHits, setLyricHits] = useState<LyricsHit[] | null>(null);
   const [busy, setBusy] = useState("");
@@ -345,7 +347,49 @@ export function ImportDialog({ onClose, onAdd }: Props) {
             </div>
           </>
         )}
-        {!draft && (
+        {!draft && tab === "blank" && (
+          <form
+            className="blank-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const title = blank.title.trim();
+              if (!title) return;
+              const artist = blank.artist.trim();
+              const verse = { id: uid("s"), kind: "verse" as const, label: "Verse 1", lines: [] };
+              const song: Song = {
+                id: uid("song"),
+                title,
+                artist,
+                key: "C",
+                transpose: 0,
+                bpm: null,
+                beats: 4,
+                sections: [verse],
+                order: [verse.id],
+                source: "Typed in",
+                added: new Date().toISOString(),
+              };
+              onAdd(song, lookUpTempo(title, artist));
+              onClose();
+            }}
+          >
+            <p className="note">Start an empty song and type its words and chords in. It opens in edit mode, with Verse 1 ready.</p>
+            <label className="field-label">
+              Title
+              <input autoFocus value={blank.title} onChange={(e) => setBlank({ ...blank, title: e.target.value })} />
+            </label>
+            <label className="field-label">
+              Artist
+              <input value={blank.artist} placeholder="Optional" onChange={(e) => setBlank({ ...blank, artist: e.target.value })} />
+            </label>
+            <div>
+              <button className="btn" disabled={!blank.title.trim()}>
+                Start the song
+              </button>
+            </div>
+          </form>
+        )}
+        {!draft && tab !== "blank" && (
           <label className="check">
             <input type="checkbox" checked={tidyOn} onChange={(e) => setTidyOn(e.target.checked)} />
             Tidy with Claude: take out ads and notes, name the sections, and mark the repeats

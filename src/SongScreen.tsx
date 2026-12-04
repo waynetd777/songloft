@@ -6,7 +6,7 @@ import { RouteMap } from "./RouteMap";
 import { Sheet } from "./Sheet";
 import type { Song } from "./song";
 import { momentAt, startOf, timeline } from "./timeline";
-import { below, Menu } from "./ui";
+import { below, Menu, TextInput } from "./ui";
 
 type Props = {
   song: Song;
@@ -59,7 +59,8 @@ export function SongScreen({
   const [playing, setPlaying] = useState(arrive === "play");
   // On the stage, full screen, waiting for Play: the set's next song.
   const [waiting, setWaiting] = useState(arrive === "ready");
-  const [editing, setEditing] = useState(false);
+  // A song with no words yet (just started) opens ready to type them.
+  const [editing, setEditing] = useState(() => song.sections.every((s) => !s.lines.length));
   const [size, setSize] = useState(25);
   const [taps, setTaps] = useState<number[]>([]);
   const [addAt, setAddAt] = useState<{ x: number; y: number; n: number } | null>(null);
@@ -217,8 +218,36 @@ export function SongScreen({
         <div className="title-block">
           {menuButton}
           <div>
-            <h1>{song.title}</h1>
-            <div className="by">{song.artist || "Unknown artist"}</div>
+            {editing && !stage ? (
+              <>
+                <h1>
+                  <TextInput
+                    key={song.title}
+                    className="title-input"
+                    value={song.title}
+                    label="Title"
+                    tip="The song's title"
+                    onDone={(v) => v.trim() && v.trim() !== song.title && onChange({ ...song, title: v.trim() }, "Title changed")}
+                  />
+                </h1>
+                <div className="by">
+                  <TextInput
+                    key={song.artist}
+                    className="artist-input"
+                    value={song.artist}
+                    label="Artist"
+                    placeholder="Artist"
+                    tip="Who wrote or sings it"
+                    onDone={(v) => v.trim() !== song.artist && onChange({ ...song, artist: v.trim() }, "Artist changed")}
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                <h1>{song.title}</h1>
+                <div className="by">{song.artist || "Unknown artist"}</div>
+              </>
+            )}
             {waiting && <div className="ready-note">Next in {setName ?? "the set"}. Press Play or Space when you're ready.</div>}
           </div>
         </div>

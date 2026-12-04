@@ -479,3 +479,70 @@ export function ReorderList<T extends { id: string }>({
     </div>
   );
 }
+
+// --- Words typed in place ------------------------------------------------------------------------
+
+/** Words typed in place: Enter keeps them (and asks for the next line), Esc leaves them as they were,
+ *  and clicking away keeps them. */
+export function TextInput({
+  value,
+  label,
+  className,
+  placeholder,
+  tip,
+  autoFocus,
+  onDone,
+  onCancel,
+}: {
+  value: string;
+  label: string;
+  className: string;
+  placeholder?: string;
+  tip?: string;
+  autoFocus?: boolean;
+  onDone: (value: string, next: boolean) => void;
+  onCancel?: () => void;
+}) {
+  const [v, setV] = useState(value);
+  const done = useRef(false);
+  const finish = (next: boolean) => {
+    if (done.current) return;
+    done.current = true;
+    onDone(v, next);
+  };
+  return (
+    <input
+      className={className}
+      value={v}
+      aria-label={label}
+      placeholder={placeholder}
+      data-tip={tip}
+      autoFocus={autoFocus}
+      size={Math.max(4, v.length + 1)}
+      onChange={(e) => {
+        done.current = false;
+        setV(e.target.value);
+      }}
+      onClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          finish(true);
+          if (!onCancel) e.currentTarget.blur();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          done.current = true;
+          if (onCancel) onCancel();
+          else {
+            setV(value);
+            e.currentTarget.blur();
+          }
+        }
+      }}
+      onFocus={() => (done.current = false)}
+      onBlur={() => finish(false)}
+    />
+  );
+}

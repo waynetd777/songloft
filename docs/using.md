@@ -9,6 +9,7 @@ Press **Add a song** at the bottom of the song list.
 - **Lyrics only:** type the title and press **Search**, then pick a result. These lyrics have no chords; add them on the song screen.
 - **File:** choose a ChordPro, OnSong or plain-text chord sheet, or drop one on the box. PDFs can't be read yet: copy the song's text and use **Paste**.
 - **Paste:** paste a chord sheet (chords on the line above the words) or ChordPro, then press **Read it**.
+- **Type it in:** give the title (and the artist, if you like) and press **Start the song**. It opens empty in edit mode with Verse 1, ready for **Add a line**. The tempo is looked up as for other songs.
 
 With **Tidy with Claude** ticked, Claude then cleans up what was read: it takes out what isn't the song (site names, ads, tab notes, copyright lines), names the sections and folds repeats. This takes up to half a minute and needs Claude Code installed on this Mac. To skip the wait, press **Add without tidying**. The chords stay where the page had them; if Claude's version has fewer, a note says so. Untick it to keep the song exactly as read.
 
@@ -44,7 +45,7 @@ Press **Play** (or the space bar) to play from the section you've chosen. The sc
 - **Sound** and **Count-in** stay as you set them from song to song.
 - The chord being played is lit, the line being played is brighter, and the sheet scrolls to keep it in view.
 - The strip at the top shows where you are, which bar of the section, and the next stop (or Last, on the last one).
-- For now each chord lasts one bar, and a line of words with no chords lasts two.
+- Each chord lasts a bar unless you've given it another length (see Edit the chords and words), and a line of words with no chords lasts two bars.
 - **Sound on** adds a click on every beat.
 - The screen stays on while the song plays.
 - Press **Stop**, the space bar or Esc to stop. Playing stops by itself at the end of the song.
@@ -93,11 +94,12 @@ The line across the top is the song's order. Each stop on it is one time a secti
 ## Edit the chords and words
 
 - Drag a chord to another letter, on the same line or any other. In edit mode each chord is outlined, to show it can be picked up.
-- Click a chord to change it or take it out.
+- Click a chord to change it or take it out. **Lasts** sets how long it plays: a bar unless you choose otherwise, or a number of beats, or two bars. In edit mode a chord that isn't a bar long shows its beats beside it.
 - Press **Edit**, then click a letter to add a chord there.
 - With the keyboard: press **Edit**, Tab to a chord, then the left and right arrows move it, Enter changes it and Delete takes it out.
 - To change a line's words, press **Edit**, then the pencil at the end of the line. The chords stay over their syllables. Enter keeps the words and goes on to the next line; Esc leaves the line as it was. Clear a line with no chords to take it out.
 - **Add a line** at the end of a section adds words after its last line; Enter after the last line adds another.
+- In edit mode the song's title and artist, at the top, can be changed in place too.
 - In edit mode a section's name can be changed in place. Naming it Verse, Chorus, Bridge and the like sets its colour.
 
 ## Delete a song

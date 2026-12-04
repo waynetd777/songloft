@@ -6,9 +6,20 @@
 import { useEffect, useRef, useState } from "react";
 import { transposeChord, transposeKey } from "./chords";
 import { KIND_INK } from "./RouteMap";
-import { deleteSection, duplicateSection, kindOf, retext, uid, type Line, type Placed, type Section, type Song } from "./song";
+import {
+  chordLengths,
+  deleteSection,
+  duplicateSection,
+  kindOf,
+  retext,
+  uid,
+  type Line,
+  type Placed,
+  type Section,
+  type Song,
+} from "./song";
 import type { Moment } from "./timeline";
-import { Menu } from "./ui";
+import { Menu, TextInput } from "./ui";
 
 type Spot = { section: string; line: number; at: number };
 type Props = {
@@ -89,7 +100,7 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
   const [wording, setWording] = useState<{ occ: number; section: string; line: number } | null>(null);
   const typing = editing ? wording : null;
   const [secMenu, setSecMenu] = useState<{ x: number; y: number; occ: number; id: string } | null>(null);
-  const [pop, setPop] = useState<{ x: number; y: number; spot: Spot; id: string | null; value: string } | null>(null);
+  const [pop, setPop] = useState<{ x: number; y: number; spot: Spot; id: string | null; value: string; beats: number } | null>(null);
   const refs = useRef<(HTMLElement | null)[]>([]);
 
   const box = useRef<HTMLDivElement>(null);
@@ -198,7 +209,7 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
     );
   };
 
-  const setChord = (spot: Spot, id: string | null, value: string) =>
+  const setChord = (spot: Spot, id: string | null, value: string, beats?: number) =>
     edit(
       (sections) =>
         sections.map((s) =>
@@ -209,10 +220,10 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
                 lines: s.lines.map((l, i) => {
                   if (i !== spot.line) return l;
                   const rest = l.chords.filter((c) => c.id !== id && (id !== null || c.at !== spot.at));
-                  return {
-                    ...l,
-                    chords: value.trim() ? [...rest, { id: id ?? uid("c"), at: spot.at, chord: toOriginal(value.trim()) }] : rest,
-                  };
+                  const len = beats ?? l.chords.find((c) => c.id === id)?.beats;
+                  const chord: Placed = { id: id ?? uid("c"), at: spot.at, chord: toOriginal(value.trim()) };
+                  if (len && len !== song.beats) chord.beats = len;
+                  return { ...l, chords: value.trim() ? [...rest, chord] : rest };
                 }),
               },
         ),
@@ -230,7 +241,7 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
     } else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       const r = e.currentTarget.getBoundingClientRect();
-      setPop({ x: r.left, y: r.top, spot: { ...spot, at: c.at }, id: c.id, value: show(c.chord) });
+      setPop({ x: r.left, y: r.top, spot: { ...spot, at: c.at }, id: c.id, value: show(c.chord), beats: c.beats ?? song.beats });
     } else if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
       setChord({ ...spot, at: c.at }, c.id, "");
@@ -256,7 +267,7 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
     if (!d) return;
     if (!d.moved) {
       const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-      setPop({ x: r.left, y: r.top, spot: { ...spot, at: c.at }, id: c.id, value: show(c.chord) });
+      setPop({ x: r.left, y: r.top, spot: { ...spot, at: c.at }, id: c.id, value: show(c.chord), beats: c.beats ?? song.beats });
       return;
     }
     const to = spotBelow(e.clientX, e.clientY);
@@ -358,6 +369,7 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
                                           : undefined
                                       }
                                       data-tip={editing ? "Drag to move it; click to change it" : undefined}
+                                      data-beats={c.beats && c.beats !== song.beats ? c.beats : undefined}
                                       onKeyDown={editing ? (e) => chordKey(e, c, { section: s.id, line: li, at: c.at }) : undefined}
                                       onPointerDown={(e) => chordDown(e, c)}
                                       onPointerMove={chordMove}
@@ -385,7 +397,14 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
                                         if (!editing) return;
                                         e.stopPropagation();
                                         const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                                        setPop({ x: r.left, y: r.top, spot: { section: s.id, line: li, at }, id: null, value: "" });
+                                        setPop({
+                                          x: r.left,
+                                          y: r.top,
+                                          spot: { section: s.id, line: li, at },
+                                          id: null,
+                                          value: "",
+                                          beats: song.beats,
+                                        });
                                       }}
                                     >
                                       {ch}
@@ -477,21 +496,31 @@ export function Sheet({ song, current, now, editing, size, fit, onChange, onCurr
             />
           );
         })()}
-      {pop && <ChordPopover pop={pop} onClose={() => setPop(null)} onSave={(v) => (setChord(pop.spot, pop.id, v), setPop(null))} />}
+      {pop && (
+        <ChordPopover
+          pop={pop}
+          bar={song.beats}
+          onClose={() => setPop(null)}
+          onSave={(v, beats) => (setChord(pop.spot, pop.id, v, beats), setPop(null))}
+        />
+      )}
     </div>
   );
 }
 
 function ChordPopover({
   pop,
+  bar,
   onClose,
   onSave,
 }: {
-  pop: { x: number; y: number; id: string | null; value: string };
+  pop: { x: number; y: number; id: string | null; value: string; beats: number };
+  bar: number;
   onClose: () => void;
-  onSave: (value: string) => void;
+  onSave: (value: string, beats: number) => void;
 }) {
   const [value, setValue] = useState(pop.value);
+  const [beats, setBeats] = useState(pop.beats);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const close = (e: PointerEvent) => !box.current?.contains(e.target as Node) && onClose();
@@ -500,32 +529,50 @@ function ChordPopover({
   }, [onClose]);
   return (
     <div
-      className="popover"
+      className="popover chord-pop"
       ref={box}
       role="dialog"
       aria-label={pop.id ? "Change the chord" : "Add a chord"}
       // Above the syllable, so the line it's on and the one below stay in view (and clear of a tablet's keyboard).
-      style={{ left: Math.max(8, Math.min(pop.x - 20, window.innerWidth - 300)), top: Math.max(8, pop.y - 64) }}
+      style={{ left: Math.max(8, Math.min(pop.x - 20, window.innerWidth - 340)), top: Math.max(8, pop.y - 112) }}
     >
-      <input
-        autoFocus
-        value={value}
-        placeholder="Chord"
-        aria-label="Chord"
-        onChange={(e) => setValue(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") onSave(value);
-          if (e.key === "Escape") onClose();
-        }}
-      />
-      <button className="btn small" onClick={() => onSave(value)}>
-        {pop.id ? "Change" : "Add"}
-      </button>
-      {pop.id && (
-        <button className="btn ghost small" onClick={() => onSave("")}>
-          Remove
+      <div className="pop-row">
+        <input
+          autoFocus
+          value={value}
+          placeholder="Chord"
+          aria-label="Chord"
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") onSave(value, beats);
+            if (e.key === "Escape") onClose();
+          }}
+        />
+        <button className="btn small" onClick={() => onSave(value, beats)}>
+          {pop.id ? "Change" : "Add"}
         </button>
-      )}
+        {pop.id && (
+          <button className="btn ghost small" onClick={() => onSave("", beats)}>
+            Remove
+          </button>
+        )}
+      </div>
+      <div className="pop-row lasts" role="group" aria-label="How long it lasts">
+        <span>Lasts</span>
+        <span className="segmented">
+          {chordLengths(bar).map((n) => (
+            <button
+              key={n}
+              aria-pressed={beats === n}
+              className={beats === n ? "on" : ""}
+              onClick={() => setBeats(n)}
+              data-tip={n === bar ? "A bar" : n === bar * 2 ? "Two bars" : `${n} beat${n === 1 ? "" : "s"}`}
+            >
+              {n === bar ? "Bar" : n === bar * 2 ? "2 bars" : n}
+            </button>
+          ))}
+        </span>
+      </div>
     </div>
   );
 }
@@ -543,70 +590,5 @@ function Pencil() {
     >
       <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
     </svg>
-  );
-}
-
-/** Words typed in place: Enter keeps them (and asks for the next line), Esc leaves them as they were,
- *  and clicking away keeps them. */
-function TextInput({
-  value,
-  label,
-  className,
-  placeholder,
-  tip,
-  autoFocus,
-  onDone,
-  onCancel,
-}: {
-  value: string;
-  label: string;
-  className: string;
-  placeholder?: string;
-  tip?: string;
-  autoFocus?: boolean;
-  onDone: (value: string, next: boolean) => void;
-  onCancel?: () => void;
-}) {
-  const [v, setV] = useState(value);
-  const done = useRef(false);
-  const finish = (next: boolean) => {
-    if (done.current) return;
-    done.current = true;
-    onDone(v, next);
-  };
-  return (
-    <input
-      className={className}
-      value={v}
-      aria-label={label}
-      placeholder={placeholder}
-      data-tip={tip}
-      autoFocus={autoFocus}
-      size={Math.max(4, v.length + 1)}
-      onChange={(e) => {
-        done.current = false;
-        setV(e.target.value);
-      }}
-      onClick={(e) => e.stopPropagation()}
-      onPointerDown={(e) => e.stopPropagation()}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          finish(true);
-          if (!onCancel) e.currentTarget.blur();
-        } else if (e.key === "Escape") {
-          e.preventDefault();
-          e.stopPropagation();
-          done.current = true;
-          if (onCancel) onCancel();
-          else {
-            setV(value);
-            e.currentTarget.blur();
-          }
-        }
-      }}
-      onFocus={() => (done.current = false)}
-      onBlur={() => finish(false)}
-    />
   );
 }

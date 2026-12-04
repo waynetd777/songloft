@@ -2,8 +2,15 @@
 
 export type SectionKind = "verse" | "chorus" | "bridge" | "pre" | "intro" | "outro" | "tag" | "other";
 
-/** A chord placed on a lyric line, at a character position (may be past the end of the words). */
-export type Placed = { id: string; at: number; chord: string };
+/** A chord placed on a lyric line, at a character position (may be past the end of the words), and how
+ *  many beats it lasts while playing (a bar when not set). */
+export type Placed = { id: string; at: number; chord: string; beats?: number };
+
+/** The lengths a chord can be given, in beats: single beats up to a bar (in halves of a 6/8 bar), and two bars. */
+export function chordLengths(bar: number): number[] {
+  const within = bar > 4 ? [bar / 3, bar / 2].filter(Number.isInteger) : Array.from({ length: bar - 1 }, (_, i) => i + 1);
+  return [...within, bar, bar * 2];
+}
 export type Line = { text: string; chords: Placed[] };
 export type Section = { id: string; kind: SectionKind; label: string; lines: Line[] };
 

@@ -2155,3 +2155,90 @@ input.sec-name:focus {
   font-weight: 700;
   font-size: 16px;
 }
+/* the title and artist, typed in place in edit mode */
+input.title-input,
+input.artist-input {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  max-width: 100%;
+  margin-left: -9px;
+  padding: 0 8px;
+  background: none;
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+}
+input.artist-input {
+  margin-top: 4px;
+  padding: 2px 8px;
+}
+input.title-input:hover,
+input.artist-input:hover {
+  border-color: var(--mute);
+}
+input.title-input:focus,
+input.artist-input:focus {
+  outline: none;
+  border-color: var(--text);
+  background: var(--ground);
+}
+.blank-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.blank-form .note {
+  margin: 0;
+}
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.field-label input {
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--ground);
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.field-label input:focus {
+  outline: none;
+  border-color: var(--text);
+}
+
+/* the chord popover: the chord, then how long it lasts */
+.popover.chord-pop {
+  flex-direction: column;
+  align-items: stretch;
+}
+.pop-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pop-row.lasts > span:first-child {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--mute);
+  margin-right: 2px;
+}
+.segmented button.on {
+  background: var(--text);
+  color: var(--ground);
+}
+/* a chord that isn't a bar long shows its beats, in edit mode */
+.editing .chord[data-beats]::after {
+  content: attr(data-beats);
+  margin-left: 0.2em;
+  font-size: 0.6em;
+  font-weight: 800;
+  vertical-align: 0.5em;
+  color: var(--mute);
+}

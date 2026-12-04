@@ -1,5 +1,5 @@
-// Where the song is while it plays. Each chord lasts a bar for now, and a line of words with no chords
-// lasts two, so the sheet can follow the beat. The first bar after Play is a count-in.
+// Where the song is while it plays. Each chord lasts a bar unless it's been given another length, and a
+// line of words with no chords lasts two bars, so the sheet can follow the beat.
 import type { Song } from "./song";
 
 export type Moment = { order: number; line: number; chord: string | null; start: number; beats: number };
@@ -24,8 +24,9 @@ export function timeline(song: Song): Moment[] {
         return;
       }
       for (const c of chords) {
-        out.push({ order, line, chord: c.id, start: at, beats: song.beats });
-        at += song.beats;
+        const beats = c.beats ?? song.beats;
+        out.push({ order, line, chord: c.id, start: at, beats });
+        at += beats;
       }
     });
   });
