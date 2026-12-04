@@ -476,12 +476,15 @@ export function SongScreen({
           )}
           {(waiting || (reading && !playing)) && (
             <button
-              className="btn ghost next-song"
+              className="icon-btn stage-close"
               onClick={leave}
+              aria-label="Leave full screen"
               data-tip={waiting ? "Leave full screen; the set stays in the song list" : "Leave full screen"}
               data-key="Esc"
             >
-              Leave
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
             </button>
           )}
           {(playing || waiting) && next && (

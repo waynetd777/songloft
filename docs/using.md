@@ -59,7 +59,7 @@ One set is in use. It shows at the top of the song list, as a line: the songs do
 - To add the song you're looking at, press the **More** button (the three dots) and choose **Add to** the set. With no set in use, this starts one for today.
 - Drag a song up or down the set to move it (the dots at the right of each row are the handle), or press Alt with the up or down arrow.
 - While playing, **Next** opens the next song in the set and starts it straight away.
-- When a song in the set ends, the next one opens full screen and waits. Press **Play** or the space bar when you're ready, or **Leave** to stop. After the last song, playing stops.
+- When a song in the set ends, the next one opens full screen and waits. Press **Play** or the space bar when you're ready, or **×** (or Esc) to stop. After the last song, playing stops.
 
 ## Plan sets ahead
 
@@ -104,7 +104,7 @@ The line across the top is the song's order. Each stop on it is one time a secti
 
 ## Read full screen
 
-Press **Full screen** (or `F`) to see just the words and chords, filling the screen, as when playing but without the beat. The arrows go from section to section. Press **Play** (or `Space`) to play from there; stopping comes back to reading. Press **Leave**, `F` or `Esc` to go back.
+Press **Full screen** (or `F`) to see just the words and chords, filling the screen, as when playing but without the beat. The arrows go from section to section. Press **Play** (or `Space`) to play from there; stopping comes back to reading. Press **×** at the top right, `F` or `Esc` to go back.
 
 - **Scroll** (in full screen) moves the words up smoothly at the song's pace, the speed Play would go, but with no beat, no count-in and no lit chord. Press **Scroll** or `Space` to pause and go on.
 - **−** and **+** beside it make the scrolling slower or faster, 5% at a time, if the tempo's a little off.
