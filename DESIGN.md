@@ -344,7 +344,7 @@ The arrangement drawn as a metro line. Rows by kind: refrain on top, bridge and 
 One 14px circle per beat, Raised with a 2px Ghost ring. The beat fills Now with a soft 4px halo; beat one also scales to 1.25. While counting in they grow to 30px and number their beats inside.
 
 ### Song sheet
-Section label (14px 700 Mute; Text with an 8px Now dot when current), then lines of words with chords above. Repeated sections show at 55% opacity. While playing, the current section gets a 6px bar in its line colour at the left, the current line stays full Text, upcoming words fade toward the ground while chords keep their hue, and the playing chord is filled Now with dark text.
+Section label (14px 700 Mute; Text with an 8px Now dot when current), then lines of words with chords above. Every section's words are full Text, repeats included; only the chords carry the section's colour. While playing, the current section gets a 6px bar in its line colour at the left, the current line stays full Text, upcoming words fade toward the ground while chords keep their hue, and the playing chord is filled Now with dark text.
 
 ### Toast
 A Raised pill at the bottom centre with an Undo action, rising in over 200ms. Delete happens at once; the toast and ⌘Z are the safety net, never a confirm.

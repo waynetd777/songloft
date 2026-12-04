@@ -940,9 +940,6 @@ textarea {
   border-radius: 50%;
   background: var(--now);
 }
-.sec.repeat .lines {
-  opacity: 0.55;
-}
 .line {
   display: flex;
   flex-wrap: wrap;
