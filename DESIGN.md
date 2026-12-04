@@ -314,7 +314,7 @@ Dashed 2px borders in Ghost mean "drop here" (the route's remove zone, the file 
 - **Play:** a larger primary pill (16px, 13px 24px 12px 20px) with a play glyph. **Stop** is the same size in Raised with a Ghost ring.
 - **Danger:** Danger fill, Danger ink text; used for a confirm that deletes.
 - **Icon button:** a 36px circle (44px on touch), Mute icon, Text and Raised on hover.
-- **Segmented:** two halves of one pill; the ring and the divider are the Ghost container showing through a 1.5px gap.
+- **Segmented:** one ghost pill (a 1.5px inset Ghost ring), its parts split by a 1.5px Ghost hairline; a part that is on is Raised with a Text ring.
 - **Focus:** a 2px Text outline, offset 2px, on everything. Never yellow.
 
 ### Chips
