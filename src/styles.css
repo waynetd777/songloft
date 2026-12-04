@@ -1553,6 +1553,13 @@ body.stage .song-head .by {
   margin: 0 0.2em 0 -0.25em;
 }
 
+/* the set's next song, waiting on the stage for Play */
+.ready-note {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
 /* the undo notice */
 .toast {
   position: fixed;

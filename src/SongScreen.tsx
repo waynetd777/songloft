@@ -21,15 +21,42 @@ type Props = {
   setName: string | null;
   onToggleSet: () => void;
   next: { title: string; open: () => void } | null;
+  /** Called when the song plays to its end, in place of stopping: the set's next song takes over. */
+  onEnd?: () => void;
+  /** How the song opens: "play" starts it at once (Next while playing); "ready" waits on the stage for
+   *  Play (the set's next song, after the one before has ended). */
+  arrive?: "play" | "ready";
+  /** The beat's click and the bar counted in before the song: settings that carry from song to song. */
+  click: boolean;
+  onClick: (on: boolean) => void;
+  countIn: boolean;
+  onCountIn: (on: boolean) => void;
 };
 
 const MIN_BPM = 30;
 const MAX_BPM = 300;
 
-export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSet, setName, onToggleSet, next }: Props) {
+export function SongScreen({
+  song,
+  onChange,
+  onDelete,
+  menuButton,
+  actions,
+  inSet,
+  setName,
+  onToggleSet,
+  next,
+  onEnd,
+  arrive,
+  click,
+  onClick,
+  countIn,
+  onCountIn,
+}: Props) {
   const [current, setCurrent] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [click, setClick] = useState(false);
+  const [playing, setPlaying] = useState(arrive === "play");
+  // On the stage, full screen, waiting for Play: the set's next song.
+  const [waiting, setWaiting] = useState(arrive === "ready");
   const [editing, setEditing] = useState(false);
   const [size, setSize] = useState(25);
   const [taps, setTaps] = useState<number[]>([]);
@@ -39,10 +66,11 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
   const count = useMetronome(song.bpm, song.beats, playing, click);
   const beat = count < 0 ? -1 : count % song.beats;
 
-  // Where the song is: the first bar is a count-in, then each chord takes its bar.
+  // Where the song is: the first bar is a count-in (if it's on), then each chord takes its bar.
   const moments = useMemo(() => timeline(song), [song]);
-  const counting = playing && count < song.beats;
-  const position = startBeat + count - song.beats;
+  const leadRef = useRef(countIn ? song.beats : 0);
+  const counting = playing && count < leadRef.current;
+  const position = startBeat + count - leadRef.current;
   const now = playing && !counting ? momentAt(moments, position) : null;
   // The bar playing within the current section, shown under its station.
   const progress = useMemo(() => {
@@ -55,15 +83,22 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
 
   const currentRef = useRef(current);
   currentRef.current = current;
+  const countInRef = useRef(countIn);
+  countInRef.current = countIn;
+  const beatsRef = useRef(song.beats);
+  beatsRef.current = song.beats;
   const play = useCallback(() => {
     setStartBeat(startOf(moments, currentRef.current));
+    leadRef.current = countInRef.current ? beatsRef.current : 0;
     setEditing(false);
+    setWaiting(false);
     setPlaying(true);
     // Full screen while playing. The Tauri app will use the window's own full screen instead.
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
   }, [moments]);
   const stop = useCallback(() => {
     setPlaying(false);
+    setWaiting(false);
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   }, []);
   const playingRef = useRef(playing);
@@ -72,21 +107,31 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
 
   // Leaving full screen (Esc) stops the song, and so does reaching its end.
   useEffect(() => {
-    const left = () => !document.fullscreenElement && playingRef.current && setPlaying(false);
+    const left = () => {
+      if (document.fullscreenElement) return;
+      setPlaying(false);
+      setWaiting(false);
+    };
     document.addEventListener("fullscreenchange", left);
     return () => document.removeEventListener("fullscreenchange", left);
   }, []);
   const ended = playing && !counting && now === null && count >= 0;
+  const onEndRef = useRef(onEnd);
+  onEndRef.current = onEnd;
   useEffect(() => {
-    if (ended) stop();
+    if (!ended) return;
+    // In a set, the next song opens on the stage, waiting for Play; otherwise playing stops.
+    if (onEndRef.current) onEndRef.current();
+    else stop();
   }, [ended, stop]);
   useEffect(() => {
     if (now && now.order !== currentRef.current) setCurrent(now.order);
   }, [now]);
+  const stage = playing || waiting;
   // The screen stays on while playing (a tablet on a stand must not lock mid-song). The lock is let go
   // when the page is hidden, so it's asked for again on coming back.
   useEffect(() => {
-    if (!playing || !("wakeLock" in navigator)) return;
+    if (!stage || !("wakeLock" in navigator)) return;
     let lock: WakeLockSentinel | null = null;
     let done = false;
     const ask = () => {
@@ -103,17 +148,11 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
       document.removeEventListener("visibilitychange", ask);
       void lock?.release();
     };
-  }, [playing]);
+  }, [stage]);
   useEffect(() => {
-    document.body.classList.toggle("stage", playing);
+    document.body.classList.toggle("stage", stage);
     return () => document.body.classList.remove("stage");
-  }, [playing]);
-
-  useEffect(() => {
-    setCurrent(0);
-    setPlaying(false);
-    setEditing(false);
-  }, [song.id]);
+  }, [stage]);
 
   const songRef = useRef(song);
   songRef.current = song;
@@ -165,13 +204,14 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
   const status = counting ? `Count-in, beat ${beat + 1}` : now ? song.sections.find((x) => x.id === song.order[now.order])?.label : "";
 
   return (
-    <main className={`main${playing ? " playing" : ""}`}>
+    <main className={`main${playing ? " playing" : ""}${waiting ? " waiting" : ""}`}>
       <header className="song-head">
         <div className="title-block">
           {menuButton}
           <div>
             <h1>{song.title}</h1>
             <div className="by">{song.artist || "Unknown artist"}</div>
+            {waiting && <div className="ready-note">Next in {setName ?? "the set"}. Press Play or Space when you're ready.</div>}
           </div>
         </div>
         <div className="controls head-controls">
@@ -190,7 +230,7 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
               </svg>
             </span>
           </label>
-          {!playing && (
+          {!stage && (
             <>
               {song.transpose !== 0 && (
                 <button
@@ -266,7 +306,13 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
           <div
             className={`beats${playing ? " live" : ""}`}
             aria-hidden="true"
-            data-tip={playing ? undefined : "The beat: lights up in time while it plays, after a bar to count in"}
+            data-tip={
+              stage
+                ? undefined
+                : countIn
+                  ? "The beat: lights up in time while it plays, after a bar to count in"
+                  : "The beat: lights up in time while it plays"
+            }
           >
             {Array.from({ length: song.beats }, (_, i) => (
               <i key={i} className={`${beat === i ? "on" : ""}${i === 0 ? " one" : ""}`}>
@@ -295,12 +341,17 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
             </svg>
             {playing ? "Stop" : "Play"}
           </button>
-          {playing && next && (
-            <button className="btn ghost next-song" onClick={next.open} data-tip="The next song in the set">
+          {waiting && (
+            <button className="btn ghost next-song" onClick={stop} data-tip="Leave full screen; the set stays in the song list">
+              Leave
+            </button>
+          )}
+          {stage && next && (
+            <button className="btn ghost next-song" onClick={next.open} data-tip="Start the next song in the set now">
               Next: {next.title}
             </button>
           )}
-          {!playing && <div className="top-actions">{actions}</div>}
+          {!stage && <div className="top-actions">{actions}</div>}
         </div>
       </header>
       <RouteMap
@@ -308,16 +359,16 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
         song={song}
         current={current}
         pulse={playing && beat === 0}
-        compact={playing}
+        compact={stage}
         progress={progress}
         onSelect={setCurrent}
         onOrder={(order, label, announce) => onChange({ ...song, order }, label, announce)}
       />
-      {!playing && (
+      {!stage && (
         <div className="controls sheet-tools">
           <button
             className={`btn small${click ? "" : " ghost"}`}
-            onClick={() => setClick((c) => !c)}
+            onClick={() => onClick(!click)}
             aria-pressed={click}
             data-tip={click ? "Turn the beat's sound off" : "Hear a click on every beat as it plays"}
           >
@@ -336,6 +387,14 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
               )}
             </svg>
             Sound {click ? "on" : "off"}
+          </button>
+          <button
+            className={`btn small${countIn ? "" : " ghost"}`}
+            onClick={() => onCountIn(!countIn)}
+            aria-pressed={countIn}
+            data-tip={countIn ? "Start on the song's first beat, with no bar counted in" : "Count one bar in before the song starts"}
+          >
+            Count-in {countIn ? "on" : "off"}
           </button>
           <button
             className={`btn small${editing ? "" : " ghost"}`}
@@ -402,7 +461,7 @@ export function SongScreen({ song, onChange, onDelete, menuButton, actions, inSe
           now={now}
           editing={editing}
           size={size}
-          fit={playing}
+          fit={stage}
           onChange={(s, label, announce) => onChange(s, label, announce)}
           onCurrent={setCurrent}
         />

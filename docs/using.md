@@ -40,7 +40,8 @@ Type the beats per minute in **Tempo**, or use − and + to nudge it. **Tap** al
 
 Press **Play** (or the space bar) to play from the section you've chosen. The screen goes full screen, and everything but the key, the beat and **Stop** is put away. The words grow to fill the width.
 
-- The first bar is a count-in: its beats are numbered in the dots as they go by.
+- **Count-in on** counts one bar in before the song starts: its beats are numbered in the dots as they go by. Turn it off to start on the song's first beat.
+- **Sound** and **Count-in** stay as you set them from song to song.
 - The chord being played is lit, the line being played is brighter, and the sheet scrolls to keep it in view.
 - The strip at the top shows where you are, which bar of the section, and the next stop (or Last, on the last one).
 - For now each chord lasts one bar, and a line of words with no chords lasts two.
@@ -56,7 +57,8 @@ One set is in use. It shows at the top of the song list, as a line: the songs do
 
 - To add the song you're looking at, press the **More** button (the three dots) and choose **Add to** the set. With no set in use, this starts one for today.
 - Drag a song up or down the set to move it, or press Alt with the up or down arrow.
-- While playing, **Next** opens the next song in the set.
+- While playing, **Next** opens the next song in the set and starts it straight away.
+- When a song in the set ends, the next one opens full screen and waits. Press **Play** or the space bar when you're ready, or **Leave** to stop. After the last song, playing stops.
 
 ## Plan sets ahead
 

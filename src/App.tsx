@@ -38,6 +38,15 @@ export function App() {
     useLibrary();
   const set = useMemo(() => current?.songs ?? [], [current]);
   const [view, setView] = useState<"song" | "sets">("song");
+  // How the song being opened arrives: started at once, or waiting on the stage (the set's next song).
+  const [arrive, setArrive] = useState<{ id: string; how: "play" | "ready" } | null>(null);
+  // The beat's click and the bar counted in: kept from song to song, so a set plays the same throughout.
+  const [click, setClick] = useState(() => localStorage.getItem("songloft.click") === "on");
+  const [countIn, setCountIn] = useState(() => localStorage.getItem("songloft.countin") !== "off");
+  useEffect(() => {
+    localStorage.setItem("songloft.click", click ? "on" : "off");
+    localStorage.setItem("songloft.countin", countIn ? "on" : "off");
+  }, [click, countIn]);
   const [help, setHelp] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const songsRef = useRef(songs);
@@ -93,7 +102,8 @@ export function App() {
   const nextInSet = at >= 0 ? setSongs[at + 1] : undefined;
   // Where each song in the set stands against the open one: done, now, next and the rest.
   const setState = (i: number) => (at < 0 ? "later" : i < at ? "played" : i === at ? "now" : i === at + 1 ? "next" : "later");
-  const openSong = (id: string) => {
+  const openSong = (id: string, how?: "play" | "ready") => {
+    setArrive(how ? { id, how } : null);
     setOpenId(id);
     setView("song");
     setDrawer(false);
@@ -269,7 +279,13 @@ export function App() {
                 )
               : setSet([...set, open.id], "Added to the set")
           }
-          next={nextInSet ? { title: nextInSet.title, open: () => openSong(nextInSet.id) } : null}
+          next={nextInSet ? { title: nextInSet.title, open: () => openSong(nextInSet.id, "play") } : null}
+          onEnd={nextInSet ? () => openSong(nextInSet.id, "ready") : undefined}
+          arrive={arrive?.id === open.id ? arrive.how : undefined}
+          click={click}
+          onClick={setClick}
+          countIn={countIn}
+          onCountIn={setCountIn}
         />
       ) : (
         <main className="main">
