@@ -14,6 +14,7 @@ Songloft starts as a browser prototype (`make dev`), so the song screen can be t
 | Port 5181 / 5182 | `vite.config.ts`, `Makefile` | The Tauri dev URL (a fixed port, like two-edged-sword's) |
 | Browser full screen while playing (`requestFullscreen`) | `play` and `stop` in `src/SongScreen.tsx` | The window's own full screen (`setFullscreen`), so the title bar and Dock go too |
 | Keeping the screen on while playing (`navigator.wakeLock`) | the wake-lock effect in `src/SongScreen.tsx` | The platform's own: `isIdleTimerDisabled` on iPad, `FLAG_KEEP_SCREEN_ON` on Android, an IOKit power assertion on the Mac (the webview's wake lock isn't reliable in every Tauri webview) |
+| Opening Listen's searches in a new tab (`window.open`) | `listenTo` in `src/SongScreen.tsx` | The opener plugin: Apple Music as `music://` so the Music app opens on the Mac and iPad, YouTube in the default browser |
 | The Playwright driver | `tools/drive.mjs`, the `playwright` dev dependency | Screenshot mode in the app, as two-edged-sword has it (`tools/screenshots.py`, scenes) |
 
 ## Keep

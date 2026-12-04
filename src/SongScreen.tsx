@@ -65,6 +65,13 @@ export function SongScreen({
   const [taps, setTaps] = useState<number[]>([]);
   const [addAt, setAddAt] = useState<{ x: number; y: number; n: number } | null>(null);
   const [more, setMore] = useState<{ x: number; y: number } | null>(null);
+  const [listen, setListen] = useState<{ x: number; y: number } | null>(null);
+  // A recording to listen to: a search for the title and artist, opened outside Songloft.
+  const listenTo = (where: "apple" | "youtube") => {
+    const q = encodeURIComponent([song.title, song.artist].filter(Boolean).join(" "));
+    const url = where === "apple" ? `https://music.apple.com/search?term=${q}` : `https://www.youtube.com/results?search_query=${q}`;
+    window.open(url, "_blank", "noopener");
+  };
   const [startBeat, setStartBeat] = useState(0);
   const count = useMetronome(song.bpm, song.beats, playing, click);
   const beat = count < 0 ? -1 : count % song.beats;
@@ -451,6 +458,27 @@ export function SongScreen({
           >
             Add a section
           </button>
+          <button
+            className="btn ghost small"
+            aria-haspopup="menu"
+            onClick={(e) => setListen(below(e.currentTarget))}
+            data-tip="Find a recording to listen to"
+          >
+            Listen
+          </button>
+          {listen && (
+            <Menu
+              x={listen.x}
+              y={listen.y}
+              label="Listen"
+              onClose={() => setListen(null)}
+              items={[
+                { heading: `Find “${song.title}” on` },
+                { label: "Apple Music", onSelect: () => listenTo("apple") },
+                { label: "YouTube", onSelect: () => listenTo("youtube") },
+              ]}
+            />
+          )}
           <span style={{ flex: 1 }} />
           <button
             className="icon-btn"

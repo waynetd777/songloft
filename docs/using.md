@@ -102,6 +102,10 @@ The line across the top is the song's order. Each stop on it is one time a secti
 - In edit mode the song's title and artist, at the top, can be changed in place too.
 - In edit mode a section's name can be changed in place. Naming it Verse, Chorus, Bridge and the like sets its colour.
 
+## Listen to a recording
+
+Press **Listen** under the route map, then **Apple Music** or **YouTube**. It searches there for the song's title and artist, in a new tab; pick the recording you want to hear.
+
 ## Delete a song
 
 Press the **More** button (the three dots) and choose **Delete song**. It goes at once; press **Undo** on the notice, or ⌘Z, to bring it back.
