@@ -138,15 +138,20 @@ export function SongScreen({
     else openLink(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`);
   };
   const [startBeat, setStartBeat] = useState(0);
-  const count = useMetronome(song.bpm, song.beats, playing, click);
+  // Paused (Space, or Pause on the stage): the beat stops and the sheet holds where it was, until Resume.
+  // pausedAt is the beat it stopped on; null when paused in the count-in, which starts again from the top.
+  const [paused, setPaused] = useState(false);
+  const [pausedAt, setPausedAt] = useState<number | null>(null);
+  const running = playing && !paused;
+  const count = useMetronome(song.bpm, song.beats, running, click);
   const beat = count < 0 ? -1 : count % song.beats;
 
   // Where the song is: two bars of count-in (if it's on), then each chord takes its bar.
   const moments = useMemo(() => timeline(song), [song]);
   const leadRef = useRef(countIn ? COUNT_IN_BARS * song.beats : 0);
-  const counting = playing && count < leadRef.current;
-  const position = startBeat + count - leadRef.current;
-  const now = playing && !counting ? momentAt(moments, position) : null;
+  const counting = running && count < leadRef.current;
+  const position = paused ? (pausedAt ?? startBeat) : startBeat + count - leadRef.current;
+  const now = playing && !counting && !(paused && pausedAt === null) ? momentAt(moments, position) : null;
   // The bar playing within the current section, shown under its station.
   const progress = useMemo(() => {
     if (!now) return null;
@@ -167,12 +172,14 @@ export function SongScreen({
     leadRef.current = countInRef.current ? COUNT_IN_BARS * beatsRef.current : 0;
     setEditing(false);
     setWaiting(false);
+    setPaused(false);
     setPlaying(true);
     // Full screen while playing. The Tauri app will use the window's own full screen instead.
     fullScreen(true);
   }, [moments]);
   const stop = useCallback(() => {
     setPlaying(false);
+    setPaused(false);
     setWaiting(false);
     // Stopping while reading full screen goes back to reading; otherwise the stage is left.
     if (!readingRef.current) fullScreen(false);
@@ -185,16 +192,43 @@ export function SongScreen({
   const leave = useCallback(() => {
     setReading(false);
     setPlaying(false);
+    setPaused(false);
     setWaiting(false);
     fullScreen(false);
   }, []);
   const playingRef = useRef(playing);
   playingRef.current = playing;
-  const toggle = useCallback(() => (playingRef.current ? stop() : play()), [play, stop]);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+  const positionRef = useRef(position);
+  positionRef.current = position;
+  const countingRef = useRef(counting);
+  countingRef.current = counting;
+  const pausedAtRef = useRef(pausedAt);
+  pausedAtRef.current = pausedAt;
+  const pause = useCallback(() => {
+    setPausedAt(countingRef.current ? null : positionRef.current);
+    setPaused(true);
+  }, []);
+  // Resuming goes from the start of the bar it paused in, with a bar counted in when the count-in is on.
+  const resume = useCallback(() => {
+    const at = pausedAtRef.current;
+    if (at !== null) {
+      setStartBeat(at - (((at % beatsRef.current) + beatsRef.current) % beatsRef.current));
+      leadRef.current = countInRef.current ? beatsRef.current : 0;
+    }
+    setPaused(false);
+  }, []);
+  // Space: Scroll when stopped; while scrolling, pause and resume (Stop, or Esc, ends it).
+  const toggle = useCallback(() => (!playingRef.current ? play() : pausedRef.current ? resume() : pause()), [play, pause, resume]);
   // A station pressed while playing jumps there, keeping the beat: the bar under way becomes the
   // section's first bar. Otherwise it only chooses the section.
   const choose = (i: number) => {
     if (!playing) return setCurrent(i);
+    if (paused) {
+      setPausedAt(startOf(moments, i));
+      return setCurrent(i);
+    }
     const played = count - leadRef.current;
     setStartBeat(startOf(moments, i) - (played < 0 ? 0 : played - (played % song.beats)));
     setCurrent(i);
@@ -211,7 +245,7 @@ export function SongScreen({
     document.addEventListener("fullscreenchange", left);
     return () => document.removeEventListener("fullscreenchange", left);
   }, []);
-  const ended = playing && !counting && now === null && count >= 0;
+  const ended = running && !counting && now === null && count >= 0;
   const onEndRef = useRef(onEnd);
   onEndRef.current = onEnd;
   useEffect(() => {
@@ -611,24 +645,41 @@ export function SongScreen({
               </label>
             </>
           )}
-          <span className={`split${stage ? "" : " with-options"}`}>
-            <button
-              className={`btn play${playing ? " stop" : ""}`}
-              disabled={!song.bpm}
-              onClick={toggle}
-              data-tip={
-                song.bpm
-                  ? playing
-                    ? "Stop, and leave full screen"
-                    : "Scroll along in time, full screen, from this section"
-                  : "Set a tempo to scroll"
-              }
-              data-key={song.bpm ? "Space" : undefined}
-            >
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                {playing ? (
-                  <rect x="3.5" y="3.5" width="9" height="9" rx="1.5" fill="currentColor" />
-                ) : (
+          <span className={`split${stage ? "" : " with-options"}${playing ? " pair" : ""}`}>
+            {playing ? (
+              <>
+                <button
+                  className={`btn play${paused ? "" : " stop"}`}
+                  onClick={toggle}
+                  aria-label={paused ? "Resume" : "Pause"}
+                  data-tip={paused ? "Carry on from the start of this bar" : "Hold the song here"}
+                  data-key="Space"
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    {paused ? (
+                      <path d="M5 3.2v9.6l7.8-4.8z" fill="currentColor" />
+                    ) : (
+                      <path d="M4.5 3.5h2.5v9H4.5zM9 3.5h2.5v9H9z" fill="currentColor" />
+                    )}
+                  </svg>
+                  <span className="play-label">{paused ? "Resume" : "Pause"}</span>
+                </button>
+                <button className="btn play stop" onClick={stop} aria-label="Stop" data-tip="Stop, and leave full screen" data-key="Esc">
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <rect x="3.5" y="3.5" width="9" height="9" rx="1.5" fill="currentColor" />
+                  </svg>
+                  <span className="play-label">Stop</span>
+                </button>
+              </>
+            ) : (
+              <button
+                className="btn play"
+                disabled={!song.bpm}
+                onClick={toggle}
+                data-tip={song.bpm ? "Scroll along in time, full screen, from this section" : "Set a tempo to scroll"}
+                data-key={song.bpm ? "Space" : undefined}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
                   <path
                     d="M4 3.5l4 4 4-4M4 8.5l4 4 4-4"
                     fill="none"
@@ -637,10 +688,10 @@ export function SongScreen({
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
-                )}
-              </svg>
-              {playing ? "Stop" : "Scroll"}
-            </button>
+                </svg>
+                Scroll
+              </button>
+            )}
             {!stage && (
               <button
                 className="btn play options"
@@ -899,7 +950,7 @@ export function SongScreen({
           size={size}
           oneColumn={stage}
           follow={follow}
-          glide={playing && !counting && follow === "glide"}
+          glide={running && !counting && follow === "glide"}
           noting={noting}
           onNoting={setNoting}
           onChange={(s, label, announce) => onChange(s, label, announce)}

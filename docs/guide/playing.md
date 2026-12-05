@@ -14,7 +14,10 @@ Scroll in time with a lit chord and a beat, or just read full screen.
 
 ![Playing, with the chord lit](../images/playing.png)
 
-Press **Scroll** (or Space) to scroll in time from the chosen section. It goes full screen with just the key, the beat and **Stop**.
+Press **Scroll** (or Space) to scroll in time from the chosen section. It goes full screen with just the key, the beat, **Pause** and **Stop**.
+
+- **Pause** (or Space) holds the song where it is. **Resume** (or Space again) carries on from the start of that bar, with a bar counted in if the count-in is on. Tap a stop while paused to resume from there.
+- **Stop** (or Esc) ends it and leaves full screen.
 
 The **▾** beside **Scroll** sets how it scrolls:
 

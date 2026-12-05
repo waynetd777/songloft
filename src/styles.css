@@ -633,6 +633,9 @@ textarea {
   border-radius: 999px 0 0 999px;
   padding-right: 16px;
 }
+.split.pair {
+  gap: 8px;
+}
 .btn.play.options {
   border-radius: 0 999px 999px 0;
   padding: 0 14px 0 11px;
@@ -3293,4 +3296,20 @@ textarea.note-words:focus-visible {
 }
 .sync-error {
   color: var(--danger);
+}
+
+/* a phone on the stage: Pause/Resume and Stop as round icons, so the key and the beat still fit */
+@media (max-width: 600px) {
+  .split.pair {
+    gap: 6px;
+  }
+  .split.pair .btn.play {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .split.pair .play-label {
+    display: none;
+  }
 }
