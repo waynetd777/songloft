@@ -142,6 +142,8 @@ export type MenuItem =
       hint?: string;
       /** The menu stays open, for a step that's often pressed again (larger words). */
       stay?: boolean;
+      /** One of a choice (the list's sort): ticked when it's the one in use. */
+      checked?: boolean;
     }
   | { separator: true }
   | { heading: string };
@@ -225,7 +227,8 @@ export function Menu({
         ) : (
           <button
             key={i}
-            role="menuitem"
+            role={it.checked === undefined ? "menuitem" : "menuitemradio"}
+            aria-checked={it.checked}
             className={it.danger ? "danger" : undefined}
             onClick={() => {
               if (!it.stay) close.current();
@@ -235,6 +238,11 @@ export function Menu({
             {it.swatch && <span className="swatch" style={{ background: it.swatch }} />}
             <span className="menu-label">{it.label}</span>
             {it.hint && <kbd>{it.hint}</kbd>}
+            {it.checked && (
+              <svg className="menu-check" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
           </button>
         ),
       )}

@@ -6,6 +6,7 @@ import { SetsScreen } from "./SetsScreen";
 import { DEFAULT_SIZE, MAX_SIZE, MIN_SIZE, PHONE_SIZE, SongScreen } from "./SongScreen";
 import { transposeKey } from "./chords";
 import { useLibrary } from "./store";
+import { isSortBy, SORTS, sortSongs, type SortBy } from "./sort";
 import { useTempoFinder } from "./tempos";
 import { dayName, setTitle } from "./sets";
 import { Menu, ReorderList, SearchInput, Toast, useConfirm } from "./ui";
@@ -64,6 +65,13 @@ export function App() {
   const tempos = useTempoFinder(setTempos);
   const confirm = useConfirm();
   const [libMenu, setLibMenu] = useState<{ x: number; y: number } | null>(null);
+  const [sortMenu, setSortMenu] = useState<{ x: number; y: number } | null>(null);
+  // The song list's order, kept from one visit to the next.
+  const [sortBy, setSortBy] = useState<SortBy>(() => {
+    const saved = localStorage.getItem("songloft.sort");
+    return isSortBy(saved) ? saved : "title";
+  });
+  useEffect(() => localStorage.setItem("songloft.sort", sortBy), [sortBy]);
   const restoreInput = useRef<HTMLInputElement>(null);
   const [said, setSaid] = useState<{ text: string; n: number } | null>(null);
   const say = (text: string) => {
@@ -191,7 +199,7 @@ export function App() {
     return () => window.removeEventListener("keydown", keys);
   }, [undo, redo, drawer]);
 
-  const sorted = useMemo(() => [...songs].sort((a, b) => a.title.localeCompare(b.title)), [songs]);
+  const sorted = useMemo(() => sortSongs(songs, sortBy), [songs, sortBy]);
   const shown = sorted.filter((s) => `${s.title} ${s.artist}`.toLowerCase().includes(filter.toLowerCase()));
   const open = songs.find((s) => s.id === openId) ?? sorted[0];
   const setSongs = set.map((id) => songs.find((s) => s.id === id)).filter((s): s is Song => !!s);
@@ -348,7 +356,44 @@ export function App() {
                 Find tempos
               </button>
             )}
+            {songs.length > 1 && (
+              <button
+                className={`link sort-btn${sortMenu ? " on" : ""}`}
+                aria-label={`Sort the songs: ${SORTS.find((o) => o.by === sortBy)?.label}`}
+                aria-haspopup="menu"
+                data-tip="Sort the songs"
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  setSortMenu(sortMenu ? null : { x: r.right, y: r.bottom + 4 });
+                }}
+              >
+                {SORTS.find((o) => o.by === sortBy)?.short}
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path
+                    d="M3 4.5l3 3 3-3"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            )}
           </h2>
+          {sortMenu && (
+            <Menu
+              x={sortMenu.x}
+              y={sortMenu.y}
+              alignRight
+              label="Sort the songs"
+              onClose={() => setSortMenu(null)}
+              items={[
+                { heading: "Sort the songs by" },
+                ...SORTS.map((o) => ({ label: o.label, checked: o.by === sortBy, onSelect: () => setSortBy(o.by) })),
+              ]}
+            />
+          )}
           {tempos.run && (
             <p className="note tempo-run" role="status">
               {tempos.run.running ? (

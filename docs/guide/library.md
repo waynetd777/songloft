@@ -5,6 +5,7 @@ Find, share, back up and delete songs.
 <!-- toc -->
 
 - [Find a song in your library](#find-a-song-in-your-library)
+- [Sort the songs](#sort-the-songs)
 - [Share a song](#share-a-song)
 - [Back up and restore your library](#back-up-and-restore-your-library)
 - [Delete a song](#delete-a-song)
@@ -15,6 +16,18 @@ Find, share, back up and delete songs.
 
 - Type in **Search your songs** at the top of the list. × or Esc clears it (in every search box).
 - On a tablet, swipe across the words to change song: left for the next, right for the one before. In a set it follows the set. It doesn't while playing or editing.
+
+## Sort the songs
+
+![Sorting the song list](../images/sort-menu.png)
+
+Press the button beside **Library** (it says how the list is sorted, like **A–Z**) and choose:
+
+- **Name:** A to Z by title.
+- **Newest first:** the songs added most recently at the top.
+- **Key:** by the key you play each song in, C to B, major before minor.
+
+The list stays sorted that way until you change it. Swiping between songs on a tablet follows the same order.
 
 ## Share a song
 

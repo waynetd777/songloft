@@ -313,6 +313,22 @@ textarea {
 .group .link:hover {
   color: var(--text);
 }
+/* Find tempos and the sort side by side at the right: only the first takes the spare room. */
+.group .link + .link {
+  margin-left: 0;
+}
+.group .sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.group .sort-btn svg {
+  width: 12px;
+  height: 12px;
+}
+.group .sort-btn.on {
+  color: var(--text);
+}
 .song-item {
   width: 100%;
   display: grid;
@@ -994,6 +1010,12 @@ body.reordering * {
 .menu-label {
   flex: 1;
 }
+.menu-check {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--text);
+}
 .menu kbd {
   color: var(--mute);
 }
@@ -1048,10 +1070,14 @@ body.reordering * {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px);
   mask-image: linear-gradient(to bottom, transparent 0, #000 18px);
 }
-/* room under the last line so it can scroll up while playing; inside the scroller, because padding on
-   the scroller itself can't shrink and would push the window past its height under a tall header */
+/* a little room under the last line; while playing, enough for it to scroll up into the upper part of the
+   screen, as every line does. Inside the scroller, because padding on the scroller itself can't shrink and
+   would push the window past its height under a tall header */
 .sheet-cols {
   column-gap: 64px;
+  padding-bottom: 48px;
+}
+.sheet.following .sheet-cols {
   padding-bottom: 60vh;
 }
 .sec {
@@ -2047,6 +2073,9 @@ mark.hit.now {
     min-height: 44px;
     margin: -14px -4px -14px auto;
     padding: 0 10px;
+  }
+  .group .link + .link {
+    margin-left: -4px;
   }
 }
 
