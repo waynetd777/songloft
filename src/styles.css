@@ -226,6 +226,15 @@ textarea {
   width: 28px;
   height: 28px;
 }
+/* The Mac app's traffic lights sit over the rail's top left, beside the brand (tauri.conf.json's
+   trafficLightPosition lines them up with it). */
+.mac .brand {
+  padding-left: 68px;
+}
+.mac .rail-top,
+.mac .song-head {
+  cursor: default;
+}
 .clearable {
   position: relative;
   display: flex;
@@ -2506,6 +2515,8 @@ body.stage .song-head .fact select {
   height: 45px;
   padding: 0 20px;
   font-size: 15px;
+  display: inline-flex;
+  align-items: center;
 }
 
 /* an OnSong backup, before it's brought in: what's in it, in a few short lines */
@@ -2720,5 +2731,140 @@ textarea.note-words:focus-visible {
 @media (max-width: 900px) {
   .song-head .top-actions {
     right: 10px;
+  }
+}
+
+/* A phone: the header is the title, then one row of controls; the toolbar is one row that scrolls
+   sideways, with Edit and More held at its right; the words run nearly edge to edge. */
+@media (max-width: 600px) {
+  .song-head {
+    padding: 12px 16px 8px;
+    gap: 12px;
+  }
+  .title-block {
+    flex: 1 1 100%;
+    min-width: 0;
+    gap: 6px;
+  }
+  .song-head h1 {
+    font-size: 26px;
+  }
+  .song-head .by {
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  body:not(.stage) .head-controls {
+    flex-wrap: nowrap;
+    width: 100%;
+    gap: 6px;
+  }
+  /* the tiles lose their labels (the key and the tempo say what they are; each control is named for
+     screen readers), and Time and Tap go: they're for setting a song up, not for playing it */
+  .head-controls .fact > span:first-child,
+  .head-controls .fact-btn > span,
+  .head-controls .time-fact,
+  .head-controls .tap-btn {
+    display: none;
+  }
+  .head-controls .fact,
+  .head-controls .fact-btn {
+    flex: none;
+  }
+  .head-controls .fact {
+    min-width: 0;
+    padding: 0 8px;
+    height: 44px;
+    box-sizing: border-box;
+    justify-content: center;
+  }
+  .head-controls .fact-btn {
+    height: 44px;
+    box-sizing: border-box;
+    justify-content: center;
+    font-size: 18px;
+    padding: 0 10px;
+  }
+  .head-controls .fact .select-wrap select {
+    padding-right: 16px;
+  }
+  .head-controls .fact select,
+  .head-controls .stepper input {
+    font-size: 20px;
+  }
+  .head-controls .stepper input {
+    width: 2.2em;
+  }
+  /* inside the tile, which is the bigger target */
+  .head-controls .stepper button {
+    width: 34px;
+    height: 34px;
+  }
+  .head-controls .btn.play {
+    padding: 0 14px 0 12px;
+    height: 44px;
+    margin-left: auto;
+  }
+  .btn.head-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    flex: none;
+  }
+  .btn.head-btn .head-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .btn.head-btn .ico {
+    margin: 0;
+    width: 17px;
+    height: 17px;
+  }
+  .sheet-tools {
+    padding: 8px 0 0 16px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sheet-tools::-webkit-scrollbar {
+    display: none;
+  }
+  .sheet-tools > * {
+    flex: none;
+  }
+  .sheet-tools > .tool-group:last-of-type {
+    position: sticky;
+    right: 0;
+    padding: 0 16px 0 12px;
+    background: linear-gradient(to right, transparent, var(--ground) 12px);
+  }
+  /* playing: the title, smaller, on its own row, and under it the key, Stop and the beat */
+  body.stage .song-head {
+    flex-wrap: wrap;
+    row-gap: 10px;
+    padding: 12px 16px 8px;
+  }
+  body.stage .title-block {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  body.stage .song-head h1 {
+    font-size: 22px;
+  }
+  body.stage .song-head .controls {
+    flex: 1 1 100%;
+  }
+  body.stage .song-head .controls > .fact {
+    flex: none;
+  }
+  .sheet {
+    padding: 14px 16px 0;
+  }
+  .route {
+    margin: 6px 16px 0;
   }
 }

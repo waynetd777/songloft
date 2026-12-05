@@ -3,7 +3,7 @@ import { cleanUp } from "./cleanup";
 import { HelpTray } from "./Help";
 import { ImportDialog } from "./ImportDialog";
 import { SetsScreen } from "./SetsScreen";
-import { DEFAULT_SIZE, MAX_SIZE, MIN_SIZE, SongScreen } from "./SongScreen";
+import { DEFAULT_SIZE, MAX_SIZE, MIN_SIZE, PHONE_SIZE, SongScreen } from "./SongScreen";
 import { transposeKey } from "./chords";
 import { useLibrary } from "./store";
 import { useTempoFinder } from "./tempos";
@@ -117,11 +117,16 @@ export function App() {
   // How Play follows the song: chord by chord, or line by line.
   const [follow, setFollow] = useState<Follow>(() => (localStorage.getItem("songloft.follow") === "lines" ? "lines" : "chords"));
   // The route map above the words, or hidden for more room.
-  const [route, setRoute] = useState(() => localStorage.getItem("songloft.route") !== "hidden");
+  // On a phone the route starts hidden and the words smaller: there's room for the words or the map.
+  const phone = matchMedia("(max-width: 600px)").matches;
+  const [route, setRoute] = useState(() => {
+    const saved = localStorage.getItem("songloft.route");
+    return saved ? saved !== "hidden" : !phone;
+  });
   // The words' size, for every song: set once for the screen it's read from.
   const [size, setSize] = useState(() => {
     const n = Number(localStorage.getItem("songloft.size"));
-    return n >= MIN_SIZE && n <= MAX_SIZE ? n : DEFAULT_SIZE;
+    return n >= MIN_SIZE && n <= MAX_SIZE ? n : phone ? PHONE_SIZE : DEFAULT_SIZE;
   });
   useEffect(() => {
     localStorage.setItem("songloft.click", click ? "on" : "off");

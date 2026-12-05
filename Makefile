@@ -47,14 +47,15 @@ android-init:
 	npm run tauri android init
 	cp -R src-tauri/icons/android/ src-tauri/gen/android/app/src/main/res/
 
-## An optimised build on the Android tablet connected to adb (DEVICE=<serial> to choose), signed with this
+## An optimised build on every Android device connected to adb (DEVICE=<serial> for one), signed with this
 ## Mac's Android debug key, which is fine for your own tablet.
 android-tablet:
 	rm -rf src-tauri/gen/android/app/src/main/assets
 	npm run tauri android build -- --apk --target aarch64
 	$(ANDROID_BUILD_TOOLS)/apksigner sign --ks $$HOME/.android/debug.keystore --ks-pass pass:android --key-pass pass:android \
 	  --out src-tauri/target/songloft-tablet.apk $(ANDROID_RELEASE_APK)
-	adb $(if $(DEVICE),-s $(DEVICE),) install -r src-tauri/target/songloft-tablet.apk
+	@for d in $(or $(DEVICE),$$(adb devices | awk 'NR>1 && $$2=="device" {print $$1}')); do \
+	  echo "installing on $$d"; adb -s $$d install -r src-tauri/target/songloft-tablet.apk; done
 
 ## TypeScript type-check and the unit tests (chords, parsing).
 check:

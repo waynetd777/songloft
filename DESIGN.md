@@ -282,6 +282,10 @@ Playing (the stage view) hides the rail and sheet tools, sets the sheet in one c
 
 On coarse pointers everything pressable is at least 44px; fact tiles are 56px and rail rows 52px.
 
+A phone (600px and narrower, held upright: the Android app locks phones to portrait, tablets turn) gets the title on its own row and one row of controls under it: the key and tempo tiles without their labels, Play, and an icon-only Full screen; Time and Tap are left to the larger screens. The toolbar is one row that scrolls sideways under a finger, Edit and ⋯ held at its right over a fade. Gutters are 16px, the words start at 18px and the route starts hidden. Playing, the title sits over the key, Stop and the beat.
+
+The Mac app has no title bar: the traffic lights sit at the rail's top left, level with the wordmark (which moves over for them), and the headers' empty parts move the window. Full screen there is the window's own. A splash (the mark drawing its line, the wordmark and the tagline, in Graphite or Porcelain by the system's appearance) covers the start for at least 0.9s, then fades.
+
 ## Elevation & Depth
 
 Flat by default. Depth is tonal: ground, then rail, then raised, separated by 1px hairlines. Shadow appears only on things that float above the page: menus, popovers, dialogs, the drawer, a dragged station or chord, tooltips, the toast and the help tray.

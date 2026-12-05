@@ -2,6 +2,7 @@ package com.wayned.songloft
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.provider.MediaStore
 import android.view.WindowManager
@@ -17,6 +18,11 @@ class MainActivity : TauriActivity() {
   override val handleBackNavigation: Boolean = false
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    // A phone stays upright (the manifest starts every device so, with no turn at launch); a tablet
+    // (600dp across its narrow side) turns with the device.
+    if (resources.configuration.smallestScreenWidthDp >= 600) {
+      requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+    }
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
   }

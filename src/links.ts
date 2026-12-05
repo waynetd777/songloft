@@ -11,6 +11,9 @@ export const onTablet = () => inApp() && (/Android/.test(navigator.userAgent) ||
 /** Tidying runs the Claude CLI, which only the Mac has. */
 export const canTidy = () => !onTablet();
 
+/** Whether this is the Mac app. */
+export const onMac = () => inApp() && isMac();
+
 /** On the Mac, the Music app opens Apple Music's links given as music://. */
 const isMac = () => /Macintosh/.test(navigator.userAgent) && !("ontouchend" in document);
 

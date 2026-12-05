@@ -7,7 +7,7 @@ import { Sheet, type Follow } from "./Sheet";
 import type { Song } from "./song";
 import { momentAt, startOf, timeline } from "./timeline";
 import { appleMusicSearch, openLink } from "./links";
-import { keepAwake } from "./device";
+import { fullScreen, keepAwake } from "./device";
 import { below, EditableText, Menu } from "./ui";
 import { download, fileName, songAsChordPro, songAsText } from "./share";
 
@@ -59,6 +59,8 @@ const MAX_BPM = 300;
 const COUNT_IN_BARS = 2;
 /** The words' size in pixels: A− and A+ (or ⌘− and ⌘+) step it by 2. */
 export const DEFAULT_SIZE = 25;
+/** A phone's first size: a line of a song fits across it. */
+export const PHONE_SIZE = 18;
 export const MIN_SIZE = 16;
 export const MAX_SIZE = 44;
 
@@ -154,24 +156,24 @@ export function SongScreen({
     setWaiting(false);
     setPlaying(true);
     // Full screen while playing. The Tauri app will use the window's own full screen instead.
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    fullScreen(true);
   }, [moments]);
   const stop = useCallback(() => {
     setPlaying(false);
     setWaiting(false);
     // Stopping while reading full screen goes back to reading; otherwise the stage is left.
-    if (!readingRef.current && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    if (!readingRef.current) fullScreen(false);
   }, []);
   const read = useCallback(() => {
     setEditing(false);
     setReading(true);
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    fullScreen(true);
   }, []);
   const leave = useCallback(() => {
     setReading(false);
     setPlaying(false);
     setWaiting(false);
-    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    fullScreen(false);
   }, []);
   const playingRef = useRef(playing);
   playingRef.current = playing;
@@ -469,7 +471,7 @@ export function SongScreen({
                   </button>
                 </span>
               </div>
-              <label className="fact">
+              <label className="fact time-fact">
                 <span>Time</span>
                 <span className="select-wrap">
                   <select
@@ -495,7 +497,7 @@ export function SongScreen({
                   </svg>
                 </span>
               </label>
-              <button className="fact-btn" onClick={tap} data-tip="Tap along in time to set the tempo">
+              <button className="fact-btn tap-btn" onClick={tap} data-tip="Tap along in time to set the tempo">
                 <span>Set tempo</span>
                 Tap
               </button>
@@ -525,8 +527,19 @@ export function SongScreen({
               onClick={read}
               data-tip="Just the words and chords, full screen, without playing"
               data-key="F"
+              aria-label="Full screen"
             >
-              Full screen
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="ico">
+                <path
+                  d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="head-label">Full screen</span>
             </button>
           )}
           {/* The beat dots only while playing or waiting to: stopped or just reading, the Time box already says the beats in a bar. */}

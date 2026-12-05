@@ -4,15 +4,119 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Songloft</title>
-    <!-- Graphite before the styles load, so the window never flashes white (--ground in styles.css). -->
+    <!--
+      The splash: painted as soon as the window is, before the app's code and styles load, so the window
+      never shows white or blank. src/splash.ts fades it out. Keep the colours in step with --ground,
+      --text, --mute and --chorus in src/styles.css (Graphite, and Porcelain for a light system).
+    -->
     <style>
+      @font-face {
+        font-family: "Overpass Splash";
+        font-weight: 100 900;
+        font-display: block;
+        src: url(/node_modules/@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2) format("woff2");
+      }
+      :root {
+        --splash-bg: #121417;
+        --splash-fg: #f2f2ef;
+        --splash-dim: #a2a8b0;
+        --splash-dot-edge: #121417;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --splash-bg: #f4f1ea;
+          --splash-fg: #0f1d3d;
+          --splash-dim: #4a5470;
+          --splash-dot-edge: #f4f1ea;
+        }
+      }
       html {
-        background: #121417;
+        background: var(--splash-bg);
+      }
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: var(--splash-bg);
+        color: var(--splash-fg);
+        font-family: "Overpass Splash", system-ui, sans-serif;
+        transition: opacity 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
+      }
+      #splash.gone {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #splash svg {
+        width: 84px;
+        height: 84px;
+        margin-bottom: 14px;
+      }
+      /* the one moment: the line draws across, and the stop lands on it */
+      #splash .line {
+        stroke-dasharray: 30;
+        stroke-dashoffset: 30;
+        animation: draw 560ms cubic-bezier(0.2, 0.8, 0.3, 1) 80ms forwards;
+      }
+      #splash .stop {
+        transform-origin: 12px 20px;
+        transform: scale(0);
+        animation: land 300ms cubic-bezier(0.3, 1.4, 0.5, 1) 420ms forwards;
+      }
+      #splash h1 {
+        margin: 0;
+        font-size: 40px;
+        font-weight: 800;
+        letter-spacing: -0.015em;
+      }
+      #splash p {
+        margin: 0;
+        font-size: 15px;
+        color: var(--splash-dim);
+      }
+      @keyframes draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes land {
+        to {
+          transform: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash .line,
+        #splash .stop {
+          animation: none;
+          stroke-dashoffset: 0;
+          transform: none;
+        }
       }
     </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="splash" aria-hidden="true">
+      <!-- The rail's mark (Logo in src/App.tsx). -->
+      <svg viewBox="0 0 28 28">
+        <path
+          class="line"
+          d="M4 20h8l6-12h6"
+          stroke="#e8412c"
+          stroke-width="4"
+          fill="none"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle class="stop" cx="12" cy="20" r="4" fill="var(--splash-fg)" stroke="var(--splash-dot-edge)" stroke-width="2" />
+      </svg>
+      <h1>Songloft</h1>
+      <p>Chords, words and time, kept together</p>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./styles.css";
 import "./device";
+import { hideSplash } from "./splash";
 import { inApp } from "./links";
 import { DialogHost, Tips } from "./ui";
 
@@ -32,3 +33,6 @@ createRoot(document.getElementById("root")!).render(
     </DialogHost>
   </StrictMode>,
 );
+
+// The first screen has drawn after two frames; then the splash goes.
+requestAnimationFrame(() => requestAnimationFrame(hideSplash));
