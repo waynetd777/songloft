@@ -2840,6 +2840,25 @@ textarea.note-words:focus-visible {
   .sheet-tools > * {
     flex: none;
   }
+  /* smaller than the tablet's 44px, so more of the toolbar fits before it scrolls */
+  .sheet-tools {
+    column-gap: 8px;
+  }
+  .sheet-tools .tool-group {
+    gap: 4px;
+  }
+  .sheet-tools .btn,
+  .sheet-tools .segmented {
+    height: 36px;
+  }
+  .sheet-tools .btn,
+  .sheet-tools .segmented button {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+  .sheet-tools .btn:has(.tool-label) {
+    min-width: 36px;
+  }
   .sheet-tools > .tool-group:last-of-type {
     position: sticky;
     right: 0;
