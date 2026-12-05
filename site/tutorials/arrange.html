@@ -1,0 +1,255 @@
+<!doctype html>
+<!--
+  Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+  SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+-->
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Arrange and edit: a Songloft tutorial</title>
+    <meta
+      name="description"
+      content="A step-by-step Songloft tutorial. Change a song&#x27;s order by dragging its stops, then fix a chord and a line of words."
+    />
+    <link rel="canonical" href="https://songloft.davies.co.za/tutorials/arrange.html" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#121417" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Songloft" />
+    <meta property="og:url" content="https://songloft.davies.co.za/tutorials/arrange.html" />
+    <meta property="og:title" content="Arrange and edit" />
+    <meta
+      property="og:description"
+      content="A step-by-step Songloft tutorial. Change a song&#x27;s order by dragging its stops, then fix a chord and a line of words."
+    />
+    <meta property="og:image" content="https://songloft.davies.co.za/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/icon.png" />
+    <link rel="apple-touch-icon" href="../img/icon-180.png" />
+    <link rel="preload" href="../fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Songloft",
+            "item": "https://songloft.davies.co.za/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Tutorials",
+            "item": "https://songloft.davies.co.za/tutorials/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Arrange and edit",
+            "item": "https://songloft.davies.co.za/tutorials/arrange.html"
+          }
+        ]
+      }
+    </script>
+    <script>
+      document.documentElement.classList.add("js");
+      try {
+        var t = localStorage.getItem("songloft.site.theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="tutorials.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="../" aria-label="Songloft, the home page">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M4 20h8l6-12h6" stroke="var(--chorus)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="12" cy="20" r="4" fill="var(--text)" stroke="var(--ground)" stroke-width="2" />
+        </svg>
+        Songloft
+      </a>
+      <nav aria-label="Site">
+        <a href="../">Home</a>
+        <a href="./" class="here t-keep">Tutorials</a>
+        <a href="../#download" class="t-keep">Download</a>
+      </nav>
+      <button class="icon" id="theme" type="button" aria-label="Use the light theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
+        </svg>
+      </button>
+    </header>
+
+    <main class="t-main t-chorus">
+      <section class="t-hero">
+        <p class="t-crumbs"><a href="./">Tutorials</a> <span aria-hidden="true">›</span> Tutorial 2 of 5</p>
+        <h1>Arrange and edit</h1>
+        <p class="t-lead">Change a song's order by dragging its stops, then fix a chord and a line of words.</p>
+        <ul class="t-meta">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" /></svg
+            >About 10 minutes
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>5 steps
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="13" rx="2" />
+              <path d="M8 21h8M12 17v4" /></svg
+            >Mac or Windows PC
+          </li>
+        </ul>
+        <p class="t-makes"><b>You'll end with</b> a song that plays in the order you play it, with the chords you play.</p>
+        <p class="t-keys">Shortcuts are written as a Mac has them. On Windows, Ctrl takes the place of ⌘.</p>
+      </section>
+
+      <nav class="t-stops" aria-label="Steps">
+        <ol>
+          <li>
+            <a href="#edit"><i>1</i><span>Turn on edit mode</span></a>
+          </li>
+          <li>
+            <a href="#order"><i>2</i><span>Move a stop, or take one out</span></a>
+          </li>
+          <li>
+            <a href="#again"><i>3</i><span>Play a section again</span></a>
+          </li>
+          <li>
+            <a href="#chord"><i>4</i><span>Change a chord</span></a>
+          </li>
+          <li>
+            <a href="#words"><i>5</i><span>Change the words</span></a>
+          </li>
+        </ol>
+      </nav>
+
+      <div class="t-steps">
+        <section class="t-step" id="edit" aria-labelledby="h-edit">
+          <span class="t-stn" aria-hidden="true">1</span>
+          <h2 id="h-edit">Turn on edit mode</h2>
+          <p class="t-why">Outside edit mode nothing can move, so a stray finger on stage can't shift a chord.</p>
+          <ol class="t-do">
+            <li>Open a song and press <b>Edit</b>.</li>
+            <li>Each chord is now outlined, and every line has its tools at the end.</li>
+            <li>Press <b>Edit</b> again when you've finished.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.3">
+            <img
+              src="../img/tut/edit-mode.webp"
+              alt="It Is Well with My Soul in edit mode: the route of verses and refrains, outlined chords, and tools at the end of each line"
+              width="1600"
+              height="1029"
+              fetchpriority="high"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="order" aria-labelledby="h-order">
+          <span class="t-stn" aria-hidden="true">2</span>
+          <h2 id="h-order">Move a stop, or take one out</h2>
+          <p class="t-why">The route is the song's order: V1 for Verse 1, R for Refrain, Ch for Chorus, Br for Bridge.</p>
+          <ol class="t-do">
+            <li>Drag a stop left or right to move it.</li>
+            <li>Drag it down into the box below the line to take it out. The section itself is kept; it just isn't played there.</li>
+            <li>Or right-click a stop (press and hold on a tablet) to move it, take it out, or choose what plays after it.</li>
+            <li>With the keyboard: select a stop, then left and right move it and Delete takes it out.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.3">
+            <img
+              src="../img/tut/stop-menu.webp"
+              alt="A stop&#x27;s menu on the route: Then play with each section, Move earlier, Move later, Take this one out, Copy as a new section"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="again" aria-labelledby="h-again">
+          <span class="t-stn" aria-hidden="true">3</span>
+          <h2 id="h-again">Play a section again</h2>
+          <p class="t-why">A refrain after every verse, or a last verse twice: add another stop.</p>
+          <ol class="t-do">
+            <li>Press <b>Add a section</b> and choose the section. It's played again, at the end.</li>
+            <li>Drag the new stop to where it belongs.</li>
+            <li><b>New section…</b> makes a new one: type a name, like Bridge 2, and press Enter. It opens ready for <b>Add a line</b>.</li>
+            <li>Naming a section Verse, Chorus or Bridge sets its colour on the line.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.45">
+            <img
+              src="../img/tut/add-section.webp"
+              alt="The Add a section menu: Play again at the end, listing the verses and the refrain, and New section"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="chord" aria-labelledby="h-chord">
+          <span class="t-stn" aria-hidden="true">4</span>
+          <h2 id="h-chord">Change a chord</h2>
+          <p class="t-why">Sheets from the web are rarely the chords you play.</p>
+          <ol class="t-do">
+            <li>Click a chord to change it or take it out.</li>
+            <li><b>Lasts</b> sets how long it plays: a bar, some beats, or two bars.</li>
+            <li>Drag a chord to another letter to move it, on any line.</li>
+            <li>Click a letter to add a chord there.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.3">
+            <img
+              src="../img/tut/chord.webp"
+              alt="A chord picked on the first line: a box to type the chord, Change and Remove, and how long it lasts"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="words" aria-labelledby="h-words">
+          <span class="t-stn" aria-hidden="true">5</span>
+          <h2 id="h-words">Change the words</h2>
+          <p class="t-why">Fix a typo or a different translation without retyping the chords.</p>
+          <ol class="t-do">
+            <li>Press the pencil at the end of a line. The chords stay over their syllables.</li>
+            <li>Enter keeps it and goes to the next line. Esc cancels.</li>
+            <li>The other icons copy the line, delete it, and (the dots) drag it up or down.</li>
+            <li><b>Add chords only</b> under a section adds a line with no words, for an intro or a turnaround.</li>
+            <li>⌘Z undoes the last change; ⇧⌘Z redoes it.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.3">
+            <img
+              src="../img/tut/words.webp"
+              alt="The first line of the verse open as a text box, ready to retype"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+      </div>
+
+      <nav class="t-next" aria-label="More tutorials">
+        <a class="t-card" href="first-song.html"><span>Previous</span><b>Your first song</b></a>
+        <a class="t-card t-fwd" href="play.html"><span>Next</span><b>Play it live</b></a>
+      </nav>
+    </main>
+
+    <footer class="foot">
+      <p>
+        © 2026 Wayne Davies. Songloft is free software under the
+        <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3 or later</a>. The hymns on this page are
+        in the public domain.
+      </p>
+      <p>This page sets no cookies and loads nothing from anywhere else.</p>
+    </footer>
+
+    <script src="tutorials.js" defer></script>
+  </body>
+</html>

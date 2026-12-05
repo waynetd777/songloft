@@ -2,7 +2,7 @@
 
 A songbook for lyrics and chord charts: a Mac or Windows PC first, tablets and phones synced from it. Product facts are in `PRODUCT.md`; the song screen's design direction is in `.impeccable/surfaces/src-songscreen-tsx.md` (Midnight Line: Graphite dark, Porcelain light).
 
-The app (Tauri: Mac, Windows, Android and iOS) is the product. The product page is `site/` (plain HTML, CSS and JS, published to GitHub Pages by `.github/workflows/pages.yml`; its brief is `.impeccable/surfaces/site-index-html.md`). The browser prototype (`make dev`) stays for quick UI work; `docs/prototype.md` lists what the app does differently from it (storage, saving files, full screen). Keep it current when adding anything browser-only.
+The app (Tauri: Mac, Windows, Android and iOS) is the product. The product page is `site/` (plain HTML, CSS and JS, published to GitHub Pages by `.github/workflows/pages.yml`; its brief is `.impeccable/surfaces/site-index-html.md`; `site/tutorials/` holds five step-by-step tutorials written from `docs/guide/`, whose pictures in `site/img/tut/` are taken from the prototype with `tools/drive.mjs` at 1120×720, `DPR=2`: update a tutorial when its guide page changes). The browser prototype (`make dev`) stays for quick UI work; `docs/prototype.md` lists what the app does differently from it (storage, saving files, full screen). Keep it current when adding anything browser-only.
 
 `docs/next.md` says where things stand and what's next; read it first in a new session, and update it when an item is done or the plan changes.
 

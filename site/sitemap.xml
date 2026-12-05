@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://songloft.davies.co.za/</loc></url>
+  <url><loc>https://songloft.davies.co.za/tutorials/</loc></url>
+  <url><loc>https://songloft.davies.co.za/tutorials/first-song.html</loc></url>
+  <url><loc>https://songloft.davies.co.za/tutorials/arrange.html</loc></url>
+  <url><loc>https://songloft.davies.co.za/tutorials/play.html</loc></url>
+  <url><loc>https://songloft.davies.co.za/tutorials/sets.html</loc></url>
+  <url><loc>https://songloft.davies.co.za/tutorials/sync.html</loc></url>
 </urlset>

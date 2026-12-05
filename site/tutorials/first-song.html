@@ -1,0 +1,289 @@
+<!doctype html>
+<!--
+  Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+  SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+-->
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your first song: a Songloft tutorial</title>
+    <meta
+      name="description"
+      content="A step-by-step Songloft tutorial. Add a hymn, find your way around the song screen, and set its key and tempo."
+    />
+    <link rel="canonical" href="https://songloft.davies.co.za/tutorials/first-song.html" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#121417" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Songloft" />
+    <meta property="og:url" content="https://songloft.davies.co.za/tutorials/first-song.html" />
+    <meta property="og:title" content="Your first song" />
+    <meta
+      property="og:description"
+      content="A step-by-step Songloft tutorial. Add a hymn, find your way around the song screen, and set its key and tempo."
+    />
+    <meta property="og:image" content="https://songloft.davies.co.za/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/icon.png" />
+    <link rel="apple-touch-icon" href="../img/icon-180.png" />
+    <link rel="preload" href="../fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Songloft",
+            "item": "https://songloft.davies.co.za/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Tutorials",
+            "item": "https://songloft.davies.co.za/tutorials/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Your first song",
+            "item": "https://songloft.davies.co.za/tutorials/first-song.html"
+          }
+        ]
+      }
+    </script>
+    <script>
+      document.documentElement.classList.add("js");
+      try {
+        var t = localStorage.getItem("songloft.site.theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="tutorials.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="../" aria-label="Songloft, the home page">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M4 20h8l6-12h6" stroke="var(--chorus)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="12" cy="20" r="4" fill="var(--text)" stroke="var(--ground)" stroke-width="2" />
+        </svg>
+        Songloft
+      </a>
+      <nav aria-label="Site">
+        <a href="../">Home</a>
+        <a href="./" class="here t-keep">Tutorials</a>
+        <a href="../#download" class="t-keep">Download</a>
+      </nav>
+      <button class="icon" id="theme" type="button" aria-label="Use the light theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
+        </svg>
+      </button>
+    </header>
+
+    <main class="t-main t-verse">
+      <section class="t-hero">
+        <p class="t-crumbs"><a href="./">Tutorials</a> <span aria-hidden="true">›</span> Tutorial 1 of 5</p>
+        <h1>Your first song</h1>
+        <p class="t-lead">Add a hymn, find your way around the song screen, and set its key and tempo.</p>
+        <ul class="t-meta">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" /></svg
+            >About 10 minutes
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>6 steps
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="13" rx="2" />
+              <path d="M8 21h8M12 17v4" /></svg
+            >Mac or Windows PC
+          </li>
+        </ul>
+        <p class="t-makes"><b>You'll end with</b> a song of your own in the library, in your key, at your tempo.</p>
+        <p class="t-keys">Shortcuts are written as a Mac has them. On Windows, Ctrl takes the place of ⌘.</p>
+      </section>
+
+      <nav class="t-stops" aria-label="Steps">
+        <ol>
+          <li>
+            <a href="#install"><i>1</i><span>Install Songloft and open it</span></a>
+          </li>
+          <li>
+            <a href="#find"><i>2</i><span>Find a song on the web</span></a>
+          </li>
+          <li>
+            <a href="#paste"><i>3</i><span>Or paste a chord sheet</span></a>
+          </li>
+          <li>
+            <a href="#check"><i>4</i><span>Check it before adding</span></a>
+          </li>
+          <li>
+            <a href="#read"><i>5</i><span>Read the song screen</span></a>
+          </li>
+          <li>
+            <a href="#key"><i>6</i><span>Set the key and tempo</span></a>
+          </li>
+        </ol>
+      </nav>
+
+      <div class="t-steps">
+        <section class="t-step" id="install" aria-labelledby="h-install">
+          <span class="t-stn" aria-hidden="true">1</span>
+          <h2 id="h-install">Install Songloft and open it</h2>
+          <p class="t-why">Songloft is free, with no account. It opens with two hymns to try things on.</p>
+          <ol class="t-do">
+            <li>
+              Download Songloft for <a href="https://github.com/waynetd777/songloft/releases/latest/download/Songloft.dmg">Mac</a> (Apple
+              silicon, macOS 13 or later) or
+              <a href="https://github.com/waynetd777/songloft/releases/latest/download/Songloft_x64-setup.exe">Windows</a> (10 or 11,
+              64-bit).
+            </li>
+            <li>
+              On a Mac, open the disk image and drag Songloft onto Applications. The first time, macOS says it can't check the app: click
+              <b>Done</b>, then in System Settings › Privacy &amp; Security click <b>Open Anyway</b>.
+            </li>
+            <li>On Windows, run the installer. If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>.</li>
+            <li>Open Songloft. Your songs are listed on the left; the song you choose fills the rest.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.0">
+            <img
+              src="../img/song-screen.webp"
+              alt="Songloft open on a hymn: the song list on the left, the song with its key, tempo and route on the right"
+              width="1440"
+              height="900"
+              fetchpriority="high"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="find" aria-labelledby="h-find">
+          <span class="t-stn" aria-hidden="true">2</span>
+          <h2 id="h-find">Find a song on the web</h2>
+          <p class="t-why">The quickest way in: Songloft searches chord sites and reads the page you pick.</p>
+          <ol class="t-do">
+            <li>Press <b>Add a song</b> at the bottom of the song list.</li>
+            <li>On <b>Find a song</b>, type the title (and the artist, if you know it) and press <b>Search</b>.</li>
+            <li>Pick a chord page. <b>Back to results</b> tries another.</li>
+            <li>Have the address of a chord page already? Use <b>From a link</b> and press <b>Fetch</b>.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.1">
+            <img
+              src="../img/tut/add-find.webp"
+              alt="The Add a song box on its Find a song tab, with Be Thou My Vision typed in"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="paste" aria-labelledby="h-paste">
+          <span class="t-stn" aria-hidden="true">3</span>
+          <h2 id="h-paste">Or paste a chord sheet</h2>
+          <p class="t-why">Any sheet with the chords on the line above the words can be pasted in. So can ChordPro.</p>
+          <ol class="t-do">
+            <li>Choose the <b>Paste</b> tab and paste the sheet.</li>
+            <li>Press <b>Read it</b>.</li>
+            <li><b>File</b> takes a ChordPro, OnSong or plain-text file instead. <b>Type it in</b> starts an empty song.</li>
+          </ol>
+          <p class="t-tip">
+            With <b>Tidy with Claude</b> ticked, Claude takes out ads and notes and names the sections. It needs Claude Code on your Mac or
+            PC and takes up to half a minute. Untick it to keep the song exactly as read.
+          </p>
+          <figure class="shot t-shot" data-x="0.1">
+            <img
+              src="../img/tut/add-paste.webp"
+              alt="The Paste tab holding two verses of Be Thou My Vision, chords above the words"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="check" aria-labelledby="h-check">
+          <span class="t-stn" aria-hidden="true">4</span>
+          <h2 id="h-check">Check it before adding</h2>
+          <p class="t-why">A last look, so the song arrives with the right name, key and tempo.</p>
+          <ol class="t-do">
+            <li>Check the title, artist, key and tempo. <b>Show the sheet</b> shows the whole song.</li>
+            <li>The tempo is looked up when the source has none.</li>
+            <li>Slow songs are often counted at double time. If it feels twice as fast as the recording, press <b>Halve</b>.</li>
+            <li>Press <b>Add to library</b>.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.1">
+            <img
+              src="../img/tut/add-check.webp"
+              alt="The song read from the paste: title, artist, key D, 89 beats per minute, two sections, with Halve and Double buttons"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="read" aria-labelledby="h-read">
+          <span class="t-stn" aria-hidden="true">5</span>
+          <h2 id="h-read">Read the song screen</h2>
+          <p class="t-why">Everything about a song is on one screen.</p>
+          <ol class="t-do">
+            <li>The title and artist are at the top, with <b>Key</b>, <b>Tempo</b> and <b>Time</b> (the beats in a bar) under them.</li>
+            <li>The line across the top is the song's order. Each stop is one time a section is played. Tap a stop to go there.</li>
+            <li>Below it are the words, with each chord over its syllable.</li>
+            <li><b>A−</b> and <b>A+</b> change the size of the words, for every song.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.3">
+            <img
+              src="../img/tut/song.webp"
+              alt="Be Thou My Vision on the song screen: key D, tempo 89, a two-stop route, and the first verse with its chords"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="key" aria-labelledby="h-key">
+          <span class="t-stn" aria-hidden="true">6</span>
+          <h2 id="h-key">Set the key and tempo</h2>
+          <p class="t-why">Play it where your voice sits. Every chord moves with the key.</p>
+          <ol class="t-do">
+            <li>Choose a key from <b>Key</b>, or press <kbd>[</kbd> and <kbd>]</kbd> to go down or up a semitone.</li>
+            <li><b>Back to</b> returns to the original key. It shows once the key has changed.</li>
+            <li>Type the beats per minute in <b>Tempo</b>, or nudge it with − and +.</li>
+            <li>Or tap the ripple icon in the tempo tile along with a recording, and the tempo is set from your taps.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.3">
+            <img
+              src="../img/tut/key-tempo.webp"
+              alt="The same song moved from D to E, with a Back to D button, and the tempo set to 96"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+      </div>
+
+      <nav class="t-next" aria-label="More tutorials">
+        <a class="t-card" href="./"><span>Back to</span><b>All tutorials</b></a>
+        <a class="t-card t-fwd" href="arrange.html"><span>Next</span><b>Arrange and edit</b></a>
+      </nav>
+    </main>
+
+    <footer class="foot">
+      <p>
+        © 2026 Wayne Davies. Songloft is free software under the
+        <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3 or later</a>. The hymns on this page are
+        in the public domain.
+      </p>
+      <p>This page sets no cookies and loads nothing from anywhere else.</p>
+    </footer>
+
+    <script src="tutorials.js" defer></script>
+  </body>
+</html>

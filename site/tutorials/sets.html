@@ -1,0 +1,252 @@
+<!doctype html>
+<!--
+  Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+  SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+-->
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Build a set for Sunday: a Songloft tutorial</title>
+    <meta
+      name="description"
+      content="A step-by-step Songloft tutorial. Put the songs for a service in order, play through them, and copy the set for next week."
+    />
+    <link rel="canonical" href="https://songloft.davies.co.za/tutorials/sets.html" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#121417" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Songloft" />
+    <meta property="og:url" content="https://songloft.davies.co.za/tutorials/sets.html" />
+    <meta property="og:title" content="Build a set for Sunday" />
+    <meta
+      property="og:description"
+      content="A step-by-step Songloft tutorial. Put the songs for a service in order, play through them, and copy the set for next week."
+    />
+    <meta property="og:image" content="https://songloft.davies.co.za/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/icon.png" />
+    <link rel="apple-touch-icon" href="../img/icon-180.png" />
+    <link rel="preload" href="../fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Songloft",
+            "item": "https://songloft.davies.co.za/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Tutorials",
+            "item": "https://songloft.davies.co.za/tutorials/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Build a set for Sunday",
+            "item": "https://songloft.davies.co.za/tutorials/sets.html"
+          }
+        ]
+      }
+    </script>
+    <script>
+      document.documentElement.classList.add("js");
+      try {
+        var t = localStorage.getItem("songloft.site.theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="tutorials.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="../" aria-label="Songloft, the home page">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M4 20h8l6-12h6" stroke="var(--chorus)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="12" cy="20" r="4" fill="var(--text)" stroke="var(--ground)" stroke-width="2" />
+        </svg>
+        Songloft
+      </a>
+      <nav aria-label="Site">
+        <a href="../">Home</a>
+        <a href="./" class="here t-keep">Tutorials</a>
+        <a href="../#download" class="t-keep">Download</a>
+      </nav>
+      <button class="icon" id="theme" type="button" aria-label="Use the light theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
+        </svg>
+      </button>
+    </header>
+
+    <main class="t-main t-other">
+      <section class="t-hero">
+        <p class="t-crumbs"><a href="./">Tutorials</a> <span aria-hidden="true">›</span> Tutorial 4 of 5</p>
+        <h1>Build a set for Sunday</h1>
+        <p class="t-lead">Put the songs for a service in order, play through them, and copy the set for next week.</p>
+        <ul class="t-meta">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" /></svg
+            >About 8 minutes
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>5 steps
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="13" rx="2" />
+              <path d="M8 21h8M12 17v4" /></svg
+            >Mac or Windows PC
+          </li>
+        </ul>
+        <p class="t-makes"><b>You'll end with</b> this Sunday's set at the top of your song list, and next Sunday's started.</p>
+        <p class="t-keys">Shortcuts are written as a Mac has them. On Windows, Ctrl takes the place of ⌘.</p>
+      </section>
+
+      <nav class="t-stops" aria-label="Steps">
+        <ol>
+          <li>
+            <a href="#add"><i>1</i><span>Add songs to today's set</span></a>
+          </li>
+          <li>
+            <a href="#order"><i>2</i><span>Put them in order</span></a>
+          </li>
+          <li>
+            <a href="#plan"><i>3</i><span>Plan on the Sets screen</span></a>
+          </li>
+          <li>
+            <a href="#copy"><i>4</i><span>Copy it for next week</span></a>
+          </li>
+          <li>
+            <a href="#through"><i>5</i><span>Play through the set</span></a>
+          </li>
+        </ol>
+      </nav>
+
+      <div class="t-steps">
+        <section class="t-step" id="add" aria-labelledby="h-add">
+          <span class="t-stn" aria-hidden="true">1</span>
+          <h2 id="h-add">Add songs to today's set</h2>
+          <p class="t-why">A set is the songs for a service or rehearsal, in play order.</p>
+          <ol class="t-do">
+            <li>Open a song, press <b>More</b> (the three dots) and choose <b>Add to today's set</b>.</li>
+            <li>With no set in use, this starts one for today.</li>
+            <li>Do the same for each song. Once a song is in, the same item reads <b>Take out of</b> the set.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.5">
+            <img
+              src="../img/tut/more-menu.webp"
+              alt="The More menu on Amazing Grace, with Add to today&#x27;s set at the top"
+              width="1600"
+              height="1029"
+              fetchpriority="high"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="order" aria-labelledby="h-order">
+          <span class="t-stn" aria-hidden="true">2</span>
+          <h2 id="h-order">Put them in order</h2>
+          <p class="t-why">The set in use shows at the top of the song list, above the library.</p>
+          <ol class="t-do">
+            <li>Drag a song by the dots on its right to move it, or press Alt with up or down.</li>
+            <li>Click a song in the set to open it.</li>
+            <li>A song's key stays the song's own, whichever set it's in.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.0">
+            <img
+              src="../img/tut/set-in-rail.webp"
+              alt="The song list with Sunday 6 December&#x27;s three songs above the library"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="plan" aria-labelledby="h-plan">
+          <span class="t-stn" aria-hidden="true">3</span>
+          <h2 id="h-plan">Plan on the Sets screen</h2>
+          <p class="t-why">Name a set, change its date, and build sets for the weeks ahead.</p>
+          <ol class="t-do">
+            <li>Press <b>All sets</b> at the top of the song list. Sets coming up are listed first, then past ones.</li>
+            <li>Choose a set to change its name, date and songs. Add songs on the right, drag to order, × to take one out.</li>
+            <li><b>New set</b> starts one for today, or a week today if today has one.</li>
+            <li><b>Use this set</b> puts a set in the song list. <b>Open the first song</b> opens it, ready for <b>Scroll</b>.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.3">
+            <img
+              src="../img/tut/all-sets.webp"
+              alt="The Sets screen: Sunday 6 December in use, its three songs in order, and a box to add more from the library"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="copy" aria-labelledby="h-copy">
+          <span class="t-stn" aria-hidden="true">4</span>
+          <h2 id="h-copy">Copy it for next week</h2>
+          <p class="t-why">Most weeks start from last week's set.</p>
+          <ol class="t-do">
+            <li>Press <b>Copy for next week</b>. The same set is made a week later.</li>
+            <li>Change its songs without touching this week's.</li>
+            <li><b>Delete</b> removes a set at once; <b>Undo</b> or ⌘Z brings it back. The songs stay in the library.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.3">
+            <img
+              src="../img/tut/copy-next-week.webp"
+              alt="Two sets coming up: Sunday 6 December and its copy, Sunday 13 December"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="through" aria-labelledby="h-through">
+          <span class="t-stn" aria-hidden="true">5</span>
+          <h2 id="h-through">Play through the set</h2>
+          <p class="t-why">One song leads to the next without going back to the list.</p>
+          <ol class="t-do">
+            <li>Open the first song and press <b>Scroll</b>.</li>
+            <li>While playing, <b>Next song</b> opens and starts the next one.</li>
+            <li>When a song ends, the next opens full screen and waits. Press <b>Scroll</b> or Space when ready.</li>
+            <li>Playing stops after the last song.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.5">
+            <img
+              src="../img/tut/playing.webp"
+              alt="Amazing Grace playing, with a button for the next song in the set: It Is Well with My Soul"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+      </div>
+
+      <nav class="t-next" aria-label="More tutorials">
+        <a class="t-card" href="play.html"><span>Previous</span><b>Play it live</b></a>
+        <a class="t-card t-fwd" href="sync.html"><span>Next</span><b>Tablets, phones and backups</b></a>
+      </nav>
+    </main>
+
+    <footer class="foot">
+      <p>
+        © 2026 Wayne Davies. Songloft is free software under the
+        <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3 or later</a>. The hymns on this page are
+        in the public domain.
+      </p>
+      <p>This page sets no cookies and loads nothing from anywhere else.</p>
+    </footer>
+
+    <script src="tutorials.js" defer></script>
+  </body>
+</html>

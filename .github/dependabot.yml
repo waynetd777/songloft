@@ -1,3 +1,6 @@
+# Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+# SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 # Dependabot version updates: once a month, one pull request per ecosystem bringing its
 # dependencies up to date. Security fixes come separately, as soon as there's an alert.
 version: 2

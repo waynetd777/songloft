@@ -1,0 +1,257 @@
+<!doctype html>
+<!--
+  Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+  SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+-->
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Play it live: a Songloft tutorial</title>
+    <meta
+      name="description"
+      content="A step-by-step Songloft tutorial. Scroll a song in time, with a count-in, a lit chord and the next section named."
+    />
+    <link rel="canonical" href="https://songloft.davies.co.za/tutorials/play.html" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#121417" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Songloft" />
+    <meta property="og:url" content="https://songloft.davies.co.za/tutorials/play.html" />
+    <meta property="og:title" content="Play it live" />
+    <meta
+      property="og:description"
+      content="A step-by-step Songloft tutorial. Scroll a song in time, with a count-in, a lit chord and the next section named."
+    />
+    <meta property="og:image" content="https://songloft.davies.co.za/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/icon.png" />
+    <link rel="apple-touch-icon" href="../img/icon-180.png" />
+    <link rel="preload" href="../fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Songloft",
+            "item": "https://songloft.davies.co.za/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Tutorials",
+            "item": "https://songloft.davies.co.za/tutorials/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Play it live",
+            "item": "https://songloft.davies.co.za/tutorials/play.html"
+          }
+        ]
+      }
+    </script>
+    <script>
+      document.documentElement.classList.add("js");
+      try {
+        var t = localStorage.getItem("songloft.site.theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="tutorials.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="../" aria-label="Songloft, the home page">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M4 20h8l6-12h6" stroke="var(--chorus)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="12" cy="20" r="4" fill="var(--text)" stroke="var(--ground)" stroke-width="2" />
+        </svg>
+        Songloft
+      </a>
+      <nav aria-label="Site">
+        <a href="../">Home</a>
+        <a href="./" class="here t-keep">Tutorials</a>
+        <a href="../#download" class="t-keep">Download</a>
+      </nav>
+      <button class="icon" id="theme" type="button" aria-label="Use the light theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
+        </svg>
+      </button>
+    </header>
+
+    <main class="t-main t-bridge">
+      <section class="t-hero">
+        <p class="t-crumbs"><a href="./">Tutorials</a> <span aria-hidden="true">›</span> Tutorial 3 of 5</p>
+        <h1>Play it live</h1>
+        <p class="t-lead">Scroll a song in time, with a count-in, a lit chord and the next section named.</p>
+        <ul class="t-meta">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" /></svg
+            >About 8 minutes
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>5 steps
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="13" rx="2" />
+              <path d="M8 21h8M12 17v4" /></svg
+            >Mac or Windows PC
+          </li>
+        </ul>
+        <p class="t-makes"><b>You'll end with</b> a song that scrolls itself at your tempo while your hands stay on the instrument.</p>
+        <p class="t-keys">Shortcuts are written as a Mac has them. On Windows, Ctrl takes the place of ⌘.</p>
+      </section>
+
+      <nav class="t-stops" aria-label="Steps">
+        <ol>
+          <li>
+            <a href="#options"><i>1</i><span>Choose how it scrolls</span></a>
+          </li>
+          <li>
+            <a href="#start"><i>2</i><span>Start, and count in</span></a>
+          </li>
+          <li>
+            <a href="#follow"><i>3</i><span>Follow the lit chord</span></a>
+          </li>
+          <li>
+            <a href="#pause"><i>4</i><span>Pause and resume</span></a>
+          </li>
+          <li>
+            <a href="#read"><i>5</i><span>Or just read, full screen</span></a>
+          </li>
+        </ol>
+      </nav>
+
+      <div class="t-steps">
+        <section class="t-step" id="options" aria-labelledby="h-options">
+          <span class="t-stn" aria-hidden="true">1</span>
+          <h2 id="h-options">Choose how it scrolls</h2>
+          <p class="t-why">Set it once. Scroll's options stay set from song to song.</p>
+          <ol class="t-do">
+            <li>Press the arrow beside <b>Scroll</b>.</li>
+            <li><b>Click on every beat</b> adds a click you can hear.</li>
+            <li><b>Count two bars in</b> counts two bars before the song starts.</li>
+            <li>Under <b>Light up</b>, choose <b>Chord by chord</b>, <b>Line by line</b>, or <b>None: the words glide</b>.</li>
+          </ol>
+          <p class="t-tip">
+            <b>Scroll</b> needs a tempo. When songs have none, <b>Find tempos</b> shows under <b>Library</b> and looks them up.
+          </p>
+          <figure class="shot t-shot" data-x="0.5">
+            <img
+              src="../img/tut/scroll-options.webp"
+              alt="Scroll&#x27;s options: Click on every beat, Count two bars in, and Light up with Chord by chord ticked"
+              width="1600"
+              height="1029"
+              fetchpriority="high"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="start" aria-labelledby="h-start">
+          <span class="t-stn" aria-hidden="true">2</span>
+          <h2 id="h-start">Start, and count in</h2>
+          <p class="t-why">Scroll goes full screen: just the song, the key, the beat, Pause and Stop.</p>
+          <ol class="t-do">
+            <li>Press <b>Scroll</b> (or Space). It starts from the section you're on.</li>
+            <li>The beat counts two bars in, then the song begins.</li>
+            <li>On a Mac or PC the screen stays awake while a song plays.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.0">
+            <img
+              src="../img/tut/count-in.webp"
+              alt="Amazing Grace full screen, the beat counting in before the first verse"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="follow" aria-labelledby="h-follow">
+          <span class="t-stn" aria-hidden="true">3</span>
+          <h2 id="h-follow">Follow the lit chord</h2>
+          <p class="t-why">You always know where you are, and what comes next.</p>
+          <ol class="t-do">
+            <li>The chord being played is lit, and the sheet moves up a line at a time.</li>
+            <li>The strip at the top shows the section, the bar and the next stop.</li>
+            <li>Tap a stop to jump there. The beat carries on.</li>
+            <li>A line with no chords lasts two bars. It stops by itself at the end of the song.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.0">
+            <img
+              src="../img/tut/playing.webp"
+              alt="Amazing Grace playing: the fourth chord lit in yellow, the strip reading Verse 1, bar 4 of 14, next Verse 2"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="pause" aria-labelledby="h-pause">
+          <span class="t-stn" aria-hidden="true">4</span>
+          <h2 id="h-pause">Pause and resume</h2>
+          <p class="t-why">For a prayer, a word, or a false start.</p>
+          <ol class="t-do">
+            <li>Press <b>Pause</b> (or Space). The song holds where it is.</li>
+            <li><b>Resume</b> (or Space again) carries on from the start of that bar, with a bar counted in if the count-in is on.</li>
+            <li>Tap a stop while paused and <b>Resume</b> starts from there.</li>
+            <li><b>Stop</b> (or Esc) ends it and leaves full screen.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.0">
+            <img
+              src="../img/tut/paused.webp"
+              alt="The same song paused: Resume in place of Pause, the lit chord held"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+        <section class="t-step" id="read" aria-labelledby="h-read">
+          <span class="t-stn" aria-hidden="true">5</span>
+          <h2 id="h-read">Or just read, full screen</h2>
+          <p class="t-why">No beat, no scrolling: the words and chords, as big as the screen.</p>
+          <ol class="t-do">
+            <li>Press <b>Full screen</b> under the route (or <kbd>F</kbd>).</li>
+            <li>The up and down arrows go from section to section, or tap a stop.</li>
+            <li><b>Scroll</b> (or Space) scrolls from there.</li>
+            <li><b>×</b>, <kbd>F</kbd> or Esc goes back.</li>
+          </ol>
+          <figure class="shot t-shot" data-x="0.0">
+            <img
+              src="../img/tut/full-screen.webp"
+              alt="Amazing Grace full screen for reading: the words and chords, a Scroll button and a close button"
+              width="1600"
+              height="1029"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+      </div>
+
+      <nav class="t-next" aria-label="More tutorials">
+        <a class="t-card" href="arrange.html"><span>Previous</span><b>Arrange and edit</b></a>
+        <a class="t-card t-fwd" href="sets.html"><span>Next</span><b>Build a set for Sunday</b></a>
+      </nav>
+    </main>
+
+    <footer class="foot">
+      <p>
+        © 2026 Wayne Davies. Songloft is free software under the
+        <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3 or later</a>. The hymns on this page are
+        in the public domain.
+      </p>
+      <p>This page sets no cookies and loads nothing from anywhere else.</p>
+    </footer>
+
+    <script src="tutorials.js" defer></script>
+  </body>
+</html>

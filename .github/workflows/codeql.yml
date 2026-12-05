@@ -1,3 +1,6 @@
+# Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+# SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 # CodeQL code scanning: the Rust, TypeScript, Python and workflow code, on each push and pull request
 # to main and weekly. GitHub's default setup can't scan Rust, so this replaces it; nothing is built
 # (build-mode none). Results are under Security › Code scanning.
