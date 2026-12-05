@@ -2,7 +2,7 @@
 // (exactly, from the columns they were written in); Claude then takes out what isn't the song, names the
 // sections, folds repeats and fills in what the page said about key and tempo, and hands back ChordPro.
 import { spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -68,10 +68,12 @@ export function tidy(input: TidyInput): Promise<{ chordpro: string; model: strin
     child.stderr.on("data", (d) => (err += d));
     child.on("error", (e: NodeJS.ErrnoException) => {
       clearTimeout(timer);
+      rmSync(cwd, { recursive: true, force: true });
       reject(new Error(e.code === "ENOENT" ? "The Claude CLI isn't installed (no `claude` on the PATH)." : e.message));
     });
     child.on("close", (code) => {
       clearTimeout(timer);
+      rmSync(cwd, { recursive: true, force: true });
       try {
         const res = JSON.parse(out) as { result?: string; is_error?: boolean };
         if (code !== 0 || res.is_error || !res.result) throw new Error(res.result || err.trim() || `claude exited with ${code}`);

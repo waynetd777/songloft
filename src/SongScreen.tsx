@@ -10,7 +10,7 @@ import { momentAt, startOf, timeline } from "./timeline";
 import { appleMusicSearch, askToStartSongs, canStartSongs, onMac, openLink } from "./links";
 import { listenedTo, usePlayer } from "./player";
 import { fullScreen, keepAwake } from "./device";
-import { below, EditableText, Menu } from "./ui";
+import { below, EditableText, Menu, overlayOpen } from "./ui";
 import { fileName, saveFile, songAsChordPro, songAsText } from "./share";
 
 type Props = {
@@ -93,9 +93,14 @@ export function SongScreen({
   onFollow,
 }: Props) {
   const [current, setCurrent] = useState(0);
-  const [playing, setPlaying] = useState(arrive === "play");
-  // On the stage, full screen, waiting for Play: the set's next song.
-  const [waiting, setWaiting] = useState(arrive === "ready");
+  // The order grown shorter under it (an Undo): the last stop then.
+  useEffect(() => {
+    if (current > song.order.length - 1) setCurrent(Math.max(0, song.order.length - 1));
+  }, [current, song.order.length]);
+  // A song with no tempo can't scroll: it waits on the stage instead of starting.
+  const [playing, setPlaying] = useState(arrive === "play" && !!song.bpm);
+  // On the stage, full screen, waiting for Scroll: the set's next song.
+  const [waiting, setWaiting] = useState(arrive === "ready" || (arrive === "play" && !song.bpm));
   // On the stage, full screen, just to read: the words and chords, with Play to hand.
   const [reading, setReading] = useState(false);
   const readingRef = useRef(reading);
@@ -170,15 +175,17 @@ export function SongScreen({
   const beatsRef = useRef(song.beats);
   beatsRef.current = song.beats;
   const play = useCallback(() => {
+    // No tempo, nothing to scroll to (the Scroll button is off too; this is Space).
+    if (!song.bpm) return;
     setStartBeat(startOf(moments, currentRef.current));
     leadRef.current = countInRef.current ? COUNT_IN_BARS * beatsRef.current : 0;
     setEditing(false);
     setWaiting(false);
     setPaused(false);
     setPlaying(true);
-    // Full screen while playing. The Tauri app will use the window's own full screen instead.
+    // Full screen while playing (the Mac window's own; the browser's in the prototype).
     fullScreen(true);
-  }, [moments]);
+  }, [moments, song.bpm]);
   const stop = useCallback(() => {
     setPlaying(false);
     setPaused(false);
@@ -333,6 +340,8 @@ export function SongScreen({
         if (!document.querySelector("[role=dialog], [role=menu], .popover")) leave();
         return;
       }
+      // A dialog, menu or popover that's open keeps the keys: nothing plays or changes behind it.
+      if (overlayOpen()) return;
       // Space is play and stop, even after a click left a button focused. Only a button reached with the
       // keyboard (Tab, since the last click) keeps Space for pressing it.
       const pressing = !byPointer.current && t.closest("button, [role=menuitem], [role=tab], summary, a");

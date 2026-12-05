@@ -39,9 +39,9 @@ With **Tidy with Claude** ticked, Claude cleans up what was read:
 
 - It takes out what isn't the song: site names, ads, tab notes, copyright lines.
 - It names the sections and folds repeats.
-- The chords stay where the page had them. If Claude's version has fewer, a note says so.
+- The chords stay where the page had them. If Claude's version has noticeably fewer, a note says so.
 
-It takes up to half a minute and needs Claude Code on this Mac. **Add without tidying** skips the wait; untick it to keep the song exactly as read. On a tablet it's off: tidying needs the Mac.
+It takes up to half a minute and needs Claude Code on this Mac. **Add without tidying** skips the wait. Untick **Tidy with Claude** before reading a song to keep it exactly as read. On a tablet it's off: tidying needs the Mac.
 
 ## Bring in an OnSong library
 
@@ -61,13 +61,12 @@ What's left out:
 
 - A song you already have (same title and artist). Sets use yours, and your copy isn't changed: its words, chords, notes and tempo stay as you left them. The only thing it takes is the date OnSong first had it, if that's earlier.
 - A set that's already there, songs OnSong deleted, and songs with no words or chords.
-- If the backup is too big for the browser (about a thousand songs), songs in sets come first and a note says how many were left out.
 
 Press **Undo** (or ⌘Z) straight after to take the whole lot out again.
 
 ## Tidy up the songs
 
-When some songs could be tidied, a link under **Library** says how many ("Tidy 5 songs"); press it. It's also in the **Library** menu as **Tidy up the songs**. **Undo** (or ⌘Z) straight after puts them back.
+This is Songloft's own tidying; it doesn't need Claude. On the Mac, when some songs could be tidied, a link under **Library** says how many ("Tidy 5 songs"); press it. On every device it's in the **Library** menu as **Tidy up the songs**. **Undo** (or ⌘Z) straight after puts them back.
 
 - A cue like "(Chorus)" or "(x2)" at the end of a section goes into the order, and the cue line comes out.
 - A heading left in the words, like "Verse 1 (2x):", becomes the section's name.

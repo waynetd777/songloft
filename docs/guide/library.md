@@ -16,7 +16,7 @@ Find, share, back up, sync and delete songs.
 ## Find a song in your library
 
 - Type in **Search your songs** at the top of the list. × or Esc clears it (in every search box).
-- On a tablet, swipe across the words to change song: left for the next, right for the one before. In a set it follows the set. It doesn't while playing or editing.
+- On a tablet or phone, swipe across the words to change song: left for the next, right for the one before. In a set it follows the set. It doesn't while playing or editing.
 
 ## Sort the songs
 
@@ -26,7 +26,7 @@ Press the button beside **Library** (it says how the list is sorted, like **A–
 
 - **Name:** A to Z by title.
 - **Newest first:** the songs added most recently at the top.
-- **Key:** by the key you play each song in, C to B, major before minor.
+- **Key:** by the key you play each song in, C to B, each major before its minor.
 
 The list stays sorted that way until you change it. Swiping between songs on a tablet follows the same order.
 
@@ -38,7 +38,7 @@ Press **More** (the three dots) on the song. Under **Share the song**:
 
 - **Copy as text:** chords over the words, ready for a message or email.
 - **Save as ChordPro file:** a `.cho` file that OnSong and most chord apps open. On the Mac you choose where; on a tablet it goes in Downloads.
-- **Share…:** the device's share sheet (Messages, Mail, AirDrop), where the browser allows.
+- **Share…:** the device's share sheet (Messages, Mail, AirDrop). It shows only where the device can share files.
 
 It's shared in the key you play it in, with every section written out in play order and the note at the top.
 
@@ -50,11 +50,11 @@ Press **Library** (the heading above your songs) to open its menu. It also has *
 
 - **Back up the library** saves every song, set and note to one dated `.songloft` file. On the Mac you choose where (Downloads to start); keep it somewhere safe, like iCloud Drive. On a tablet it goes in Downloads.
 - **Restore from a backup…** reads a `.songloft` file and, once you say yes, replaces your library and sets. **Undo** (or ⌘Z) straight after brings yours back.
-- **Daily backups, on the Mac:** the Mac app also saves a backup by itself once a day, the first time it's open that day (and before a sync changes anything). The last 14 days are kept, in `~/Library/Application Support/com.wayned.songloft/backups/`. To use one, choose **Restore from a backup…**, press ⌘⇧G in the dialog and paste that folder.
+- **Daily backups, on the Mac:** the Mac app also saves a backup by itself once a day, the first time it's open that day (and before a sync changes anything). The last 14 are kept, in `~/Library/Application Support/com.wayned.songloft/backups/`. To use one, choose **Restore from a backup…**, press ⌘⇧G in the dialog and paste that folder.
 
 ## Sync with a tablet
 
-Songs and sets stay the same on your Mac and your tablets whenever they're on the same Wi-Fi. Each device keeps its own set in use.
+Songs and sets stay the same on your Mac and your tablets whenever they're on the same Wi-Fi and Songloft is open on the Mac. Each device keeps its own set in use.
 
 To pair a tablet:
 
@@ -67,7 +67,7 @@ Once paired, the line under **Add a song** says how the last sync went (red if i
 - When a song is changed on both, the later change wins. A deletion spreads to the other side.
 - The sample songs a new tablet starts with aren't added to the Mac twice.
 - A sync never deletes more than 10 songs or sets at once: they're kept and sent back.
-- The Mac keeps a copy of the library in its app data folder once a day before a sync changes it (the last 14 days).
+- The Mac saves its daily backup before a sync changes anything (see Back up and restore your library).
 - A sync that changes something clears Undo on that device.
 - **Forget** in the Mac's **Tablets** list unpairs a tablet. **Stop syncing** on the tablet does the same from its side.
 

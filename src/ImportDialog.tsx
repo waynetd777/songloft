@@ -93,15 +93,19 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
     return tempoLookup.current.p;
   };
 
+  // Only the latest run says it's busy or failed: one left behind (Back to results, another song
+  // chosen) finishes unseen.
+  const runs = useRef(0);
   const run = async (label: string, fn: () => Promise<void>) => {
+    const mine = ++runs.current;
     setBusy(label);
     setError("");
     try {
       await fn();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      if (mine === runs.current) setError(e instanceof Error ? e.message : String(e));
     } finally {
-      setBusy("");
+      if (mine === runs.current) setBusy("");
     }
   };
 
@@ -208,6 +212,7 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
 
   const startAgain = () => {
     job.current++;
+    runs.current++;
     setDraft(null);
     setTidyNote("");
     setTempoNote("");
@@ -296,7 +301,9 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
               data-tip={tidying ? "Add the song as it was read, without waiting for Claude" : undefined}
               onClick={() => {
                 job.current++;
-                onAdd(fromDraft(draft, source), draft.bpm ? undefined : lookUp(draft));
+                // A tempo typed out of range is brought into the song screen's own (30 to 300).
+                const bpm = draft.bpm ? Math.min(300, Math.max(30, draft.bpm)) : draft.bpm;
+                onAdd(fromDraft({ ...draft, bpm }, source), draft.bpm ? undefined : lookUp(draft));
                 onClose();
               }}
             >
@@ -521,7 +528,9 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
                 {setsSpan(backup.sets)}
               </label>
             )}
-            {backup.songs.length > 0 && <p className="note">Songs come in as OnSong has them, without tidying or a tempo lookup.</p>}
+            {backup.songs.length > 0 && (
+              <p className="note">Songs are tidied as they come in, and missing tempos are looked up straight after.</p>
+            )}
             {backup.songs.length > 0 && (
               <details className="sheet-peek">
                 <summary>Show the songs</summary>

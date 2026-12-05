@@ -177,7 +177,7 @@ export function syncNow(): Promise<void> {
   return running;
 }
 
-/** Starts syncing (main.tsx, on a tablet): now, on each change here, on coming forward, and every five
+/** Starts syncing (boot.tsx, on a tablet): now, on each change here, on coming forward, and every five
  *  minutes while open. */
 export function startSync() {
   whenChanged(() => {

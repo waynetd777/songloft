@@ -125,6 +125,7 @@ export async function searchChords(query: string): Promise<Hit[]> {
     if (!a) continue;
     const url = realUrl(a[1].replace(/&amp;/g, "&"));
     if (!url || seen.has(url)) continue;
+    if (!URL.canParse(url)) continue;
     const host = new URL(url).hostname.replace(/^www\./, "");
     if (SKIP.some((s) => host.includes(s)) || /\.pdf($|\?)/i.test(url)) continue;
     // Ultimate Guitar's paid "Pro" and "Official" versions aren't readable.

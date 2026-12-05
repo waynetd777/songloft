@@ -1,9 +1,10 @@
-// The song's words with their chords, in playing order. Drag a chord to another syllable (on any line);
-// with Edit on, click a letter to add one. Click a chord to change or remove it; with the keyboard,
+// The song's words with their chords, in playing order. With Edit on, drag a chord to another syllable
+// (on any line) and click a letter to add one. Click a chord to change or remove it; with the keyboard,
 // Tab to a chord, then the arrow keys move it, Enter changes it and Delete takes it out.
 // With Edit on, the words can be changed too: a section's name, and each line's words (the pencil
 // at its end); the chords stay over their syllables. Enter goes on to the next line, or a new one at the end.
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { transposeChord, transposeKey } from "./chords";
 import { KIND_INK } from "./RouteMap";
 import {
@@ -127,6 +128,9 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
+    // Words being typed on another line are kept first: the drag would otherwise leave them on the
+    // wrong line.
+    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
     e.currentTarget.setPointerCapture(e.pointerId);
     setLineDrag({ occ, section, from: li, to: li, startY: e.clientY, dy: 0, rule: -1 });
   };
@@ -236,13 +240,18 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
         }),
       }));
       if (!chord) return sections;
-      const moved: Placed = { ...(chord as Placed), at: to.at };
       return lifted.map((s) =>
         s.id !== to.section
           ? s
           : {
               ...s,
-              lines: s.lines.map((l, i) => (i === to.line ? { ...l, chords: [...l.chords.filter((c) => c.at !== to.at), moved] } : l)),
+              lines: s.lines.map((l, i) => {
+                if (i !== to.line) return l;
+                // Dropped on another chord, it goes just after it: neither is lost.
+                let at = to.at;
+                while (l.chords.some((c) => c.at === at)) at++;
+                return { ...l, chords: [...l.chords, { ...(chord as Placed), at }] };
+              }),
             },
       );
     }, "Chord moved");
@@ -305,8 +314,12 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
   const chordKey = (e: React.KeyboardEvent, c: Placed, spot: Spot) => {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
-      const at = Math.max(0, c.at + (e.key === "ArrowLeft" ? -1 : 1));
-      if (at === c.at) return;
+      // One letter along, stepping over a chord in the way rather than replacing it.
+      const step = e.key === "ArrowLeft" ? -1 : 1;
+      const others = song.sections.find((s) => s.id === spot.section)?.lines[spot.line]?.chords ?? [];
+      let at = c.at + step;
+      while (others.some((o) => o.id !== c.id && o.at === at)) at += step;
+      if (at < 0) return;
       refocus.current = c.id;
       moveChord(c.id, { ...spot, at });
     } else if (e.key === "Enter" || e.key === " ") {
@@ -478,7 +491,7 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                                       onPointerDown={(e) => chordDown(e, c)}
                                       onPointerMove={chordMove}
                                       onPointerUp={(e) => chordUp(e, c, { section: s.id, line: li, at: c.at })}
-                                      onPointerCancel={() => setDrag(null)}
+                                      onPointerCancel={() => (setDrag(null), setTarget(null))}
                                       onClick={editing ? (e) => e.stopPropagation() : undefined}
                                     >
                                       {show(c.chord)}
@@ -576,6 +589,8 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                 )}
                 {typing && typing.occ === i && typing.section === s.id && typing.line === s.lines.length && (
                   <TextInput
+                    // a box of its own for each new line, so the last one's words don't stay in it
+                    key={`new-${s.lines.length}`}
                     className="line-words"
                     value=""
                     label="A new line's words"
@@ -684,12 +699,20 @@ function ChordPopover({
     window.addEventListener("pointerdown", close);
     return () => window.removeEventListener("pointerdown", close);
   }, [onClose]);
-  return (
+  // Drawn over everything: inside the sheet, its faded edge would hide a popover near the top.
+  return createPortal(
     <div
       className="popover chord-pop"
       ref={box}
       role="dialog"
       aria-label={pop.id ? "Change the chord" : "Add a chord"}
+      // Esc closes it from any of its buttons, and only it (not the help or the stage behind).
+      onKeyDown={(e) => {
+        if (e.key !== "Escape") return;
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }}
       // Above the syllable, so the line it's on and the one below stay in view (and clear of a tablet's keyboard).
       style={{ left: Math.max(8, Math.min(pop.x - 20, window.innerWidth - 340)), top: Math.max(8, pop.y - 112) }}
     >
@@ -700,10 +723,7 @@ function ChordPopover({
           placeholder="Chord"
           aria-label="Chord"
           onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") onSave(value, beats);
-            if (e.key === "Escape") onClose();
-          }}
+          onKeyDown={(e) => e.key === "Enter" && onSave(value, beats)}
         />
         <button className="btn small" onClick={() => onSave(value, beats)}>
           {pop.id ? "Change" : "Add"}
@@ -731,7 +751,8 @@ function ChordPopover({
           ))}
         </span>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

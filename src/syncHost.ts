@@ -6,8 +6,9 @@ import { listen } from "@tauri-apps/api/event";
 import { checkPayload, clamp, differ, hostMerge, itemsOf, libraryFrom, type Payload } from "./sync";
 import { library, noted, settled } from "./syncLocal";
 import { dailyBackup } from "./share";
+import { storage } from "./storage";
 
-/** Answers tablets' syncs for as long as the app runs (main.tsx starts it on the Mac). */
+/** Answers tablets' syncs for as long as the app runs (boot.tsx starts it on the Mac). */
 export function hostSync() {
   const fail = (rid: number, error: string, red = false) => invoke("sync_reply", { rid, merged: { error, red } }).catch(() => {});
   // One at a time: each answer is worked out from the library as the last one left it.
@@ -39,7 +40,7 @@ export function hostSync() {
     if (received) {
       // A copy of the library first, once a day: if it can't be made, nothing changes.
       try {
-        await dailyBackup(cur.songs, cur.sets, null);
+        await dailyBackup(cur.songs, cur.sets, storage.getItem("songloft.sets.current"));
       } catch (e) {
         return fail(rid, `The Mac couldn't back up its library before syncing: ${String(e)}`, true);
       }

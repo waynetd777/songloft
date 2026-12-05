@@ -20,7 +20,7 @@
 
 ## Keyboard shortcuts
 
-- `Space`: scroll; while scrolling, pause and resume. `Esc` stops. A button reached with Tab takes Space for itself.
+- `Space`: scroll; while scrolling, pause and resume. A button reached with Tab takes Space for itself.
 - `F`: full screen to read; again to leave.
 - `[` and `]`: key down or up a semitone.
 - `⌘+`, `⌘−` and `⌘0`: bigger, smaller or usual-size words, for every song.
@@ -28,6 +28,7 @@
 - `/` or `⌘K`: search your songs.
 - `⌘Z` and `⇧⌘Z`: undo and redo.
 - `?`: open or close the help.
+- Alt with up or down: move a song in a set. Editing has its own keys (see Editing a song).
 - `Esc`: stop playing, leave full screen, clear a search, or close the help or a dialog.
 
 [← All docs](../README.md)

@@ -6,11 +6,11 @@
 
 web
 
-The desktop app is a Tauri webview app for macOS. The tablet app is a Tauri mobile app for iPad and Android tablets, sharing components and design tokens with the desktop, as two-edged-sword (`/Users/wayned/Projects/two-edged-sword`) does. Both render web UI, so web is the design language on every device.
+The desktop app is a Tauri webview app for macOS. The tablet app is the same Tauri app on Android tablets and phones (an iPad app may follow), sharing its front end with the desktop, as two-edged-sword (`/Users/wayned/Projects/two-edged-sword`) does. Both render web UI, so web is the design language on every device.
 
 ## Stack
 
-Tauri 2, React, TypeScript and Vite, the same tooling and layout as two-edged-sword (desktop in `src/` and `src-tauri/`, tablets in `mobile/`).
+Tauri 2, React, TypeScript and Vite, the same tooling and layout as two-edged-sword (one front end in `src/` and one crate in `src-tauri/` for the Mac and Android).
 
 ## Users
 
@@ -33,10 +33,10 @@ Chords, words and time, kept together: a song carries its chords placed on the l
 
 ## Capabilities and Constraints
 
-- Sources: search the web for a song (lyrics, chords and tempo), paste or type a chord sheet, import files (ChordPro, OnSong, text, PDF). Capture from a photo or scan comes later, not in the first version.
+- Sources: search the web for a song (lyrics, chords and tempo), paste or type a chord sheet, import files (ChordPro, OnSong, text; PDF not yet). Capture from a photo or scan comes later, not in the first version.
 - Editing: drag a chord along the lyrics to move it; drag sections (verse, chorus, bridge and so on) to reorder the arrangement.
 - Key: choose any key and every chord transposes; one action returns to the song's original key.
-- Tempo: the song's tempo is downloaded where available and editable; a simple visual metronome shows the beat.
+- Tempo: the song's tempo is downloaded where available and editable; a simple metronome shows the beat, with an optional click.
 - Must work on the Mac and on tablets in portrait and landscape.
 - Set lists: many sets, each with a date and an optional name; one is in use and shows in the song list. A song plays in its own key in every set (no per-set keys).
 - Undecided: sharing songs with the rest of the worship team, and which web sources are searched.
@@ -48,7 +48,7 @@ Chords, words and time, kept together: a song carries its chords placed on the l
 
 ## Evidence on Hand
 
-No songs, users, testimonials or logo exist yet. Don't invent any. Sample songs in designs should be public-domain hymns.
+No users or testimonials exist yet. Don't invent any. Sample songs in designs should be public-domain hymns.
 
 ## Product Principles
 

@@ -32,8 +32,9 @@ export function Dialog({ title, onClose, children, foot, className, role = "dial
   const close = useRef(onClose);
   close.current = onClose;
 
+  // What had the focus before it opened, read before anything inside takes it.
+  const [before] = useState(() => document.activeElement as HTMLElement | null);
   useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
     const el = box.current!;
     // Focus the first field, or the dialog itself, unless something inside asked for focus already.
     if (!el.contains(document.activeElement)) (el.querySelector<HTMLElement>("[autofocus], [data-autofocus]") ?? el).focus();
@@ -63,9 +64,9 @@ export function Dialog({ title, onClose, children, foot, className, role = "dial
     window.addEventListener("keydown", key, true);
     return () => {
       window.removeEventListener("keydown", key, true);
-      before?.focus?.();
+      if (before?.isConnected) before.focus();
     };
-  }, []);
+  }, [before]);
 
   return (
     <div className="scrim" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -181,6 +182,8 @@ export function Menu({
   const box = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
+  // What had the focus before it opened (the layout effect below moves it inside).
+  const [before] = useState(() => document.activeElement as HTMLElement | null);
 
   useLayoutEffect(() => {
     const el = box.current!;
@@ -203,7 +206,6 @@ export function Menu({
   }, [x, y, alignRight]);
 
   useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
     const opener = lastPress && Date.now() - lastPress.at < 1500 ? lastPress.el : null;
     const outside = (e: PointerEvent) => {
       if (box.current?.contains(e.target as Node)) return;
@@ -239,7 +241,7 @@ export function Menu({
       window.removeEventListener("keydown", key, true);
       if (before?.isConnected) before.focus();
     };
-  }, []);
+  }, [before]);
 
   return createPortal(
     <div className="menu" role="menu" aria-label={label} ref={box} style={{ left: x, top: y }}>
@@ -283,11 +285,13 @@ export function below(el: Element): { x: number; y: number } {
   return { x: r.left, y: r.bottom + 6 };
 }
 
+/** Whether a dialog, a menu or a popover is open over the screen: the keys are its own then. */
+export const overlayOpen = () => !!document.querySelector("[role=dialog], [role=alertdialog], [role=menu]");
+
 // --- Notices -------------------------------------------------------------------------------------
 
-/** A short message at the bottom of the window, with Undo, for a change made by a slip of the finger
- *  as easily as on purpose. It goes after a few seconds. */
-/** A short message at the bottom: what just happened, with Undo when it can be undone. */
+/** A short message at the bottom: what just happened, with Undo when it can be undone. It goes after a
+ *  few seconds. */
 export function Toast({ text, n, onUndo, onDone }: { text: string; n: number; onUndo?: () => void; onDone: () => void }) {
   const done = useRef(onDone);
   done.current = onDone;

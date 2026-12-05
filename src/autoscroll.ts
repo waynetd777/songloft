@@ -31,7 +31,7 @@ export type Scroll = { running: boolean; speed: number };
 
 /** The reading point: the line being read sits a quarter of the way down the sheet. */
 const READ_AT = 0.25;
-/** A wheel, a touch or a drag on the sheet: the scroller lets the reader move it, then carries on from there. */
+/** A wheel or a touch on the sheet: the scroller lets the reader move it, then carries on from there. */
 const HANDS_OFF_MS = 300;
 
 export function useAutoscroll(

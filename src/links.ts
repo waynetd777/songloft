@@ -75,7 +75,9 @@ export function openLink(url: string) {
     return;
   }
   const out = isMac() ? url.replace(/^https:\/\/music\.apple\.com\//, "music://music.apple.com/") : url;
-  void openUrl(out).catch(() => openUrl(url));
+  void openUrl(out)
+    .catch(() => openUrl(url))
+    .catch((e: unknown) => console.error("open link", e));
 }
 
 /** Android: whether Listen can start songs in Apple Music by itself (it needs notification access), and

@@ -24,7 +24,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager};
 
 pub const SERVICE: &str = "_songloft._tcp.local.";
-/// The port asked for first, so a firewall rule stays put; any free one if it's taken. Not
+/// The port asked for first, so a firewall rule stays put; any free one if it stays taken. Not
 /// two-edged-sword's 47615, so both can run on one Mac.
 pub const PORT: u16 = 47616;
 /// How long a pairing code works, and how many wrong tries it takes.
@@ -33,8 +33,8 @@ const MAX_TRIES: u32 = 5;
 /// The most a pairing or hello request may carry; a sync carries the whole library.
 const SMALL: usize = 4096;
 const BIG: usize = 64_000_000;
-/// Requests handled at once.
-const WORKERS: usize = 4;
+/// How long the port is waited for when a server that has just stopped may still hold it.
+const PORT_TRIES: u32 = 6;
 /// How long the page has to answer a sync.
 const PAGE_WAIT: Duration = Duration::from_secs(20);
 
@@ -174,7 +174,15 @@ impl Sync {
             .lock()
             .unwrap()
             .as_ref()
-            .map(|d| d.join("sync-devices.json"))
+            // A debug build (make app-dev) runs beside the installed app with its own library, so its
+            // pairings are its own too: a tablet paired with one never syncs with the other's songs.
+            .map(|d| {
+                d.join(if cfg!(debug_assertions) {
+                    "sync-devices-debug.json"
+                } else {
+                    "sync-devices.json"
+                })
+            })
     }
 
     pub fn devices(&self) -> Vec<Device> {
@@ -294,8 +302,10 @@ impl Sync {
     /// Starts the server and its announcement when a device is paired or a code is showing; stops
     /// them when neither.
     fn update(self: &Arc<Self>) {
-        let wanted = self.code_showing() || !self.devices().is_empty();
+        // Decided under the lock it acts under, so two calls at once can't stop a server one of them
+        // wants.
         let mut running = self.running.lock().unwrap();
+        let wanted = self.code_showing() || !self.devices().is_empty();
         if wanted && running.is_none() {
             *running = self.listen();
         } else if !wanted {
@@ -310,20 +320,31 @@ impl Sync {
 
     fn listen(self: &Arc<Self>) -> Option<Running> {
         let app = self.app.lock().unwrap().clone()?;
-        let server = tiny_http::Server::http(("0.0.0.0", PORT))
+        // A server stopped a moment ago lets go of the port within its next wait, so try again
+        // briefly before settling for another.
+        let mut server = tiny_http::Server::http(("0.0.0.0", PORT));
+        for _ in 1..PORT_TRIES {
+            if server.is_ok() {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+            server = tiny_http::Server::http(("0.0.0.0", PORT));
+        }
+        let server = server
             .or_else(|_| tiny_http::Server::http(("0.0.0.0", 0)))
             .ok()?;
         let port = server.server_addr().to_ip().map(|a| a.port()).unwrap_or(0);
-        let server = Arc::new(server);
         let stop = Arc::new(AtomicBool::new(false));
-        // A few threads take requests in turn; the listener closes when the last of them lets go.
-        for _ in 0..WORKERS {
-            let (server, stop, app, sync) =
-                (server.clone(), stop.clone(), app.clone(), self.clone());
+        // One thread takes the requests and hands each to its own, so a request that stalls (a tablet
+        // that falls asleep part-way through sending) holds up nothing else. The listener closes
+        // when this thread stops.
+        {
+            let (stop, sync) = (stop.clone(), self.clone());
             std::thread::spawn(move || {
                 while !stop.load(Ordering::SeqCst) {
-                    if let Ok(Some(req)) = server.recv_timeout(Duration::from_millis(500)) {
-                        handle(&app, &sync, req);
+                    if let Ok(Some(req)) = server.recv_timeout(Duration::from_millis(100)) {
+                        let (app, sync) = (app.clone(), sync.clone());
+                        std::thread::spawn(move || handle(&app, &sync, req));
                     }
                 }
             });
@@ -674,6 +695,9 @@ fn sync_one(
 /// folder, `backups/Songloft <day>.songloft`, written once a day: when the app is open that day, and
 /// before a sync changes the library. The last 14 are kept. Debug builds use backups-debug.
 pub fn daily_backup(app: &AppHandle, text: &str) -> Result<(), String> {
+    // One at a time: the hourly check and a sync can both ask in the same moment.
+    static WRITING: Mutex<()> = Mutex::new(());
+    let _held = WRITING.lock().unwrap_or_else(|e| e.into_inner());
     let dir = app
         .path()
         .app_data_dir()

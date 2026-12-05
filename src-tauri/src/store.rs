@@ -8,7 +8,8 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager};
 
-/// Writes one at a time, so two quick saves of a key can't land in the wrong order.
+/// Writes one at a time, so two saves never share a key's temporary file. Their order is the page's
+/// (`drain` in `src/storage.ts`).
 static WRITING: Mutex<()> = Mutex::new(());
 
 fn dir(app: &AppHandle) -> Result<PathBuf, String> {
@@ -48,6 +49,9 @@ pub fn store_load(app: AppHandle) -> Result<HashMap<String, String>, String> {
     };
     for e in entries.flatten() {
         let path = e.path();
+        if !path.is_file() {
+            continue;
+        }
         let Some(key) = path
             .file_name()
             .and_then(|n| n.to_str())

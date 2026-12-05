@@ -13,7 +13,11 @@ const TIMES_CUE = /^\s*[([]?\s*(?:x\s*(\d)|(\d)\s*x|(repeat|rpt))\s*[)\]]?\s*$/i
 
 type Cue = { kind: "section"; name: string; n: string; times: number } | { kind: "times"; times: number };
 
-export function cueOf(text: string): Cue | null {
+/** Runs of spaces as one: the cue and heading patterns are slow on a long run of them. */
+const tight = (text: string) => text.replace(/\s+/g, " ");
+
+export function cueOf(raw: string): Cue | null {
+  const text = tight(raw);
   const s = text.match(SECTION_CUE);
   if (s) return { kind: "section", name: s[1].toLowerCase(), n: s[2], times: Number(s[3] ?? s[4] ?? 1) };
   const t = text.match(TIMES_CUE);
@@ -88,7 +92,7 @@ const SHORT: Record<string, string> = { v: "verse", c: "chorus", ch: "chorus", c
 
 /** A heading line as a section's name and how often it's played; null if the line isn't one. */
 export function headingLine(text: string): { label: string; times: number; bracketed: boolean } | null {
-  const m = text.match(HEADING_LINE);
+  const m = tight(text).match(HEADING_LINE);
   if (!m) return null;
   // "v" alone, or "c": too short to be sure of without a number or a colon.
   const word = m[3].toLowerCase();
@@ -177,7 +181,8 @@ export function cleanUp(original: Song): Cleaned {
   for (const s of sections) {
     const kept = s.lines.filter((l) => {
       if (l.chords.length) return true;
-      if (JUNK.test(l.text) || LEFTOVER.test(l.text)) {
+      // A line of chords kept as words ("| Gsus4 | Cmaj7 |") is the song: step 1 makes it chords.
+      if (!isChordLine(l.text) && (JUNK.test(l.text) || LEFTOVER.test(l.text))) {
         changes.push(`${s.label}: “${l.text.trim().slice(0, 40)}” taken out`);
         return false;
       }

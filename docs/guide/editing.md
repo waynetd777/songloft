@@ -19,7 +19,7 @@ The line across the top is the song's order. Each stop is one time a section is 
 
 - The order changes only in edit mode (**Add a section** turns it on for you).
 - Drag a stop left or right to move it. Drag it down into the box below the line to take it out.
-- **Add a section** plays a section again, at the end. On a tablet it's under **⋯**. The route shows while you choose; leave without adding and it hides again if it was hidden. Once a section is added, **Route** is on, so it can hide the route.
+- **Add a section** plays a section again, at the end. On a tablet it's under **⋯**. If the route was hidden it shows while you choose, and stays on once a section is added.
 - Right-click a stop (press and hold on a tablet) to add a section after it, move it or take it out.
 - **Route** hides the line for more room, for every song, until you turn it back on.
 
@@ -27,9 +27,9 @@ The line across the top is the song's order. Each stop is one time a section is 
 
 ![The menu on a stop](../images/route-menu.png)
 
-Right-click a stop (press and hold on a tablet), or press **Edit** and the ⋯ beside a section's name.
+Right-click a stop (press and hold on a tablet). **Copy as a new section** and **Delete** are also under the ⋯ beside a section's name in edit mode.
 
-- **New section…:** type a name, like Bridge 2, and press Enter. It's added to the order and opens ready for **Add a line**.
+- **New section…** (also under **Add a section**): type a name, like Bridge 2, and press Enter. It's added to the order and opens ready for **Add a line**.
 - **Copy as a new section:** a copy with the next free name (Verse 3 becomes Verse 4), played straight after.
 - **Delete:** removes the section's words, chords and every time it's played. **Undo** or ⌘Z brings it back.
 - Taking one stop out only stops playing it there; the section is kept.

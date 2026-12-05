@@ -13,6 +13,7 @@ use std::io::{Read, Write};
 use std::path::Path;
 use std::sync::LazyLock;
 use tauri::ipc::{InvokeBody, Request};
+use tauri::{AppHandle, Manager};
 
 #[derive(Serialize, Clone, Default)]
 pub struct BackupSong {
@@ -297,7 +298,12 @@ fn read_database(path: &Path) -> Result<Database, String> {
     let set_cols = cols("SongSet");
     let item_cols = cols("SongSetItem");
     if !set_cols.is_empty() && item_cols.contains("setID") && item_cols.contains("songID") {
-        let have: HashSet<String> = songs.iter().map(|s| s.id.clone()).collect();
+        // Songs whose words are in a file count too; read_backup drops any whose file isn't there.
+        let have: HashSet<String> = songs
+            .iter()
+            .chain(by_file.values())
+            .map(|s| s.id.clone())
+            .collect();
         let date_col = pick(
             &set_cols,
             &[
@@ -377,11 +383,12 @@ fn read_database(path: &Path) -> Result<Database, String> {
 }
 
 /// Everything that can be read from the backup at `path`: the database's songs and sets, and song files.
-pub fn read_backup(path: &Path) -> Result<Backup, String> {
+/// `tmp` is a folder the database can be unpacked into (the app's cache: Android has no shared one).
+pub fn read_backup(path: &Path, tmp: &Path) -> Result<Backup, String> {
     let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
     let mut zip = zip::ZipArchive::new(file)
         .map_err(|_| "That isn't an OnSong backup: it can't be opened as a ZIP.".to_string())?;
-    let work = tempfile::tempdir().map_err(|e| e.to_string())?;
+    let work = tempfile::tempdir_in(tmp).map_err(|e| e.to_string())?;
     let base = |name: &str| name.rsplit('/').next().unwrap_or(name).to_string();
     let names: Vec<String> = zip.file_names().map(String::from).collect();
 
@@ -455,22 +462,30 @@ pub fn read_backup(path: &Path) -> Result<Backup, String> {
     if !had_db && backup.songs.is_empty() {
         return Err("No songs were found in that file. Is it an OnSong backup?".into());
     }
+    // A set keeps only the songs that were read (one whose file was missing or empty wasn't).
+    let read: HashSet<&str> = backup.songs.iter().map(|s| s.id.as_str()).collect();
+    for set in &mut backup.sets {
+        set.songs.retain(|id| read.contains(id.as_str()));
+    }
+    backup.sets.retain(|s| !s.songs.is_empty());
     Ok(backup)
 }
 
 /// The songs and sets in an OnSong backup, sent as the request's raw body. It goes to a file first: a
 /// backup can be large, and SQLite reads its database from one.
 #[tauri::command]
-pub async fn read_onsong_backup(request: Request<'_>) -> Result<Backup, String> {
+pub async fn read_onsong_backup(app: AppHandle, request: Request<'_>) -> Result<Backup, String> {
     let InvokeBody::Raw(bytes) = request.body() else {
         return Err("The backup wasn't sent.".into());
     };
     let bytes = bytes.clone();
+    let tmp = app.path().app_cache_dir().map_err(|e| e.to_string())?;
     tauri::async_runtime::spawn_blocking(move || {
-        let mut file = tempfile::NamedTempFile::new().map_err(|e| e.to_string())?;
+        std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
+        let mut file = tempfile::NamedTempFile::new_in(&tmp).map_err(|e| e.to_string())?;
         file.write_all(&bytes).map_err(|e| e.to_string())?;
         file.flush().map_err(|e| e.to_string())?;
-        read_backup(file.path())
+        read_backup(file.path(), &tmp)
     })
     .await
     .map_err(|e| e.to_string())?

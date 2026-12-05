@@ -88,7 +88,7 @@ export function TabletsDialog({ onClose }: { onClose: () => void }) {
         {code ? (
           <div className="sync-code">
             <p>
-              In Songloft on the tablet, open ⋯ › <b>Sync with your Mac</b> and enter
+              In Songloft on the tablet, press <b>Sync with your Mac</b> under Add a song and enter
             </p>
             <p className="sync-digits" aria-label={`Pairing code ${code.code.split("").join(" ")}`}>
               {code.code}
@@ -245,7 +245,7 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
             {step === "code" && chosen && (
               <>
                 <p>
-                  On <b>{chosen.name}</b>, open ⋯ › <b>Tablets</b> and click <b>Pair a tablet</b>. Enter the code it shows:
+                  On <b>{chosen.name}</b>, press the sync line under Add a song, then <b>Pair a tablet</b>. Enter the code it shows:
                 </p>
                 <form
                   className="field"

@@ -214,7 +214,7 @@ The system refuses the category default: a toolbar over a white chord sheet. Col
 Two palettes, one set of roles: a near-black graphite and a warm porcelain, each with five line colours and a single "now" yellow. Tokens are CSS custom properties in `src/styles.css`, set on `:root`/`[data-theme="dark"]` and `[data-theme="light"]`; components use the role names (`--ground`, `--verse`, `--now`), never a theme's hex.
 
 ### Primary
-- **Route Blue** (graphite-press / porcelain-press): the one primary action per view: Play, a dialog's confirm. Add a song in the rail and the toast's Undo are ghost pills, so Play stays the only blue beside them. In Graphite it is the route's own blue, not a white slab; in Porcelain it is the navy of the text.
+- **Route Blue** (graphite-press / porcelain-press): the one primary action per view: Scroll, a dialog's confirm. Add a song in the rail and the toast's Undo are ghost pills, so Scroll stays the only blue beside them. In Graphite it is the route's own blue, not a white slab; in Porcelain it is the navy of the text.
 
 ### Secondary (the lines)
 - **Sky Line** (verse): verse stations, the verse line, and verse chords (its `-ink` variant, brighter in Graphite and deeper in Porcelain, is the chord text).
@@ -224,7 +224,7 @@ Two palettes, one set of roles: a near-black graphite and a warm porcelain, each
 - **Orange Spur** (other): intro, outro and tag.
 
 ### Tertiary
-- **Now Yellow** (graphite-now / porcelain-now): the current station's ring, the current section's dot and stage bar, the playing chord, the beat, today's current song. `porcelain-now-ink` is its text-safe form on paper.
+- **Now Yellow** (graphite-now / porcelain-now): the current station's ring, the current section's dot and stage bar, the playing chord, the beat, the set's current song. `porcelain-now-ink` is its text-safe form on paper.
 
 ### Neutral
 - **Ground** (graphite-ground / porcelain-ground): the page and the song sheet.
@@ -273,7 +273,7 @@ The middle dot (U+00B7) is taken from the system sans via a `Songloft Dot` face,
 
 ## Layout
 
-A two-column shell: a 286px rail (wordmark, search, today's set, the library with its heading's menu (Back up, Restore, Tidy, Find tempos) and a hints row under it when tempos are missing or songs need tidying, then Add a song and the sync line at the foot) and the main column. The main column stacks the song head (title, and the byline with Listen's headphones, left; key, tempo with Tap inside its stepper, time, and Scroll with its ▾, theme and help right; the beat dots join it only on the stage), the route map panel full width (about 150px tall), the sheet tools row (Route, A−/A+ and a ghost Full screen; then, at the right, Add a section, Edit and ⋯), then the sheet. The window never scrolls; the sheet does, with 60vh of room under the last line so it can scroll up while playing.
+A two-column shell: a 286px rail (wordmark, search, the set in use, the library with its heading's menu (Back up, Restore, Tidy, Find tempos) and a hints row under it when tempos are missing or songs need tidying, then Add a song and the sync line at the foot) and the main column. The main column stacks the song head (title, and the byline with Listen's headphones, left; key, tempo with Tap inside its stepper, time, and Scroll with its ▾, theme and help right; the beat dots join it only on the stage), the route map panel full width (about 150px tall), the sheet tools row (Route, A−/A+ and a ghost Full screen; then, at the right, Add a section, Edit and ⋯), then the sheet. The window never scrolls; the sheet does, with 60vh of room under the last line so it can scroll up while playing.
 
 Page gutters are 40px (20px at 900px and below). The sheet sets sections in columns with a 64px gap; a section never breaks across columns. Spacing steps are 4, 8, 12, 16, 24 and 40px.
 
@@ -317,7 +317,7 @@ Dashed 2px borders in Ghost mean "drop here" (the route's remove zone, the file 
 - **Ghost:** transparent with a 1.5px inset ring in Ghost; the ring goes to Mute on hover.
 - **Toggle on** (`aria-pressed="true"`, and a segmented button that is on): a 20% tint of On, a 2px inset On ring and an On label, so it reads as pressed without a bright fill. A toggle keeps its label when it changes (Edit stays Edit), so nothing beside it moves. Under 900px the toolbar's Route and Full screen show their icons only (the words stay for screen readers), and on a touch screen Add a section moves into More, so the toolbar is always one row; theme and help sit at the top right of the title's row.
 - **Scroll:** a larger primary pill (16px, 13px 24px 12px 20px) with a double-chevron glyph, split by a hairline from a ▾ half that opens Scroll's options (While scrolling: the click and the count-in; Light up: chord by chord, line by line, or none). On the stage it gives way to **Pause** (Raised, a Ghost ring; **Resume** in Route Blue while paused) and **Stop** (Raised), the same size; on a phone both are 44px circles with their glyphs only.
-- **Danger:** Danger fill, Danger ink text; used for a confirm that deletes.
+- **Danger:** Danger fill, Danger ink text; used for the one confirm that replaces the library (Restore).
 - **Icon button:** a 36px circle (44px on touch), Mute icon, Text and Raised on hover.
 - **Segmented:** one ghost pill (a 1.5px inset Ghost ring), its parts split by a 1.5px Ghost hairline; a part that is on takes the toggle-on tint and ring.
 - **Focus:** a 2px Text outline, offset 3px, on everything. Pills and round buttons draw it as a ring that follows their shape, standing clear of them, so it never reads as a toggle's "on" ring, which sits inside. Never yellow.
@@ -339,7 +339,7 @@ Dashed 2px borders in Ghost mean "drop here" (the route's remove zone, the file 
 
 ### Navigation
 - **Rail rows:** 14px marker, title (two lines at most) with a 12.5px Mute byline, the key at the right in Mute 700. Hover is Raised at 60%; the open song is Raised with a filled Text dot.
-- **Today's set:** the same rows strung on a 4px Hairline line: played songs Mute and filled Mute, the current song filled Text with the Now Ring, the next one ringed in Text.
+- **The set in use:** the same rows strung on a 4px Hairline line: played songs Mute and filled Mute, the current song filled Text with the Now Ring, the next one ringed in Text.
 - **Sets screen:** the sets listed at 280px beside the chosen set; rows are 8px-radius buttons (title 700, a 12.5px Mute line with the date, the song count and "In use"), Raised when chosen. The chosen set's name is a 28px 800 field with no box (a hairline under it on hover, Text under it on focus); its songs sit on the same 4px line as the rail's set.
 - **Tabs:** 700 Mute labels; the active one is Text with a 3px Text underline.
 
@@ -347,7 +347,7 @@ Dashed 2px borders in Ghost mean "drop here" (the route's remove zone, the file 
 The arrangement drawn as a metro line. Rows by kind: refrain on top, bridge and pre-chorus in the middle, verse and the rest below, 28px apart (9px compact); stations at least 76px apart. Each station is a 30px Ground disc with a 4px Text ring and its code at 11px 800; the name sits below or above at 14px 700 (19px 800 in the playing strip, read from a stand). The current station is a 34px Text disc with the Now Ring, pulsing on the beat. Drag a station along the line to reorder; drag it to the dashed zone to remove it (it turns Danger). Every station is at least 44px to press, and its focus ring circles the disc, not the press area.
 
 ### Beat dots
-Shown only on the stage (playing, counting in, or a set's next song waiting), after Play/Stop; stopped, the Time fact already says the beats in a bar. One 14px circle per beat, Raised with a 2px Ghost ring. The beat fills Now with a soft 4px halo; beat one also scales to 1.25. While counting in they grow to 30px and number their beats inside.
+Shown only on the stage (playing, counting in, or a set's next song waiting), after Pause and Stop; stopped, the Time fact already says the beats in a bar. One 14px circle per beat, Raised with a 2px Ghost ring. The beat fills Now with a soft 4px halo; beat one also scales to 1.25. While counting in they grow to 30px and number their beats inside.
 
 ### Song sheet
 Section label (800, 0.8 of the words' size and never under 18px, Mute; Text with an 8px Now dot when current), then lines of words with chords above. Every section's words are full Text, repeats included; only the chords carry the section's colour. While playing, the current section gets a 6px bar in its line colour at the left, the current line stays full Text, upcoming words fade toward the ground while chords keep their hue, and the playing chord is filled Now with dark text.

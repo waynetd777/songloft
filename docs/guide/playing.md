@@ -16,7 +16,7 @@ Scroll in time with a lit chord and a beat, or just read full screen.
 
 Press **Scroll** (or Space) to scroll in time from the chosen section. It goes full screen with just the key, the beat, **Pause** and **Stop**.
 
-- **Pause** (or Space) holds the song where it is. **Resume** (or Space again) carries on from the start of that bar, with a bar counted in if the count-in is on. Tap a stop while paused to resume from there.
+- **Pause** (or Space) holds the song where it is. **Resume** (or Space again) carries on from the start of that bar, with a bar counted in if the count-in is on. Tap a stop while paused and **Resume** starts from there.
 - **Stop** (or Esc) ends it and leaves full screen.
 
 The **▾** beside **Scroll** sets how it scrolls:
@@ -32,15 +32,15 @@ The **▾** beside **Scroll** sets how it scrolls:
 
 - The strip at the top shows the section, the bar and the next stop (or Last). Tap a stop to jump there; the beat carries on.
 - Each chord lasts a bar unless set otherwise (see Edit the chords and words). A line with no chords lasts two bars.
-- These, the route and the word size (A− and A+) stay set from song to song.
-- Stop with **Stop**, Space or Esc. It also stops at the end of the song.
+- Scroll's options, the route and the word size (A− and A+) stay set from song to song.
+- It stops by itself at the end of the song.
 
 ## Read full screen
 
 ![Reading full screen](../images/full-screen.png)
 
 - Press **Full screen** under the route, beside the word size (or `F`), for just the words and chords, without the beat.
-- The arrows go from section to section, or tap a stop on the route.
+- The up and down arrow keys go from section to section, or tap a stop on the route.
 - **Scroll** (or `Space`) scrolls from there; stopping comes back to reading.
 - **×**, `F` or `Esc` goes back.
 

@@ -1,7 +1,7 @@
 // Reading an OnSong backup: a ZIP of OnSong's library folder (named .backup), holding the OnSong.sqlite3
 // database and, from older versions, song files. Songs are rows of the Song table (title, byline, key,
 // and the song's text in content); sets are SongSet rows, their songs in SongSetItem by orderIndex.
-// The song text is returned as it is, for the browser's OnSong reader. The Tauri app will do this in Rust.
+// The song text is returned as it is, for the browser's OnSong reader. The Tauri app does this in Rust (src-tauri/src/onsong.rs).
 import { closeSync, openSync, readSync, fstatSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -155,7 +155,9 @@ export function stickyNotes(v: unknown): string[] {
   } else {
     found = [...s.matchAll(/<key>contents<\/key>\s*<string>([\s\S]*?)<\/string>/g)].map((m) =>
       m[1].replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (all, e: string) =>
-        e[0] === "#" ? String.fromCodePoint(parseInt(e.slice(e[1] === "x" ? 2 : 1), e[1] === "x" ? 16 : 10)) : (XML_ENTITIES[e] ?? all),
+        e[0] === "#"
+          ? ((cp) => (cp <= 0x10ffff ? String.fromCodePoint(cp) : all))(parseInt(e.slice(e[1] === "x" ? 2 : 1), e[1] === "x" ? 16 : 10))
+          : (XML_ENTITIES[e] ?? all),
       ),
     );
   }
@@ -222,7 +224,8 @@ function readDatabase(path: string): Database {
     const setCols = cols("SongSet");
     const itemCols = cols("SongSetItem");
     if (setCols.size && itemCols.has("setID") && itemCols.has("songID")) {
-      const have = new Set(songs.map((s) => s.id));
+      // Songs whose words are in a file count too (as onsong.rs).
+      const have = new Set([...songs, ...byFile.values()].map((s) => s.id));
       const dateCol = pick(setCols, "datetime", "date", "dateTime", "scheduled", "scheduledDate", "modified", "created");
       const setRows = db
         .prepare(
@@ -281,6 +284,9 @@ export function readBackup(path: string): Backup {
       backup.songs.push(known ? { ...known, content, file } : { id: `file:${e.name}`, title: "", artist: "", key: "", content, file });
     }
     if (!dbEntry && !backup.songs.length) throw new Error("No songs were found in that file. Is it an OnSong backup?");
+    // A set keeps only the songs that were read (one whose file was missing or empty wasn't).
+    const read = new Set(backup.songs.map((s) => s.id));
+    backup.sets = backup.sets.map((s) => ({ ...s, songs: s.songs.filter((id) => read.has(id)) })).filter((s) => s.songs.length);
     return backup;
   } finally {
     closeSync(fd);

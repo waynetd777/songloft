@@ -13,6 +13,8 @@ let files: Map<string, string> | null = null;
 // The app's writes: one at a time, and only the latest value of a key that changed while one was going.
 const pending = new Map<string, string | null>();
 let writing = false;
+/** Keys whose last write failed, and the value that wasn't written: tried again with the next change. */
+const failed = new Map<string, string | null>();
 let failing = false;
 const troubleListeners = new Set<(failing: boolean) => void>();
 
@@ -31,16 +33,19 @@ async function drain() {
     try {
       if (value === null) await invoke("store_remove", { key });
       else await invoke("store_set", { key, value });
-      report(false);
+      failed.delete(key);
     } catch {
-      // Not saved (a full disk, say): said on screen; the next change of the key tries again.
-      report(true);
+      // Not saved (a full disk, say): said on screen until every key is written; the next change
+      // tries it again.
+      failed.set(key, value);
     }
+    report(failed.size > 0);
   }
   writing = false;
 }
 
 function write(key: string, value: string | null) {
+  for (const [k, v] of failed) if (!pending.has(k)) pending.set(k, v);
   pending.set(key, value);
   void drain();
 }
@@ -67,6 +72,7 @@ export const storage = {
 /** Told when the app's saving starts failing, and when it works again. */
 export function onSaveTrouble(f: (failing: boolean) => void): () => void {
   troubleListeners.add(f);
+  if (failing) f(true);
   return () => troubleListeners.delete(f);
 }
 
@@ -74,12 +80,14 @@ export function onSaveTrouble(f: (failing: boolean) => void): () => void {
 export const inFiles = () => files !== null;
 
 /** In the app, reads its files before the first screen. The first time, localStorage's keys are copied
- *  in (and left where they were, as a spare copy). If the files can't be read, localStorage is used, as
- *  before, rather than starting on an empty library. */
+ *  in (and left where they were, as a spare copy). Throws if the files can't be read (after a second
+ *  try): the app then doesn't start, rather than run on that old spare copy and lose what's changed in
+ *  it at the next good start. */
 export async function openStorage(): Promise<void> {
   if (!inApp()) return;
-  try {
-    const got = new Map(Object.entries(await invoke<Record<string, string>>("store_load")));
+  const load = () => invoke<Record<string, string>>("store_load");
+  {
+    const got = new Map(Object.entries(await load().catch(() => new Promise((r) => setTimeout(r, 500)).then(load))));
     if (!got.has(MOVED)) {
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
@@ -94,8 +102,5 @@ export async function openStorage(): Promise<void> {
       got.set(MOVED, at);
     }
     files = got;
-  } catch (e) {
-    console.error("Songloft's files couldn't be read; using the web view's storage", e);
-    files = null;
   }
 }

@@ -30,7 +30,7 @@ ANDROID_RELEASE_APK = src-tauri/gen/android/app/build/outputs/apk/universal/rele
 dev:
 	npm run dev
 
-## Run the Mac app on the dev server (with the fetch proxy, until its routes are Rust commands).
+## Run the Mac app on the dev server (a debug build, with its own library, backups and pairings).
 app-dev:
 	npm run tauri dev
 
@@ -50,8 +50,8 @@ android-init:
 	npm run tauri android init
 	cp -R src-tauri/icons/android/ src-tauri/gen/android/app/src/main/res/
 
-## An optimised build on every Android device connected to adb (DEVICE=<serial> for one), signed with this
-## Mac's Android debug key, which is fine for your own tablet.
+# Signed with this Mac's Android debug key, which is fine for your own tablet.
+## Build and install on every Android device connected to adb (DEVICE=<serial> for one).
 android-tablet:
 	rm -rf src-tauri/gen/android/app/src/main/assets
 	npm run tauri android build -- --apk --target aarch64
@@ -60,7 +60,7 @@ android-tablet:
 	@for d in $(or $(DEVICE),$$(adb devices | awk 'NR>1 && $$2=="device" {print $$1}')); do \
 	  echo "installing on $$d"; adb -s $$d install -r src-tauri/target/songloft-tablet.apk; done
 
-## TypeScript type-check and the unit tests (chords, parsing).
+## TypeScript type-check and the unit tests (tests/).
 check:
 	npx tsc --noEmit -p tsconfig.json
 	npx tsc --noEmit -p tsconfig.node.json

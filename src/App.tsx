@@ -9,7 +9,7 @@ import { useLibrary } from "./store";
 import { isSortBy, SORTS, sortSongs, type SortBy } from "./sort";
 import { useTempoFinder } from "./tempos";
 import { dayName, setTitle } from "./sets";
-import { Menu, ReorderList, SearchInput, Toast, useConfirm } from "./ui";
+import { Menu, overlayOpen, ReorderList, SearchInput, Toast, useConfirm } from "./ui";
 import { makeBackup, readBackup, saveFile } from "./share";
 import type { Song } from "./song";
 import { accepts, barsFor } from "./device";
@@ -133,6 +133,10 @@ export function App() {
   const [view, setView] = useState<"song" | "sets">("song");
   // How the song being opened arrives: started at once, or waiting on the stage (the set's next song).
   const [arrive, setArrive] = useState<{ id: string; how: "play" | "ready" } | null>(null);
+  // Used once, as the song opens: the same song opened again later (after an Undo, say) just opens.
+  useEffect(() => {
+    if (arrive) setArrive(null);
+  }, [arrive]);
   // The beat's click and the bar counted in: kept from song to song, so a set plays the same throughout.
   const [click, setClick] = useState(() => storage.getItem("songloft.click") === "on");
   const [countIn, setCountIn] = useState(() => storage.getItem("songloft.countin") !== "off");
@@ -195,6 +199,8 @@ export function App() {
       const t = e.target as HTMLElement;
       const typing = !!t.closest?.("input, textarea, select, [contenteditable]");
       const mod = e.metaKey || e.ctrlKey;
+      // A dialog or menu that's open keeps the keys: nothing changes behind it.
+      if (overlayOpen() && e.key !== "Escape") return;
       if (mod && e.key.toLowerCase() === "z" && !typing) {
         e.preventDefault();
         if (e.shiftKey) redo();

@@ -119,12 +119,28 @@ async fn get(url: Url, accept: &str) -> Res<reqwest::Response> {
     Err("Too many redirects.".into())
 }
 
-async fn read_text(r: reqwest::Response) -> Res<String> {
-    let bytes = r.bytes().await.map_err(err)?;
-    if bytes.len() > MAX_BYTES {
-        return Err("That page is too large.".into());
+/// The page's text, in the charset its Content-Type names (UTF-8 otherwise). Reading stops at
+/// MAX_BYTES, so a link to something huge isn't downloaded whole first.
+async fn read_text(mut r: reqwest::Response) -> Res<String> {
+    const TOO_LARGE: &str = "That page is too large.";
+    if r.content_length().is_some_and(|n| n > MAX_BYTES as u64) {
+        return Err(TOO_LARGE.into());
     }
-    Ok(String::from_utf8_lossy(&bytes).into_owned())
+    let charset = r
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.split(';').find_map(|p| p.trim().strip_prefix("charset=")))
+        .and_then(|c| encoding_rs::Encoding::for_label(c.trim_matches('"').as_bytes()))
+        .unwrap_or(encoding_rs::UTF_8);
+    let mut bytes = Vec::new();
+    while let Some(chunk) = r.chunk().await.map_err(err)? {
+        bytes.extend_from_slice(&chunk);
+        if bytes.len() > MAX_BYTES {
+            return Err(TOO_LARGE.into());
+        }
+    }
+    Ok(charset.decode(&bytes).0.into_owned())
 }
 
 #[derive(Serialize)]
@@ -139,7 +155,7 @@ pub struct FetchedPage {
 #[tauri::command]
 pub async fn fetch_page(url: String) -> Res<FetchedPage> {
     let url = check_url(&url).await?;
-    let r = get(url.clone(), "text/html,application/json;q=0.9,*/*;q=0.8").await?;
+    let r = get(url, "text/html,application/json;q=0.9,*/*;q=0.8").await?;
     if !r.status().is_success() {
         return Err(format!("The site answered {}.", r.status().as_u16()));
     }
@@ -150,7 +166,8 @@ pub async fn fetch_page(url: String) -> Res<FetchedPage> {
         .unwrap_or("")
         .to_string();
     Ok(FetchedPage {
-        url: url.to_string(),
+        // Where it ended up after any redirects: the page's own links are relative to that.
+        url: r.url().to_string(),
         content_type,
         body: read_text(r).await?,
     })
@@ -389,6 +406,7 @@ async fn song_bpm(title: &str, artist: &str) -> Res<Option<u32>> {
             .send()
             .await
             .ok()?;
+        SONGBPM_REFUSED.note(r.status().as_u16());
         if !r.status().is_success() {
             return None;
         }
@@ -400,6 +418,9 @@ async fn song_bpm(title: &str, artist: &str) -> Res<Option<u32>> {
             .captures(&text)
             .or_else(|| re(r"with a tempo of\s*(\d{2,3})\s*BPM").captures(&text))?;
         found[1].parse().ok().filter(|b| *b > 30)
+    }
+    if SONGBPM_REFUSED.resting() {
+        return Err(SONGBPM_RESTING.into());
     }
     if !artist.is_empty() {
         if let Some(b) = read(&format!(
@@ -507,9 +528,10 @@ struct DeezerTrack {
     bpm: Option<f64>,
 }
 
-/// The song's tempo: SongBPM first (an error when it has turned Songloft away, so a long run can stop), then Deezer (which leaves it at 0 for most recent songs), the
-/// median of the tracks whose title matches. Both often count ballads at double time, which the
-/// import screen lets the user halve.
+/// The song's tempo: SongBPM first (an error when it has turned Songloft away, so a long run can
+/// stop), then Deezer (which leaves it at 0 for most recent songs): the median of the tracks whose
+/// title matches. Both often count ballads at double time, which the import screen lets the user
+/// halve.
 #[tauri::command]
 pub async fn look_up_tempo(title: String, artist: String) -> Res<Tempo> {
     let (title, artist) = (title.trim(), artist.trim());
@@ -538,7 +560,7 @@ pub async fn look_up_tempo(title: String, artist: String) -> Res<Tempo> {
         .into_iter()
         .filter(|h| {
             let t = norm(h.title_short.as_deref().unwrap_or(&h.title));
-            t.starts_with(&want) || want.starts_with(&t)
+            !t.is_empty() && (t.starts_with(&want) || want.starts_with(&t))
         })
         .take(6)
         .map(|h| h.id)
@@ -618,13 +640,14 @@ pub struct SongHit {
 
 fn decode(s: &str) -> String {
     let s = TAGS.replace_all(s, "");
+    // &amp; last, so "&amp;lt;" stays the text "&lt;".
     let s = s
-        .replace("&amp;", "&")
         .replace("&quot;", "\"")
         .replace("&#x27;", "'")
         .replace("&#39;", "'")
         .replace("&lt;", "<")
-        .replace("&gt;", ">");
+        .replace("&gt;", ">")
+        .replace("&amp;", "&");
     SPACES.replace_all(&s, " ").trim().to_string()
 }
 
@@ -731,6 +754,15 @@ static DDG_REFUSED: Refused = Refused(std::sync::Mutex::new(None));
 static UG_REFUSED: Refused = Refused(std::sync::Mutex::new(None));
 const RESTING: &str = "The search is resting after being refused; try again in half an hour.";
 
+/// What to say when a search answers anything but its results: a refusal starts the half hour's rest.
+fn search_answered(status: u16) -> String {
+    if status == 429 || status == 403 {
+        format!("The search refused ({status}); try again in half an hour.")
+    } else {
+        format!("The search answered {status}; try again in a minute.")
+    }
+}
+
 /// Brave Search's results page. Its links go through a redirect page (resolved by `resolve`); the
 /// site is the one it shows under each title.
 async fn brave(query: &str) -> Res<Vec<Found>> {
@@ -750,10 +782,7 @@ async fn brave(query: &str) -> Res<Vec<Found>> {
         .map_err(search_error)?;
     if !r.status().is_success() {
         BRAVE_REFUSED.note(r.status().as_u16());
-        return Err(format!(
-            "The search answered {}; try again in a minute.",
-            r.status().as_u16()
-        ));
+        return Err(search_answered(r.status().as_u16()));
     }
     let html = r.text().await.map_err(err)?;
     let mut out = Vec::new();
@@ -840,10 +869,7 @@ async fn ddg(query: &str) -> Res<Vec<Found>> {
         .map_err(search_error)?;
     if r.status().as_u16() != 200 {
         DDG_REFUSED.note(r.status().as_u16());
-        return Err(format!(
-            "The search answered {}; try again in a minute.",
-            r.status().as_u16()
-        ));
+        return Err(search_answered(r.status().as_u16()));
     }
     let html = r.text().await.map_err(err)?;
     let mut out = Vec::new();
@@ -893,10 +919,7 @@ async fn ultimate_guitar(term: &str) -> Res<Vec<SongHit>> {
         .map_err(search_error)?;
     if !r.status().is_success() {
         UG_REFUSED.note(r.status().as_u16());
-        return Err(format!(
-            "The search answered {}; try again in a minute.",
-            r.status().as_u16()
-        ));
+        return Err(search_answered(r.status().as_u16()));
     }
     let html = r.text().await.map_err(err)?;
     let Some(store) = UG_STORE.captures(&html) else {
@@ -1041,6 +1064,12 @@ pub async fn search_songs(q: String) -> Res<Vec<SongHit>> {
     // Chord sheets before tabs, and known chord sites before the rest; otherwise the search's order.
     let mut ranked: Vec<(usize, SongHit)> = hits.into_iter().enumerate().collect();
     ranked.sort_by_key(|(i, h)| (h.kind == "tab", rank(&h.site), *i));
+    // Everything the web search found was left out: Ultimate Guitar's own search may still have it.
+    if ranked.is_empty() {
+        if let Ok(hits) = ultimate_guitar(term).await {
+            return Ok(hits);
+        }
+    }
     Ok(ranked.into_iter().map(|(_, h)| h).take(15).collect())
 }
 

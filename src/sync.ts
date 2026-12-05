@@ -167,7 +167,8 @@ export function refuseMassRemoval(
 }
 
 /** On the Mac, before merging the items of a tablet's first sync: a sample song the tablet started with
- *  whose title a song here already has is removed rather than added twice. Only on a first sync: later,
+ *  whose title a song here already has is removed rather than added twice (one changed on the tablet is
+ *  no longer marked a sample: store.ts). Only on a first sync: later,
  *  a sample the Mac doesn't know is one the tablet has kept (or another Mac's), not a fresh copy. Each device makes
  *  its own copies of the samples, with ids of its own. Answers the removals, stamped `at`. */
 export function dropSampleCopies(mine: Record<string, unknown>, ledger: Ledger, theirs: Items, at = Date.now()): Items {
@@ -307,7 +308,8 @@ export function hostMerge(now: Record<string, unknown>, ledger: Ledger, theirs: 
  *  and `here` its items now. What changed here after `sentAt` is kept over the reply, and many removals
  *  at once are refused. */
 export function clientMerge(here: Record<string, unknown>, before: Ledger, sent: Payload, reply: Payload, sentAt: number, at = Date.now()) {
-  const m0 = merge(sent, { ...reply, items: clamp(reply.items, sentAt) });
+  // The reply wins a tie: it's the Mac's merge of what was sent, so both sides end up the same.
+  const m0 = merge({ ...reply, items: clamp(reply.items, sentAt) }, sent);
   const late = Object.entries(before).filter(([, e]) => e.t > sentAt);
   const items = { ...m0.items };
   for (const [k, e] of late) items[k] = e.del ? { t: e.t, del: true } : k in here ? { t: e.t, v: here[k] } : items[k];

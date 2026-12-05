@@ -130,7 +130,6 @@ export function readBackup(text: string): Backup {
   return { songloft: 1, saved: typeof b.saved === "string" ? b.saved : "", songs: b.songs, sets, current };
 }
 
-/** Saves text as a file the browser downloads. The Tauri app will ask where, with the save dialog. */
 /** Saves a file: on the Mac, where the save dialog says (the folder's name, or null if cancelled); on an
  *  Android tablet, into its Downloads (MainActivity.kt); in the browser, as a download. */
 export async function saveFile(name: string, text: string, type: string, kind: string): Promise<string | null> {

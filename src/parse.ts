@@ -177,8 +177,9 @@ function dedent(lines: Line[]): Line[] {
 
 type Meta = { title?: string; artist?: string; key?: string; bpm?: number | null; beats?: number };
 
+/** The same words line for line; a line of chords alone counts by its chords (two instrumentals differ). */
 function sameWords(a: Line[], b: Line[]): boolean {
-  const words = (ls: Line[]) => ls.map((l) => l.text.trim().toLowerCase()).join("\n");
+  const words = (ls: Line[]) => ls.map((l) => l.text.trim().toLowerCase() || l.chords.map((c) => c.chord).join(" ")).join("\n");
   return a.length > 0 && words(a) === words(b);
 }
 
@@ -263,11 +264,11 @@ export function parseChordPro(text: string): Draft {
       else if (name === "key") meta.key = value;
       else if (name === "tempo") meta.bpm = parseInt(value) || null;
       else if (name === "time") meta.beats = parseInt(value) || 4;
-      else if (/^(start_of_|so)/.test(name)) {
+      else if (/^(start_of_\w+|so[a-z])$/.test(name)) {
         flush();
         const kind = name.replace(/^start_of_|^so/, "");
         cur.label = value || titleCase({ c: "chorus", v: "verse", b: "bridge" }[kind] ?? kind);
-      } else if (/^(end_of_|eo)/.test(name)) flush();
+      } else if (/^(end_of_\w+|eo[a-z])$/.test(name)) flush();
       else if (name === "chorus" || name === "repeat") {
         // {chorus} and {repeat: Verse 1}: play that section again.
         flush();
@@ -505,9 +506,13 @@ export function pageText(body: string, contentType: string): string {
 // --- Web pages ---------------------------------------------------------------------------------
 
 function decodeEntities(s: string): string {
-  const named: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", "#39": "'" };
+  const named: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
   return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, (m, e: string) => {
-    if (e[0] === "#") return String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10));
+    if (e[0] === "#") {
+      const cp = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      // A number that's no character is left as written rather than thrown on.
+      return cp <= 0x10ffff ? String.fromCodePoint(cp) : m;
+    }
     return named[e.toLowerCase()] ?? m;
   });
 }

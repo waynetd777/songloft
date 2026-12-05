@@ -47,8 +47,9 @@ export function kindOf(label: string): SectionKind {
   if (/chorus|chrous|refrain|refrein/.test(l)) return "chorus";
   if (/bridge|brigde/.test(l)) return "bridge";
   if (/intro/.test(l)) return "intro";
-  if (/outro|ending|end/.test(l)) return "outro";
-  if (/tag|coda/.test(l)) return "tag";
+  // Whole words: "Verse 2 (extended)" isn't an ending, and "Vintage" isn't a tag.
+  if (/\b(outro|ending|end)\b/.test(l)) return "outro";
+  if (/\b(tag|coda)\b/.test(l)) return "tag";
   if (/verse|^v\d/.test(l)) return "verse";
   return "other";
 }
@@ -70,14 +71,6 @@ export function shortLabel(s: Section): string {
   const chorus = /^refr[ae]in/i.test(s.label) ? "R" : "Ch";
   const letter = { verse: "V", chorus, bridge: "Br", pre: "P", intro: "In", outro: "Out", tag: "T", other: "S" }[s.kind];
   return letter + num;
-}
-
-export function allChords(song: Song): string[] {
-  return song.sections.flatMap((s) => s.lines.flatMap((l) => [...l.chords].sort((a, b) => a.at - b.at).map((c) => c.chord)));
-}
-
-export function playedKey(song: Song, transposeKey: (k: string, n: number) => string): string {
-  return transposeKey(song.key, song.transpose);
 }
 
 /** A copy of the song with one section's line replaced. */

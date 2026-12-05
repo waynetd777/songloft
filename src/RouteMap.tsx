@@ -173,7 +173,9 @@ export function RouteMap({
   const remove = (i: number) => {
     const order = song.order.filter((_, j) => j !== i);
     onOrder(order, `${stops[i].label} taken out`, true);
-    if (current >= order.length) onSelect(Math.max(0, order.length - 1));
+    // The stop that was current stays current when one before it goes.
+    if (i < current) onSelect(current - 1);
+    else if (current >= order.length) onSelect(Math.max(0, order.length - 1));
   };
   const swap = (i: number, to: number) => {
     if (to < 0 || to >= n) return;
@@ -182,6 +184,8 @@ export function RouteMap({
     order.splice(to, 0, id);
     onOrder(order, "Order changed");
     if (i === current) onSelect(to);
+    else if (i < current && to >= current) onSelect(current - 1);
+    else if (i > current && to <= current) onSelect(current + 1);
   };
 
   const down = (e: React.PointerEvent, i: number) => {
@@ -232,6 +236,7 @@ export function RouteMap({
       const order = [...song.order];
       order.splice(at === null ? order.length : at + 1, 0, id);
       onOrder(order, "Section added");
+      if (at !== null && at < current) onSelect(current + 1);
       finishAdd(true);
     };
     const items: MenuItem[] = [{ heading: at === null ? "Play again at the end" : "Then play" }];
@@ -353,7 +358,11 @@ export function RouteMap({
                 if (!editing) return;
                 if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
                   e.preventDefault();
-                  swap(i, i + (e.key === "ArrowLeft" ? -1 : 1));
+                  const to = i + (e.key === "ArrowLeft" ? -1 : 1);
+                  swap(i, to);
+                  // The stop keeps the focus in its new place, so the arrows can go on moving it.
+                  const line = e.currentTarget.parentElement;
+                  requestAnimationFrame(() => line?.querySelectorAll<HTMLElement>(".station")[to]?.focus());
                 } else if (e.key === "Backspace" || e.key === "Delete") {
                   e.preventDefault();
                   remove(i);

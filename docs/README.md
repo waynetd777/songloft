@@ -7,7 +7,7 @@ How to use Songloft, one short page per part of the app. The same pages are the 
 **Using Songloft**
 
 1. [Adding songs](guide/adding-songs.md): find, paste or type a song; bring in an OnSong library; tidy up
-2. [Your library](guide/library.md): search, sort, share, back up and restore, delete
+2. [Your library](guide/library.md): search, sort, share, back up and restore, sync with a tablet, delete
 3. [The song screen](guide/song-screen.md): key, tempo, notes, recordings
 4. [Playing](guide/playing.md): play in time, read full screen, phones and tablets
 5. [Sets](guide/sets.md): the set in use, planning sets ahead
@@ -23,6 +23,6 @@ How to use Songloft, one short page per part of the app. The same pages are the 
 
 - One `##` section per task. Each becomes a fold in the in-app help.
 - Short sentences and bullets. No walls of text.
-- Keep the contents list between `<!-- toc -->` and `<!-- /toc -->`. The help leaves out that list, screenshots (`![…]`), tables, HTML lines and the "All docs" link.
+- Keep the contents list between `<!-- toc -->` and `<!-- /toc -->`. The help leaves out that list, screenshots (`![…]`), tables, HTML lines and the "All docs" link. It also drops the page title and anything above the first `##`, and shows a numbered list as plain lines.
 - A new page needs adding to `src/Help.tsx` and the list above.
 - Screenshots live in `images/`. Take them with `node tools/drive.mjs` (see CLAUDE.md), 1440×900 unless showing a tablet or phone; those need `TOUCH=1` too, or they show the mouse layout.

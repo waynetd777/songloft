@@ -9,7 +9,7 @@ import { newSet, setTitle, type Setlist } from "./sets";
 import { uid, type Song } from "./song";
 import { differ, itemsOf } from "./sync";
 import { bindLibrary, changedHere } from "./syncLocal";
-import { onSaveTrouble, storage } from "./storage";
+import { inFiles, onSaveTrouble, storage } from "./storage";
 import { dailyBackup } from "./share";
 
 const KEY = "songloft.library.v1";
@@ -102,7 +102,8 @@ export function useLibrary() {
       storage.setItem(SETS_KEY, JSON.stringify(state.sets));
       if (state.current) storage.setItem(CURRENT_KEY, state.current);
       else storage.removeItem(CURRENT_KEY);
-      setSaveFailed(false);
+      // In the app a write fails later, behind: storage.ts says so (onSaveTrouble), and when it's mended.
+      if (!inFiles()) setSaveFailed(false);
     } catch {
       setSaveFailed(true);
     }
@@ -118,7 +119,9 @@ export function useLibrary() {
     else past.current = [...past.current.slice(-HISTORY + 1), { before: cur, label, at: now }];
     future.current = [];
     setState(next);
+    // A change that isn't announced takes the last notice down: its Undo would undo this one instead.
     if (announce) setNotice((n) => ({ label, n: (n?.n ?? 0) + 1 }));
+    else setNotice(null);
   }, []);
 
   const add = useCallback((song: Song) => change((s) => ({ ...s, songs: [...s.songs, song] }), "Song added"), [change]);
@@ -183,8 +186,11 @@ export function useLibrary() {
   /** label: what the change was, for Undo; announce: show it with an Undo button (for changes a slip of
    *  the finger could make, like taking a section out). */
   const update = useCallback(
-    (song: Song, label = "Song changed", announce = false) =>
-      change((s) => ({ ...s, songs: s.songs.map((x) => (x.id === song.id ? song : x)) }), label, announce),
+    (song: Song, label = "Song changed", announce = false) => {
+      // A sample that's been changed is the user's song now: a first sync drops only untouched samples.
+      const next = song.source === "Sample" ? { ...song, source: "Sample, changed" } : song;
+      change((s) => ({ ...s, songs: s.songs.map((x) => (x.id === next.id ? next : x)) }), label, announce);
+    },
     [change],
   );
   const remove = useCallback(

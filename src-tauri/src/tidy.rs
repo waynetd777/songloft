@@ -140,15 +140,16 @@ Rules:
             .spawn()
             .map_err(|e| e.to_string())?;
         let mut stdin = child.stdin.take().ok_or("No stdin")?;
-        stdin
-            .write_all(prompt(&input).as_bytes())
-            .await
-            .map_err(|e| e.to_string())?;
-        drop(stdin);
-        let out = tokio::time::timeout(TIMEOUT, child.wait_with_output())
-            .await
-            .map_err(|_| "Claude took too long to tidy the song.")?
-            .map_err(|e| e.to_string())?;
+        let text = prompt(&input);
+        // The time allowed covers writing the song too: a claude that never reads it would hang there.
+        let out = tokio::time::timeout(TIMEOUT, async {
+            stdin.write_all(text.as_bytes()).await?;
+            drop(stdin);
+            child.wait_with_output().await
+        })
+        .await
+        .map_err(|_| "Claude took too long to tidy the song.")?
+        .map_err(|e| e.to_string())?;
         let fail = |m: String| {
             let m = format!("Claude couldn't tidy the song: {m}");
             m.chars().take(400).collect::<String>()
@@ -169,10 +170,12 @@ Rules:
                 result.into()
             }));
         }
-        let fence_open = regex::Regex::new(r"(?i)^\s*```[a-z]*\n").unwrap();
-        let fence_close = regex::Regex::new(r"\n```\s*$").unwrap();
-        let chordpro = fence_close
-            .replace(&fence_open.replace(result, ""), "")
+        static FENCE_OPEN: std::sync::LazyLock<regex::Regex> =
+            std::sync::LazyLock::new(|| regex::Regex::new(r"(?i)^\s*```[a-z]*\n").unwrap());
+        static FENCE_CLOSE: std::sync::LazyLock<regex::Regex> =
+            std::sync::LazyLock::new(|| regex::Regex::new(r"\n```\s*$").unwrap());
+        let chordpro = FENCE_CLOSE
+            .replace(&FENCE_OPEN.replace(result, ""), "")
             .trim()
             .to_string();
         Ok(Tidied {

@@ -181,7 +181,10 @@ mod desktop {
     set sound volume to vol
   end tell
 end run"#;
+        // One at a time: a second run would read the first's muted volume and restore that.
+        static FINDING: std::sync::Mutex<()> = std::sync::Mutex::new(());
         std::thread::spawn(move || {
+            let _one = FINDING.lock().unwrap_or_else(|e| e.into_inner());
             let _ = std::process::Command::new("/usr/bin/osascript")
                 .args(["-e", SCRIPT, &name, &link])
                 .output();

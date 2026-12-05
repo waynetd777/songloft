@@ -36,7 +36,12 @@ export function isPrivateAddress(ip: string): boolean {
     if (v === "::1" || v === "::") return true;
     if (v.startsWith("fe80") || v.startsWith("fc") || v.startsWith("fd")) return true;
     const mapped = v.match(/::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    return mapped ? isPrivateAddress(mapped[1]) : false;
+    if (mapped) return isPrivateAddress(mapped[1]);
+    // Node writes a mapped address in hex ("::ffff:7f00:1" for 127.0.0.1).
+    const hex = v.match(/::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (!hex) return false;
+    const [hi, lo] = [parseInt(hex[1], 16), parseInt(hex[2], 16)];
+    return isPrivateAddress(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
   }
   const [a, b] = ip.split(".").map(Number);
   return (

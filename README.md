@@ -22,6 +22,7 @@ A songbook for lyrics and chord charts, made for playing live. Mac first, with A
 - **Rearrange a song** by dragging sections along the route map, and edit chords and words in place. → [Editing a song](docs/guide/editing.md)
 - **Plan sets** for services and rehearsals, and play straight through them. → [Sets](docs/guide/sets.md)
 - **Share and back up** songs as text, ChordPro or a `.songloft` backup. → [Your library](docs/guide/library.md)
+- **Sync** the library between the Mac and your tablets over Wi-Fi. → [Your library](docs/guide/library.md#sync-with-a-tablet)
 
 ## Getting started
 
@@ -52,7 +53,7 @@ The Mac app and Android builds need Rust and the Tauri prerequisites; Android al
 | `src-tauri/` | The Tauri app (Mac and Android) and its Rust commands |
 | `server/` | The dev server's fetch proxy for the browser prototype |
 | `tests/` | Vitest unit tests |
-| `tools/drive.mjs` | Drives the app in WebKit and takes screenshots |
+| `tools/drive.mjs` | Drives the browser prototype in WebKit and takes screenshots |
 | `docs/` | User guide (also the in-app help) and project notes |
 | `PRODUCT.md`, `DESIGN.md` | Product facts and the design system |
 

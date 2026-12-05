@@ -814,7 +814,7 @@
       "name": "Rail Row",
       "kind": "nav",
       "refersTo": "song-item",
-      "description": "A song in the library or today's set.",
+      "description": "A song in the library or the set in use.",
       "html": "<button class=\"ds-row\"><i></i><span>Amazing Grace<small>John Newton · 80 BPM</small></span><em>G</em></button>",
       "css": ".ds-row{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;width:260px;padding:8px 10px;border:0;border-radius:8px;background:var(--raised,#24282d);color:var(--text,#f2f2ef);text-align:left;font:15px 'Overpass Variable',system-ui,sans-serif;cursor:pointer}.ds-row:hover{background:var(--raised,#24282d)}.ds-row i{width:12px;height:12px;border-radius:50%;background:var(--text,#f2f2ef)}.ds-row small{display:block;color:var(--mute,#a2a8b0);font-size:12.5px}.ds-row em{font-style:normal;font-weight:700;font-size:14px;color:var(--mute,#a2a8b0)}"
     },

@@ -55,7 +55,7 @@ class MainActivity : TauriActivity() {
       this,
       object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-          // songloftBack (src/android.ts) closes the drawer, a menu, a dialog or full screen, and says
+          // songloftBack (src/device.ts) closes the drawer, a menu, a dialog or full screen, and says
           // whether it did; with nothing open, Back leaves the app as usual.
           webView.evaluateJavascript("window.songloftBack ? window.songloftBack() : false") { done ->
             if (done != "true") moveTaskToBack(true)
@@ -65,7 +65,7 @@ class MainActivity : TauriActivity() {
     )
   }
 
-  // What the page asks of Android (src/android.ts, src/links.ts).
+  // What the page asks of Android (src/device.ts, src/links.ts).
   inner class Bridge {
     // Apple Music's app ignores the term in a music.apple.com search link, but takes a media search
     // and opens its best match. Returns false when no app takes it, so the page opens the link instead.
@@ -194,14 +194,21 @@ class MainActivity : TauriActivity() {
             put(MediaStore.Downloads.MIME_TYPE, mime)
           }
         val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
-        contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) } ?: return false
-        true
+        // A file that couldn't be written isn't left empty in Downloads.
+        val written =
+          try {
+            contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) } != null
+          } catch (e: Exception) {
+            false
+          }
+        if (!written) contentResolver.delete(uri, null, null)
+        written
       } catch (e: Exception) {
         false
       }
     }
 
-    // The screen stays on while a song plays or is full screen.
+    // The screen stays on while the page asks (src/device.ts: whenever the app is open).
     @JavascriptInterface
     fun keepAwake(on: Boolean) {
       runOnUiThread {
