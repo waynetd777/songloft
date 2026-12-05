@@ -2774,6 +2774,11 @@ textarea.note-words:focus-visible {
   .head-controls .fact-btn {
     flex: none;
   }
+  /* as tall as Play beside them (the touch screen's 56px minimum would make them taller) */
+  .head-controls .fact,
+  .head-controls .fact-btn {
+    min-height: 0;
+  }
   .head-controls .fact {
     min-width: 0;
     padding: 0 8px;
