@@ -14,7 +14,7 @@ This is the browser prototype stage. `docs/prototype.md` lists what the Tauri ap
 
 ## Seeing the app
 
-Use the WebKit driver rather than guessing: with `make dev` running, `node tools/drive.mjs <script.mjs> --out <dir>` opens the prototype in WebKit (the engine Tauri uses on the Mac) on a fresh library of the sample songs, runs the script (`export default async ({ page, shot }) => {}`) and saves screenshots. `W`, `H` and `THEME=light` set the window and theme; 834×1194 is an iPad in portrait. Write scripts and screenshots to the scratchpad, not the repo.
+Use the WebKit driver rather than guessing: with `make dev` running, `node tools/drive.mjs <script.mjs> --out <dir>` opens the prototype in WebKit (the engine Tauri uses on the Mac) on a fresh library of the sample songs, runs the script (`export default async ({ page, shot }) => {}`) and saves screenshots. `W`, `H` and `THEME=light` set the window and theme; 834×1194 is an iPad in portrait. Add `TOUCH=1` for a tablet or phone: touch screens (`pointer: coarse`) move some controls into menus. Write scripts and screenshots to the scratchpad, not the repo.
 
 ## Docs
 

@@ -25,4 +25,4 @@ How to use Songloft, one short page per part of the app. The same pages are the 
 - Short sentences and bullets. No walls of text.
 - Keep the contents list between `<!-- toc -->` and `<!-- /toc -->`. The help leaves out that list, screenshots (`![…]`), tables and the "All docs" link.
 - A new page needs adding to `src/Help.tsx` and the list above.
-- Screenshots live in `images/`. Take them with `node tools/drive.mjs` (see CLAUDE.md), 1440×900 unless showing a tablet or phone.
+- Screenshots live in `images/`. Take them with `node tools/drive.mjs` (see CLAUDE.md), 1440×900 unless showing a tablet or phone; those need `TOUCH=1` too, or they show the mouse layout.

@@ -1,6 +1,6 @@
 // Drives the prototype in WebKit (the engine the Tauri app uses on the Mac) and saves screenshots.
 // node tools/drive.mjs <script.mjs> [--out dir]: the script exports default async ({ page, shot }) => {}.
-// The dev server must be running (make dev). Each run starts from a fresh library (the samples).
+// W, H and THEME=light set the window and theme; TOUCH=1 makes it a touch screen. The dev server must be running (make dev). Each run starts from a fresh library (the samples).
 import { webkit } from "playwright";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -17,6 +17,8 @@ const page = await browser.newPage({
   viewport: { width, height },
   deviceScaleFactor: 1,
   colorScheme: process.env.THEME === "light" ? "light" : "dark",
+  // TOUCH=1: a touch screen (pointer: coarse), as on a tablet or phone, where some controls move into menus.
+  ...(process.env.TOUCH ? { hasTouch: true, isMobile: true } : {}),
 });
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
