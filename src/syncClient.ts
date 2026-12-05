@@ -7,6 +7,7 @@ import { useSyncExternalStore } from "react";
 import { checkPayload, clientMerge, itemsOf, libraryFrom, payload, type Payload } from "./sync";
 import { library, noted, settled, whenChanged } from "./syncLocal";
 import { lastLine } from "./syncStatus";
+import { storage } from "./storage";
 
 /** The Mac paired with: its name, where it was last found, and this device's id there and the key
  *  agreed when it paired. */
@@ -41,7 +42,7 @@ export const DEFAULT_PORT = 47616;
 
 const saved = <T>(k: string, d: T): T => {
   try {
-    const t = localStorage.getItem(`songloft.sync.${k}`);
+    const t = storage.getItem(`songloft.sync.${k}`);
     return t === null ? d : (JSON.parse(t) as T);
   } catch {
     return d;
@@ -49,7 +50,7 @@ const saved = <T>(k: string, d: T): T => {
 };
 const save = (k: string, v: unknown) => {
   try {
-    localStorage.setItem(`songloft.sync.${k}`, JSON.stringify(v));
+    storage.setItem(`songloft.sync.${k}`, JSON.stringify(v));
   } catch {
     // Storage full: the library's own warning says so.
   }

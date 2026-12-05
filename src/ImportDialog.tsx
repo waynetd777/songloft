@@ -13,6 +13,7 @@ import { uid, type Song } from "./song";
 import type { Setlist } from "./sets";
 import { Dialog, SearchInput } from "./ui";
 import { accepts } from "./device";
+import { inFiles } from "./storage";
 
 type Tab = "find" | "link" | "lyrics" | "file" | "paste" | "blank";
 type Tempo = Awaited<ReturnType<typeof lookUpTempo>>;
@@ -181,7 +182,7 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
   const fromFile = (file: File) =>
     /\.(backup|zip)$/i.test(file.name)
       ? run("Reading the backup…", async () => {
-          const b = fromBackup(await readOnSongBackup(file), library, undefined, undefined, sets);
+          const b = fromBackup(await readOnSongBackup(file), library, inFiles() ? Infinity : undefined, undefined, sets);
           if (!b.songs.length && !b.skipped) throw new Error("No songs were found in that backup.");
           setBackup({ ...b, file: file.name });
         })

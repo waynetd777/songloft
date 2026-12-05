@@ -24,7 +24,8 @@ export type FromBackup = {
   full: number;
 };
 
-/** localStorage holds about five million characters; the library keeps this much of it. */
+/** The browser prototype's localStorage holds about five million characters; the library keeps this much of
+ *  it. The app's files have no such limit (ImportDialog passes Infinity there). */
 export const LIBRARY_ROOM = 4_200_000;
 
 const same = (s: string) =>

@@ -10,12 +10,13 @@ import { isSortBy, SORTS, sortSongs, type SortBy } from "./sort";
 import { useTempoFinder } from "./tempos";
 import { dayName, setTitle } from "./sets";
 import { Menu, ReorderList, SearchInput, Toast, useConfirm } from "./ui";
-import { download, makeBackup, readBackup } from "./share";
+import { makeBackup, readBackup, saveFile } from "./share";
 import type { Song } from "./song";
 import { accepts, barsFor } from "./device";
 import type { Follow } from "./Sheet";
 import { canTidy, onMac } from "./links";
 import { SyncButton, SyncDialog, TabletsDialog } from "./SyncDialog";
+import { inFiles, storage } from "./storage";
 
 type Theme = "dark" | "light";
 
@@ -72,10 +73,10 @@ export function App() {
   const [sortMenu, setSortMenu] = useState<{ x: number; y: number } | null>(null);
   // The song list's order, kept from one visit to the next.
   const [sortBy, setSortBy] = useState<SortBy>(() => {
-    const saved = localStorage.getItem("songloft.sort");
+    const saved = storage.getItem("songloft.sort");
     return isSortBy(saved) ? saved : "title";
   });
-  useEffect(() => localStorage.setItem("songloft.sort", sortBy), [sortBy]);
+  useEffect(() => storage.setItem("songloft.sort", sortBy), [sortBy]);
   const restoreInput = useRef<HTMLInputElement>(null);
   const [said, setSaid] = useState<{ text: string; n: number } | null>(null);
   const say = (text: string) => {
@@ -85,8 +86,15 @@ export function App() {
   const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
   const backUp = () => {
     const day = new Date().toISOString().slice(0, 10);
-    download(`Songloft ${day}.songloft`, JSON.stringify(makeBackup(songs, sets, current?.id ?? null)), "application/json");
-    say(`Backed up: ${plural(songs.length, "song")} and ${plural(sets.length, "set")}, in your Downloads`);
+    saveFile(
+      `Songloft ${day}.songloft`,
+      JSON.stringify(makeBackup(songs, sets, current?.id ?? null)),
+      "application/json",
+      "Songloft backup",
+    ).then(
+      (where) => where && say(`Backed up: ${plural(songs.length, "song")} and ${plural(sets.length, "set")}, in ${where}`),
+      (e: unknown) => say(`The backup couldn't be saved: ${e instanceof Error ? e.message : String(e)}`),
+    );
   };
   const restore = async (file: File) => {
     try {
@@ -126,31 +134,31 @@ export function App() {
   // How the song being opened arrives: started at once, or waiting on the stage (the set's next song).
   const [arrive, setArrive] = useState<{ id: string; how: "play" | "ready" } | null>(null);
   // The beat's click and the bar counted in: kept from song to song, so a set plays the same throughout.
-  const [click, setClick] = useState(() => localStorage.getItem("songloft.click") === "on");
-  const [countIn, setCountIn] = useState(() => localStorage.getItem("songloft.countin") !== "off");
+  const [click, setClick] = useState(() => storage.getItem("songloft.click") === "on");
+  const [countIn, setCountIn] = useState(() => storage.getItem("songloft.countin") !== "off");
   // How Scroll follows the song: chord by chord, line by line, or gliding with nothing lit.
   const [follow, setFollow] = useState<Follow>(() => {
-    const saved = localStorage.getItem("songloft.follow");
+    const saved = storage.getItem("songloft.follow");
     return saved === "lines" || saved === "glide" ? saved : "chords";
   });
   // The route map above the words, or hidden for more room.
   // On a phone the route starts hidden and the words smaller: there's room for the words or the map.
   const phone = matchMedia("(max-width: 600px)").matches;
   const [route, setRoute] = useState(() => {
-    const saved = localStorage.getItem("songloft.route");
+    const saved = storage.getItem("songloft.route");
     return saved ? saved !== "hidden" : !phone;
   });
   // The words' size, for every song: set once for the screen it's read from.
   const [size, setSize] = useState(() => {
-    const n = Number(localStorage.getItem("songloft.size"));
+    const n = Number(storage.getItem("songloft.size"));
     return n >= MIN_SIZE && n <= MAX_SIZE ? n : phone ? PHONE_SIZE : DEFAULT_SIZE;
   });
   useEffect(() => {
-    localStorage.setItem("songloft.click", click ? "on" : "off");
-    localStorage.setItem("songloft.countin", countIn ? "on" : "off");
-    localStorage.setItem("songloft.size", String(size));
-    localStorage.setItem("songloft.follow", follow);
-    localStorage.setItem("songloft.route", route ? "shown" : "hidden");
+    storage.setItem("songloft.click", click ? "on" : "off");
+    storage.setItem("songloft.countin", countIn ? "on" : "off");
+    storage.setItem("songloft.size", String(size));
+    storage.setItem("songloft.follow", follow);
+    storage.setItem("songloft.route", route ? "shown" : "hidden");
   }, [click, countIn, size, follow, route]);
   const [help, setHelp] = useState(false);
   const search = useRef<HTMLInputElement>(null);
@@ -158,7 +166,7 @@ export function App() {
   useEffect(() => {
     songsRef.current = songs;
   }, [songs]);
-  const [openId, setOpenId] = useState<string | null>(() => localStorage.getItem("songloft.open"));
+  const [openId, setOpenId] = useState<string | null>(() => storage.getItem("songloft.open"));
   const [filter, setFilter] = useState("");
   const [importing, setImporting] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -168,17 +176,16 @@ export function App() {
     document.querySelector<HTMLElement>(".menu-toggle")?.focus();
   };
   const [theme, setTheme] = useState<Theme>(
-    () =>
-      (localStorage.getItem("songloft.theme") as Theme | null) ?? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"),
+    () => (storage.getItem("songloft.theme") as Theme | null) ?? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"),
   );
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     barsFor(theme);
-    localStorage.setItem("songloft.theme", theme);
+    storage.setItem("songloft.theme", theme);
   }, [theme]);
   useEffect(() => {
-    if (openId) localStorage.setItem("songloft.open", openId);
+    if (openId) storage.setItem("songloft.open", openId);
   }, [openId]);
 
   // ⌘Z and ⇧⌘Z undo and redo (in a text box they're the box's own); / or ⌘K goes to the search;
@@ -559,8 +566,10 @@ export function App() {
       {said && !notice && <Toast key={said.n} n={said.n} text={said.text} onDone={() => setSaid(null)} />}
       {saveFailed && (
         <div className="save-failed" role="alert">
-          <strong>Your changes aren't saved.</strong> This browser's storage is full. Undo the last change (⌘Z), or delete songs you don't
-          need, and they'll save again. The Mac app won't have this limit.
+          <strong>Your changes aren't saved.</strong>{" "}
+          {inFiles()
+            ? "Songloft couldn't write its files (is the disk full?). Your next change tries again."
+            : "This browser's storage is full. Undo the last change (⌘Z), or delete songs you don't need, and they'll save again. The app has no such limit."}
         </div>
       )}
       {notice && <Toast key={notice.n} n={notice.n} text={notice.label} onUndo={() => undo()} onDone={clearNotice} />}

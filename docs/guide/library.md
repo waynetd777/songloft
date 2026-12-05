@@ -37,7 +37,7 @@ The list stays sorted that way until you change it. Swiping between songs on a t
 Press **More** (the three dots) on the song. Under **Share the song**:
 
 - **Copy as text:** chords over the words, ready for a message or email.
-- **Save as ChordPro file:** a `.cho` file in Downloads that OnSong and most chord apps open.
+- **Save as ChordPro file:** a `.cho` file that OnSong and most chord apps open. On the Mac you choose where; on a tablet it goes in Downloads.
 - **Share…:** the device's share sheet (Messages, Mail, AirDrop), where the browser allows.
 
 It's shared in the key you play it in, with every section written out in play order and the note at the top.
@@ -48,7 +48,7 @@ It's shared in the key you play it in, with every section written out in play or
 
 Press **Library** (the heading above your songs) to open its menu. It also has **Tidy up the songs** and, when some songs have no tempo, **Find tempos**.
 
-- **Back up the library** saves every song, set and note to one dated `.songloft` file in Downloads. Keep it somewhere safe, like iCloud Drive.
+- **Back up the library** saves every song, set and note to one dated `.songloft` file. On the Mac you choose where (Downloads to start); keep it somewhere safe, like iCloud Drive. On a tablet it goes in Downloads.
 - **Restore from a backup…** reads a `.songloft` file and, once you say yes, replaces your library and sets. **Undo** (or ⌘Z) straight after brings yours back.
 
 ## Sync with a tablet

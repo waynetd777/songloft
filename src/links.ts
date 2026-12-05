@@ -32,6 +32,8 @@ declare global {
       /** The play/pause button (player.ts): whether music is playing, and the play/pause key. */
       musicActive?(): boolean;
       mediaKey?(play: boolean): void;
+      /** A file written to the tablet's Downloads (share.ts); false when it couldn't be. */
+      saveDownload?(name: string, mime: string, text: string): boolean;
       keepAwake(on: boolean): void;
       lightBars(light: boolean): void;
       /** Sync: Macs found over Bonjour, answered through songloftFound (syncClient.ts). */

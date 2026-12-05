@@ -1,5 +1,5 @@
-// The library, kept in the browser's localStorage for the prototype. The app will keep it on the Mac
-// and sync it to tablets.
+// The library and the sets: in the app's files (storage.ts), or localStorage in the browser prototype;
+// synced between the Mac and its tablets (syncLocal.ts).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cleanUp } from "./cleanup";
 import { keyName, parseKey } from "./chords";
@@ -9,6 +9,7 @@ import { newSet, setTitle, type Setlist } from "./sets";
 import { uid, type Song } from "./song";
 import { differ, itemsOf } from "./sync";
 import { bindLibrary, changedHere } from "./syncLocal";
+import { onSaveTrouble, storage } from "./storage";
 
 const KEY = "songloft.library.v1";
 
@@ -20,12 +21,12 @@ export function fromDraft(d: Draft, source?: string): Song {
 
 function load(): Song[] {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = storage.getItem(KEY);
     if (raw) return JSON.parse(raw) as Song[];
   } catch {
     // A library that can't be read starts again from the samples; the old text is kept aside.
-    const raw = localStorage.getItem(KEY);
-    if (raw) localStorage.setItem(`${KEY}.unreadable`, raw);
+    const raw = storage.getItem(KEY);
+    if (raw) storage.setItem(`${KEY}.unreadable`, raw);
   }
   return SAMPLES.map((s) => fromDraft(parseChordPro(s), "Sample"));
 }
@@ -37,13 +38,13 @@ const OLD_SET_KEY = "songloft.set.v1";
 
 function loadSets(): { sets: Setlist[]; current: string | null } {
   try {
-    const raw = localStorage.getItem(SETS_KEY);
+    const raw = storage.getItem(SETS_KEY);
     if (raw) {
       const sets = (JSON.parse(raw) as Setlist[]).filter((x) => x && typeof x.id === "string" && Array.isArray(x.songs));
-      const current = localStorage.getItem(CURRENT_KEY);
+      const current = storage.getItem(CURRENT_KEY);
       return { sets, current: sets.some((x) => x.id === current) ? current : null };
     }
-    const old = (JSON.parse(localStorage.getItem(OLD_SET_KEY) ?? "[]") as string[]).filter((x) => typeof x === "string");
+    const old = (JSON.parse(storage.getItem(OLD_SET_KEY) ?? "[]") as string[]).filter((x) => typeof x === "string");
     if (old.length) {
       const s = newSet(undefined, old);
       return { sets: [s], current: s.id };
@@ -76,18 +77,19 @@ export function useLibrary() {
   const future = useRef<State[]>([]);
   const [notice, setNotice] = useState<{ label: string; n: number } | null>(null);
 
-  // Saving can fail when the browser's storage is full: the change is kept on screen, and saveFailed
-  // says it isn't saved, until a later change (an undo, a song deleted) fits again.
+  // Saving can fail (the browser's storage full, or the app's disk): the change is kept on screen, and
+  // saveFailed says it isn't saved, until a later save works.
   const [saveFailed, setSaveFailed] = useState(false);
+  useEffect(() => onSaveTrouble(setSaveFailed), []);
   // The state a sync put in place: not a change made here (syncLocal.ts).
   const synced = useRef<State | null>(null);
   useEffect(() => {
     if (synced.current !== state) changedHere(state);
     try {
-      localStorage.setItem(KEY, JSON.stringify(state.songs));
-      localStorage.setItem(SETS_KEY, JSON.stringify(state.sets));
-      if (state.current) localStorage.setItem(CURRENT_KEY, state.current);
-      else localStorage.removeItem(CURRENT_KEY);
+      storage.setItem(KEY, JSON.stringify(state.songs));
+      storage.setItem(SETS_KEY, JSON.stringify(state.sets));
+      if (state.current) storage.setItem(CURRENT_KEY, state.current);
+      else storage.removeItem(CURRENT_KEY);
       setSaveFailed(false);
     } catch {
       setSaveFailed(true);

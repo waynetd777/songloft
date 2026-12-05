@@ -168,26 +168,6 @@ pub fn home_network(ip: IpAddr) -> bool {
     }
 }
 
-/// Written to a file beside it, then renamed over it, so a crash leaves the old file or the new one.
-pub fn write_atomic(p: &std::path::Path, text: &str) -> Result<(), String> {
-    use std::io::Write;
-    if let Some(parent) = p.parent() {
-        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-    }
-    let tmp = p.with_extension("tmp");
-    let done = std::fs::File::create(&tmp)
-        .and_then(|mut f| {
-            f.write_all(text.as_bytes())?;
-            f.sync_all()
-        })
-        .and_then(|_| std::fs::rename(&tmp, p));
-    if let Err(e) = done {
-        let _ = std::fs::remove_file(&tmp);
-        return Err(e.to_string());
-    }
-    Ok(())
-}
-
 impl Sync {
     fn devices_path(&self) -> Option<PathBuf> {
         self.data
@@ -208,8 +188,10 @@ impl Sync {
 
     fn save_devices(&self, ds: &[Device]) {
         if let Some(p) = self.devices_path() {
-            if let Err(e) = write_atomic(&p, &serde_json::to_string_pretty(ds).unwrap_or_default())
-            {
+            if let Err(e) = crate::store::write_atomic(
+                &p,
+                &serde_json::to_string_pretty(ds).unwrap_or_default(),
+            ) {
                 eprintln!("sync: couldn't save the devices: {e}");
             }
         }
@@ -707,7 +689,7 @@ pub fn backup(app: &AppHandle, library: &serde_json::Value) -> Result<(), String
     if file.exists() {
         return Ok(());
     }
-    write_atomic(&file, &library.to_string())?;
+    crate::store::write_atomic(&file, &library.to_string())?;
     let mut old: Vec<_> = std::fs::read_dir(&dir)
         .map_err(|e| e.to_string())?
         .filter_map(|e| e.ok().map(|e| e.path()))

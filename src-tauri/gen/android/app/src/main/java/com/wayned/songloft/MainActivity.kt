@@ -2,6 +2,7 @@ package com.wayned.songloft
 
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -10,6 +11,7 @@ import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -173,6 +175,30 @@ class MainActivity : TauriActivity() {
       val code = if (play) KeyEvent.KEYCODE_MEDIA_PLAY else KeyEvent.KEYCODE_MEDIA_PAUSE
       audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
       audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+    }
+
+    // Back up and Save as ChordPro (src/share.ts): the file written to the tablet's Downloads, since the
+    // web view drops a page's downloads. Through MediaStore, which needs no permission (Android 10 on);
+    // false on older Androids or when it can't be written.
+    @JavascriptInterface
+    fun saveDownload(
+      name: String,
+      mime: String,
+      text: String,
+    ): Boolean {
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+      return try {
+        val values =
+          ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, name)
+            put(MediaStore.Downloads.MIME_TYPE, mime)
+          }
+        val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
+        contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) } ?: return false
+        true
+      } catch (e: Exception) {
+        false
+      }
     }
 
     // The screen stays on while a song plays or is full screen.

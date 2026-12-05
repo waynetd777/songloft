@@ -3,6 +3,7 @@
 //! them in the app and the dev server in the browser.
 
 mod onsong;
+mod store;
 // Sync between the Mac and the tablets: the Mac's server (sync.rs), a tablet's requests (sync_client.rs).
 #[cfg(desktop)]
 mod sync;
@@ -258,6 +259,37 @@ end run"#;
         sync::backup(&app, &library)
     }
 
+    /// Back up and Save as ChordPro: the Mac's save dialog, then the file written where it says. The
+    /// file's path, or None when the dialog was cancelled.
+    #[tauri::command(async)]
+    pub fn save_file(
+        app: AppHandle,
+        name: String,
+        text: String,
+        kind: String,
+    ) -> Result<Option<String>, String> {
+        use tauri_plugin_dialog::DialogExt;
+        let ext = std::path::Path::new(&name)
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or("txt")
+            .to_string();
+        let mut dialog = app
+            .dialog()
+            .file()
+            .set_file_name(&name)
+            .add_filter(&kind, &[ext.as_str()]);
+        if let Ok(downloads) = app.path().download_dir() {
+            dialog = dialog.set_directory(downloads);
+        }
+        let Some(chosen) = dialog.blocking_save_file() else {
+            return Ok(None);
+        };
+        let path = chosen.into_path().map_err(|e| e.to_string())?;
+        std::fs::write(&path, text).map_err(|e| e.to_string())?;
+        Ok(Some(path.display().to_string()))
+    }
+
     pub fn save(app: &AppHandle) {
         let _ = app.save_window_state(STATE_FLAGS);
     }
@@ -303,6 +335,7 @@ pub fn run() {
                 .with_state_flags(desktop::STATE_FLAGS)
                 .build(),
         );
+        builder = builder.plugin(tauri_plugin_dialog::init());
     }
     builder
         // Links out (Listen's Apple Music and YouTube) open in their own app or the browser, never in the
@@ -316,8 +349,13 @@ pub fn run() {
             web::search_songs,
             tidy::tidy_song,
             onsong::read_onsong_backup,
+            store::store_load,
+            store::store_set,
+            store::store_remove,
             sync_client::sync_pair,
             sync_client::sync_call,
+            #[cfg(desktop)]
+            desktop::save_file,
             #[cfg(desktop)]
             desktop::keep_awake,
             #[cfg(desktop)]

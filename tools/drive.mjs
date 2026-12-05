@@ -24,6 +24,8 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 await page.goto(process.env.URL ?? "http://localhost:5181/");
+// The page starts once (it reads its storage, then loads the app) before its storage is cleared.
+await page.waitForSelector(".sheet, .empty");
 await page.evaluate(() => localStorage.clear());
 await page.reload();
 await page.waitForSelector(".sheet, .empty");

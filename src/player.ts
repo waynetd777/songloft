@@ -5,13 +5,14 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { onMac } from "./links";
+import { storage } from "./storage";
 
 export type PlayerState = "playing" | "paused" | null;
 
 /** When Listen was last used, kept: Android can start the page again (after the screen sleeps, say), and
  *  the button should still be there. For six hours. */
 const LISTENED = "songloft.listened";
-const listenedLately = () => Date.now() - Number(localStorage.getItem(LISTENED) ?? 0) < 6 * 3600_000;
+const listenedLately = () => Date.now() - Number(storage.getItem(LISTENED) ?? 0) < 6 * 3600_000;
 /** Android can't tell paused from stopped, and is slow to say music stopped or started: what this button
  *  last did, and when, is believed for a few seconds, and a pause it made is kept after that. */
 let pressed: { play: boolean; at: number } | null = null;
@@ -20,7 +21,7 @@ export type Source = "apple" | "youtube";
 const FOR = "songloft.listenedFor";
 const listenedFor = (): { id: string; where: Source } | null => {
   try {
-    return JSON.parse(localStorage.getItem(FOR) ?? "null") as { id: string; where: Source } | null;
+    return JSON.parse(storage.getItem(FOR) ?? "null") as { id: string; where: Source } | null;
   } catch {
     return null;
   }
@@ -31,8 +32,8 @@ const watchers = new Set<() => void>();
 export function listenedTo(id: string, where: Source) {
   pressed = null;
   try {
-    localStorage.setItem(LISTENED, String(Date.now()));
-    localStorage.setItem(FOR, JSON.stringify({ id, where }));
+    storage.setItem(LISTENED, String(Date.now()));
+    storage.setItem(FOR, JSON.stringify({ id, where }));
   } catch {
     // Storage full: the button shows until the page starts again.
   }

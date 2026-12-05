@@ -11,7 +11,7 @@ import { appleMusicSearch, askToStartSongs, canStartSongs, onMac, openLink } fro
 import { listenedTo, usePlayer } from "./player";
 import { fullScreen, keepAwake } from "./device";
 import { below, EditableText, Menu } from "./ui";
-import { download, fileName, songAsChordPro, songAsText } from "./share";
+import { fileName, saveFile, songAsChordPro, songAsText } from "./share";
 
 type Props = {
   /** Says briefly, at the bottom, what just happened ("Copied"). */
@@ -119,8 +119,10 @@ export function SongScreen({
       () => say("It couldn't be copied"),
     );
   const saveChordPro = () => {
-    download(`${fileName(song.title)}.cho`, songAsChordPro(song), "text/plain");
-    say("Saved as ChordPro, in your Downloads");
+    saveFile(`${fileName(song.title)}.cho`, songAsChordPro(song), "text/plain", "ChordPro").then(
+      (where) => where && say(`Saved as ChordPro, in ${where}`),
+      (e: unknown) => say(`It couldn't be saved: ${e instanceof Error ? e.message : String(e)}`),
+    );
   };
   const shareFile = () => navigator.share({ title: song.title, files: [chordProFile()] }).catch(() => null);
   const [listen, setListen] = useState<{ x: number; y: number } | null>(null);

@@ -3,6 +3,7 @@
 import type { Setlist } from "./sets";
 import type { Song } from "./song";
 import { forget, itemsOf, removedKeys, stamp, vanished, type Ledger } from "./sync";
+import { storage } from "./storage";
 
 export type Library = { songs: Song[]; sets: Setlist[] };
 
@@ -12,7 +13,7 @@ const LEDGER = "songloft.sync.ledger";
  *  (then nothing syncs, rather than start afresh over it). */
 function readLedger(): Ledger | null | undefined {
   try {
-    const text = localStorage.getItem(LEDGER);
+    const text = storage.getItem(LEDGER);
     if (text === null) return undefined;
     const l = JSON.parse(text) as unknown;
     return l && typeof l === "object" && !Array.isArray(l) ? (l as Ledger) : null;
@@ -30,7 +31,7 @@ let seen: Record<string, unknown> | null = null;
 
 function saveLedger() {
   try {
-    if (ledger) localStorage.setItem(LEDGER, JSON.stringify(ledger));
+    if (ledger) storage.setItem(LEDGER, JSON.stringify(ledger));
   } catch {
     // Storage full: the library's own warning says so; the ledger is saved with the next change.
   }

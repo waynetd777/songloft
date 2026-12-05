@@ -2,7 +2,7 @@
 
 A songbook for lyrics and chord charts: Mac first, tablets synced from it. Product facts are in `PRODUCT.md`; the song screen's design direction is in `.impeccable/surfaces/src-songscreen-tsx.md` (Midnight Line: Graphite dark, Porcelain light).
 
-This is the browser prototype stage. `docs/prototype.md` lists what the Tauri app will replace; keep it current when adding anything prototype-only.
+The app (Tauri: Mac and Android) is the product. The browser prototype (`make dev`) stays for quick UI work; `docs/prototype.md` lists what the app does differently from it (storage, saving files, full screen). Keep it current when adding anything browser-only.
 
 `docs/next.md` says where things stand and what's next; read it first in a new session, and update it when an item is done or the plan changes.
 

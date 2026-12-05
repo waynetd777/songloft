@@ -4,6 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { KIND_NAMES, addSection, deleteSection, duplicateSection, shortLabel, type Section, type SectionKind, type Song } from "./song";
 import { Menu, type MenuItem } from "./ui";
+import { storage } from "./storage";
 
 export const KIND_COLOUR: Record<SectionKind, string> = {
   verse: "var(--verse)",
@@ -100,10 +101,10 @@ export function RouteMap({
 }: Props) {
   const [naming, setNaming] = useState<{ x: number; y: number; at: number | null } | null>(null);
   // A line under the map says the stops drag, until the first time one has been dragged.
-  const [hint, setHint] = useState(() => localStorage.getItem(HINT_KEY) !== "done");
+  const [hint, setHint] = useState(() => storage.getItem(HINT_KEY) !== "done");
   const learnt = () => {
     if (!hint) return;
-    localStorage.setItem(HINT_KEY, "done");
+    storage.setItem(HINT_KEY, "done");
     setHint(false);
   };
   const box = useRef<HTMLDivElement>(null);
