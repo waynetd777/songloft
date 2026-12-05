@@ -2828,24 +2828,15 @@ textarea.note-words:focus-visible {
     width: 17px;
     height: 17px;
   }
+  /* the toolbar wraps to a second row rather than scrolling, so no button slides under another;
+     smaller than the tablet's 44px, so it takes two rows and not three */
   .sheet-tools {
-    padding: 8px 0 0 16px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .sheet-tools::-webkit-scrollbar {
-    display: none;
-  }
-  .sheet-tools > * {
-    flex: none;
-  }
-  /* smaller than the tablet's 44px, so more of the toolbar fits before it scrolls */
-  .sheet-tools {
-    column-gap: 8px;
+    padding: 8px 16px 0;
+    column-gap: 12px;
+    row-gap: 8px;
   }
   .sheet-tools .tool-group {
-    gap: 4px;
+    gap: 8px;
   }
   .sheet-tools .btn,
   .sheet-tools .segmented {
@@ -2858,12 +2849,6 @@ textarea.note-words:focus-visible {
   }
   .sheet-tools .btn:has(.tool-label) {
     min-width: 36px;
-  }
-  .sheet-tools > .tool-group:last-of-type {
-    position: sticky;
-    right: 0;
-    padding: 0 16px 0 12px;
-    background: linear-gradient(to right, transparent, var(--ground) 12px);
   }
   /* playing: the title, smaller, on its own row, and under it the key, Stop and the beat */
   body.stage .song-head {
