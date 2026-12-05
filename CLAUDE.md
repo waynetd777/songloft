@@ -10,7 +10,7 @@ This is the browser prototype stage. `docs/prototype.md` lists what the Tauri ap
 
 - `make dev`: the prototype at http://localhost:5181 (the dev server also runs the fetch proxy in `server/proxy.ts`).
 - `make app-dev`: the Mac app on the dev server. `make app`: build `Songloft.app`; `make install-app` puts it in /Applications. `make android-tablet`: build and install on every Android device connected to adb (the tablet, a phone) (`make android-init` made `src-tauri/gen/android` once).
-- `make check`: TypeScript and the unit tests (`tests/`, Vitest). `make lint`: rustfmt, clippy, Prettier and ESLint, no warnings allowed. Run both before committing.
+- `make check`: TypeScript and the unit tests (`tests/`, Vitest). `make lint`: rustfmt, clippy, ktlint (the Android Kotlin), Prettier and ESLint, no warnings allowed. The pre-commit hook (`.githooks/pre-commit.local`) runs `make lint`; run `make check` too before committing.
 
 ## Seeing the app
 

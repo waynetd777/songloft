@@ -35,15 +35,18 @@ class MainActivity : TauriActivity() {
     webView.settings.builtInZoomControls = false
     webView.settings.displayZoomControls = false
     webView.addJavascriptInterface(Bridge(), "SongloftAndroid")
-    onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-      override fun handleOnBackPressed() {
-        // songloftBack (src/android.ts) closes the drawer, a menu, a dialog or full screen, and says
-        // whether it did; with nothing open, Back leaves the app as usual.
-        webView.evaluateJavascript("window.songloftBack ? window.songloftBack() : false") { done ->
-          if (done != "true") moveTaskToBack(true)
+    onBackPressedDispatcher.addCallback(
+      this,
+      object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+          // songloftBack (src/android.ts) closes the drawer, a menu, a dialog or full screen, and says
+          // whether it did; with nothing open, Back leaves the app as usual.
+          webView.evaluateJavascript("window.songloftBack ? window.songloftBack() : false") { done ->
+            if (done != "true") moveTaskToBack(true)
+          }
         }
-      }
-    })
+      },
+    )
   }
 
   // What the page asks of Android (src/android.ts, src/links.ts).
@@ -51,11 +54,15 @@ class MainActivity : TauriActivity() {
     // Apple Music's app ignores the term in a music.apple.com search link, but takes a media search
     // and opens its best match. Returns false when no app takes it, so the page opens the link instead.
     @JavascriptInterface
-    fun mediaSearch(pkg: String, query: String): Boolean {
-      val intent = Intent(MediaStore.INTENT_ACTION_MEDIA_SEARCH)
-        .setPackage(pkg)
-        .putExtra("query", query)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    fun mediaSearch(
+      pkg: String,
+      query: String,
+    ): Boolean {
+      val intent =
+        Intent(MediaStore.INTENT_ACTION_MEDIA_SEARCH)
+          .setPackage(pkg)
+          .putExtra("query", query)
+          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       // started, not looked up first: Android hides other apps from a lookup unless the manifest names them
       return try {
         startActivity(intent)
@@ -69,8 +76,11 @@ class MainActivity : TauriActivity() {
     @JavascriptInterface
     fun keepAwake(on: Boolean) {
       runOnUiThread {
-        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (on) {
+          window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+          window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
       }
     }
 

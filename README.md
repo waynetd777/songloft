@@ -42,7 +42,7 @@ The Mac app and Android builds need Rust and the Tauri prerequisites; Android al
 | `make install-app` | Build and replace `/Applications/Songloft.app` |
 | `make android-tablet` | Build and install on every Android device on `adb` (`DEVICE=<serial>` for one) |
 | `make check` | TypeScript and the unit tests |
-| `make lint` | rustfmt, clippy, Prettier and ESLint, no warnings |
+| `make lint` | rustfmt, clippy, ktlint, Prettier and ESLint, no warnings; runs on every commit |
 
 ## Project layout
 

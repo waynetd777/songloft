@@ -24,4 +24,4 @@ Set lists were settled on 2026-12-04: named, dated sets; one in use shows in the
 - Impeccable's finish reviewer can't take screenshots. Capture them for it into `.impeccable/review/`, which git ignores.
 - In driver scripts, prefer CSS selectors to `text=`: `text=Add a song` also matches the empty set's hint.
 - Overpass draws `·` with no width. `styles.css` takes that one character from the system font, so separators in any text are fine.
-- Run `make check` and `make lint` before committing. The repo commits straight to `main` (no CI, no pull requests).
+- Run `make check` before committing; the pre-commit hook runs `make lint`. The repo commits straight to `main` (no CI, no pull requests).

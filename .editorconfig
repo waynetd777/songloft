@@ -1,0 +1,4 @@
+# ktlint (make lint) reads its style from here; other languages have their own formatters.
+[*.{kt,kts}]
+ktlint_code_style = android_studio
+max_line_length = 120

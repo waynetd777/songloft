@@ -18,6 +18,9 @@ RELEASE_RUSTFLAGS += -Clink-arg=-fuse-ld=lld -Clink-arg=-B$(LLD_DIR)
 RELEASE_ENV := SDKROOT=$(lastword $(OLD_SDK))
 endif
 
+# The Android Kotlin ktlint checks (style in .editorconfig); generated/ is Tauri's, rewritten every build.
+KOTLIN := "src-tauri/gen/android/**/*.kt" "src-tauri/gen/android/**/*.kts" "!src-tauri/gen/android/**/generated/**"
+
 ANDROID_BUILD_TOOLS = $(lastword $(wildcard $(ANDROID_HOME)/build-tools/*))
 ANDROID_RELEASE_APK = src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
 
@@ -65,15 +68,18 @@ check:
 
 test: check
 
-## rustfmt and clippy, Prettier and ESLint. Fails on any warning.
+## rustfmt and clippy, ktlint, Prettier and ESLint. Fails on any warning. The pre-commit hook runs it.
 lint:
 	cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings
+	@command -v ktlint >/dev/null || { echo "ktlint is needed for the Android Kotlin: brew install ktlint"; exit 1; }
+	ktlint $(KOTLIN)
 	npx prettier --check .
 	npx eslint . --max-warnings 0
 
-## Format everything Prettier covers.
+## Format everything Prettier and ktlint cover.
 fmt:
 	npx prettier --write .
+	ktlint -F $(KOTLIN)
 
 ## List the targets.
 help:

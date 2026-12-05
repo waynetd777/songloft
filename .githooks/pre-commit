@@ -1,4 +1,9 @@
 #!/bin/sh
+# sift: runs .githooks/pre-commit.local first, then sift's own check.
+# Edit that file, not this one: `sift install` rewrites this one.
+own=$(dirname "$0")/pre-commit.local
+[ -x "$own" ] && { "$own" "$@" || exit $?; }
+
 # sift: advisory sift lint on staged sift-directory files. Only W15, W16 and W19
 # block a commit — a secret, a path outside the repo, or a tracked local/ file.
 # W19 runs on every commit: one that only edits .gitignore can expose local/.

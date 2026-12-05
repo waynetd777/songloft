@@ -1,23 +1,22 @@
 plugins {
-    `kotlin-dsl`
+  `kotlin-dsl`
 }
 
 gradlePlugin {
-    plugins {
-        create("pluginsForCoolKids") {
-            id = "rust"
-            implementationClass = "RustPlugin"
-        }
+  plugins {
+    create("pluginsForCoolKids") {
+      id = "rust"
+      implementationClass = "RustPlugin"
     }
+  }
 }
 
 repositories {
-    google()
-    mavenCentral()
+  google()
+  mavenCentral()
 }
 
 dependencies {
-    compileOnly(gradleApi())
-    implementation("com.android.tools.build:gradle:9.5.2")
+  compileOnly(gradleApi())
+  implementation("com.android.tools.build:gradle:9.5.2")
 }
-
