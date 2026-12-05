@@ -246,6 +246,58 @@ textarea {
 .mac .song-head {
   cursor: default;
 }
+/* The Windows app has no title bar either: its own window buttons (WindowControls.tsx) sit at the top
+   right, in a strip the main pane and the help tray keep clear. Not on the stage, which is full screen. */
+.win .main,
+.win .help-tray {
+  --safe-top: 32px;
+}
+.win body.stage .main {
+  --safe-top: 0px;
+}
+.win .top-actions.empty-actions {
+  top: 52px;
+}
+.winctl {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+}
+body.stage .winctl {
+  display: none;
+}
+.winctl button {
+  width: 46px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mute);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  cursor: default;
+}
+/* .hover: the pointer is on the snap-layout window over maximise (src-tauri/src/snap_win.rs). */
+.winctl button:hover,
+.winctl button.hover {
+  background: var(--raised);
+  color: var(--text);
+}
+.winctl button:active {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+.winctl button.close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+.winctl button.close:active {
+  background: rgb(196 43 28 / 85%);
+  color: #fff;
+}
 .clearable {
   position: relative;
   display: flex;

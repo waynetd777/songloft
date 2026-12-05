@@ -8,6 +8,8 @@
 mod onsong;
 #[cfg(windows)]
 mod single_instance_win;
+#[cfg(windows)]
+mod snap_win;
 mod store;
 // Sync between the Mac and the tablets: the Mac's server (sync.rs), a tablet's requests (sync_client.rs).
 #[cfg(desktop)]
@@ -323,6 +325,15 @@ end run"#;
         let _ = app.save_window_state(STATE_FLAGS);
     }
 
+    /// Where the page's maximise button is (x, y, width, height in physical pixels of the window's
+    /// client area), so Windows 11 offers its snap layouts over it (snap_win.rs); `None` when it
+    /// isn't shown (src/WindowControls.tsx).
+    #[cfg(windows)]
+    #[tauri::command]
+    pub fn window_max_button(window: tauri::WebviewWindow, rect: Option<(i32, i32, i32, i32)>) {
+        crate::snap_win::set_max_button(&window, rect);
+    }
+
     /// Before an update installs (src/Update.tsx): on Windows the installer ends the app without
     /// the usual goodbye, so the window's place is kept now.
     #[tauri::command]
@@ -358,6 +369,13 @@ end run"#;
         let Some(w) = app.get_webview_window("main") else {
             return;
         };
+        // No native title bar on Windows either: src/WindowControls.tsx draws the window's buttons
+        // and the headers drag it. Tao keeps the resize borders and snapping.
+        #[cfg(windows)]
+        {
+            let _ = w.set_decorations(false);
+            let _ = w.set_shadow(true);
+        }
         // The window-state plugin puts the saved size back after this, so it's checked on resizes too.
         fit_on_screen(&w);
         let w_fit = w.clone();
@@ -478,6 +496,8 @@ pub fn run() {
             desktop::daily_backup,
             #[cfg(desktop)]
             desktop::before_update,
+            #[cfg(windows)]
+            desktop::window_max_button,
         ])
         .setup(|_app| {
             #[cfg(desktop)]

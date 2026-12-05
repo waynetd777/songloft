@@ -54,15 +54,20 @@ export function fullScreen(on: boolean) {
   } else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
 }
 
-// The Mac app has no title bar: the traffic lights sit over the rail, and the empty parts of the
-// headers move the window as a title bar would (a double click zooms it).
+// The Mac and Windows apps have no title bar: the Mac's traffic lights sit over the rail, Windows'
+// buttons are the page's own (WindowControls.tsx), and the empty parts of the headers move the
+// window as a title bar would (a double click zooms it). On Windows the strip above the song, kept
+// clear for those buttons, moves it too.
 const DRAG =
   ".rail-top, .brand, .song-head, .title-block, .title-block > div, .song-head h1, .song-head .by, .song-head .by > span, .song-head .controls";
-if (onMac()) {
-  document.documentElement.classList.add("mac");
+if (onMac() || onWindows()) {
+  document.documentElement.classList.add(onMac() ? "mac" : "win");
+  const drag = onMac() ? DRAG : `${DRAG}, .main, .help-tray, .help-head`;
   window.addEventListener("mousedown", (e) => {
     const t = e.target as Element;
-    if (e.button !== 0 || !t.matches?.(DRAG) || t.closest("[contenteditable=plaintext-only], [contenteditable=true]")) return;
+    if (e.button !== 0 || !t.matches?.(drag) || t.closest("[contenteditable=plaintext-only], [contenteditable=true]")) return;
+    // On Windows only the top of the main pane and the help tray is the title strip.
+    if (!onMac() && t.matches(".main, .help-tray") && e.clientY > 32) return;
     e.preventDefault();
     const w = getCurrentWindow();
     void (e.detail === 2 ? w.toggleMaximize() : w.startDragging()).catch(() => {});

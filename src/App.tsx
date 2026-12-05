@@ -20,6 +20,7 @@ import type { Follow } from "./Sheet";
 import { canTidy, onDesktop, shortcut } from "./links";
 import { SyncButton, SyncDialog, TabletsDialog } from "./SyncDialog";
 import { UpdateDialog } from "./Update";
+import { WindowControls } from "./WindowControls";
 import { inFiles, storage } from "./storage";
 
 type Theme = "dark" | "light";
@@ -574,6 +575,7 @@ export function App() {
       {syncing && (onDesktop() ? <TabletsDialog onClose={() => setSyncing(false)} /> : <SyncDialog onClose={() => setSyncing(false)} />)}
       {help && <HelpTray onClose={() => setHelp(false)} />}
       <UpdateDialog />
+      <WindowControls />
       {said && !notice && <Toast key={said.n} n={said.n} text={said.text} onDone={() => setSaid(null)} />}
       {saveFailed && (
         <div className="save-failed" role="alert">
