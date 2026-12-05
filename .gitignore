@@ -18,3 +18,4 @@ src-tauri/gen/android/local.properties
 # sift: derived state and private notes
 _sift/.cache/
 _sift/local/
+__pycache__/
