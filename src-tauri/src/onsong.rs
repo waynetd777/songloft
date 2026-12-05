@@ -393,7 +393,7 @@ pub fn read_backup(path: &Path, tmp: &Path) -> Result<Backup, String> {
         .map_err(|_| "That isn't an OnSong backup: it can't be opened as a ZIP.".to_string())?;
     let work = tempfile::tempdir_in(tmp).map_err(|e| e.to_string())?;
     let base = |name: &str| name.rsplit('/').next().unwrap_or(name).to_string();
-    let names: Vec<String> = zip.file_names().map(String::from).collect();
+    let names: Vec<String> = zip.file_names().flatten().map(String::from).collect();
 
     let mut db: Option<Database> = None;
     if let Some(name) = names
@@ -497,6 +497,23 @@ pub async fn read_onsong_backup(app: AppHandle, request: Request<'_>) -> Result<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A backup with no database: each song file in the ZIP is a song.
+    #[test]
+    fn reads_song_files_from_a_zip() {
+        use zip::write::SimpleFileOptions;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("backup.backup");
+        let mut w = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+        w.start_file("Songs/Amazing Grace.onsong", SimpleFileOptions::default())
+            .unwrap();
+        w.write_all(b"Amazing Grace\nJohn Newton\n\nVerse 1:\n[G]Amazing grace, how [C]sweet the [G]sound\n")
+            .unwrap();
+        w.finish().unwrap();
+        let backup = read_backup(&path, dir.path()).unwrap();
+        assert_eq!(backup.songs.len(), 1);
+        assert!(read_backup(&dir.path().join("missing"), dir.path()).is_err());
+    }
 
     #[test]
     fn dates() {
