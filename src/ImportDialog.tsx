@@ -36,6 +36,8 @@ const TABS: [Tab, string][] = [
   ["paste", "Paste"],
   ["blank", "Type it in"],
 ];
+/** A phone has room for only a short hint in a search box. */
+const phone = matchMedia("(max-width: 600px)").matches;
 const KIND_NAME = { chords: "Chords", tab: "Tab", page: "Page" } as const;
 const MAX_PAGE_TEXT = 15_000;
 const MAX_FILE = 2_000_000;
@@ -309,7 +311,7 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
       <div className="dialog-body">
         {!draft && !backup && tab === "find" && (
           <>
-            {searchForm(() => void findSongs(), "Song title, and the artist if you know it")}
+            {searchForm(() => void findSongs(), phone ? "Title, and the artist" : "Song title, and the artist if you know it")}
             {!songHits && <p className="note">Finds chord sheets on Ultimate Guitar and other chord sites. Pick one to read it in.</p>}
             {songHits && (
               <div className="results">
@@ -338,7 +340,7 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
                 autoFocus
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://… a page with the song's chords"
+                placeholder={phone ? "https://…" : "https://… a page with the song's chords"}
                 aria-label="Link"
               />
               <button className="btn" disabled={!!busy || !url.trim()}>
@@ -350,7 +352,7 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
         )}
         {!draft && !backup && tab === "lyrics" && (
           <>
-            {searchForm(() => void findLyrics(), "Song title, and the artist if you know it")}
+            {searchForm(() => void findLyrics(), phone ? "Title, and the artist" : "Song title, and the artist if you know it")}
             <p className="note">Words only, from a free lyrics library. Add the chords on the song screen.</p>
             {lyricHits && (
               <div className="results">

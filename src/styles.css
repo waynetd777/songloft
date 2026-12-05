@@ -2896,3 +2896,52 @@ textarea.note-words:focus-visible {
     margin: 6px 16px 0;
   }
 }
+
+/* a phone: Add a song fills the screen, its tabs keep to one line that scrolls sideways, and tidying
+   (the Mac's) isn't offered at all */
+@media (max-width: 600px) {
+  .dialog {
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+  .dialog.import {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+    box-sizing: border-box;
+  }
+  .dialog-head {
+    padding: 14px 16px 0;
+  }
+  .tabs {
+    gap: 0;
+    padding: 6px 6px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tabs button {
+    flex: none;
+    white-space: nowrap;
+    padding: 10px 10px;
+  }
+  .dialog-body {
+    padding: 14px 16px;
+  }
+  .dialog-foot {
+    padding: 12px 16px 14px;
+  }
+  .field {
+    gap: 8px;
+  }
+  .dialog.import .check.off {
+    display: none;
+  }
+}
