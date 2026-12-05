@@ -12,6 +12,7 @@ import { fromDraft } from "./store";
 import { uid, type Song } from "./song";
 import type { Setlist } from "./sets";
 import { Dialog, SearchInput } from "./ui";
+import { accepts } from "./device";
 
 type Tab = "find" | "link" | "lyrics" | "file" | "paste" | "blank";
 type Tempo = Awaited<ReturnType<typeof lookUpTempo>>;
@@ -385,7 +386,7 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
           >
             <input
               type="file"
-              accept=".cho,.chopro,.chordpro,.crd,.pro,.onsong,.txt,.backup,.zip,text/plain"
+              accept={accepts(".cho,.chopro,.chordpro,.crd,.pro,.onsong,.txt,.backup,.zip,text/plain")}
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) void fromFile(f);

@@ -52,3 +52,9 @@ if (onMac()) {
     void (e.detail === 2 ? w.toggleMaximize() : w.startDragging()).catch(() => {});
   });
 }
+
+/** A file input's accept list, except on Android: its picker filters by MIME type and knows none of
+ *  .songloft, .onsong, .backup or .cho, so it greys those files out. The file is checked once read. */
+export function accepts(list: string): string | undefined {
+  return window.SongloftAndroid || /Android/i.test(navigator.userAgent) ? undefined : list;
+}
