@@ -15,6 +15,21 @@
         "value": "sf mono",
         "createdAt": "2026-12-04T16:33:01.217Z",
         "reason": "DESIGN.md Typography: monospace only in the paste box"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "overpass splash",
+        "createdAt": "2026-12-05T23:23:22.926Z",
+        "reason": "agent: the splash's own subset of Overpass (the DESIGN.md typeface), named apart so it loads before the app's fonts"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-05T23:23:23.000Z",
+        "reason": "agent: Porcelain, the light theme DESIGN.md documents (porcelain-ground #f4f1ea)"
       }
     ]
   }
