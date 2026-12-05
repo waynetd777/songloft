@@ -10,6 +10,7 @@ import { uid, type Song } from "./song";
 import { differ, itemsOf } from "./sync";
 import { bindLibrary, changedHere } from "./syncLocal";
 import { onSaveTrouble, storage } from "./storage";
+import { dailyBackup } from "./share";
 
 const KEY = "songloft.library.v1";
 
@@ -81,6 +82,17 @@ export function useLibrary() {
   // saveFailed says it isn't saved, until a later save works.
   const [saveFailed, setSaveFailed] = useState(false);
   useEffect(() => onSaveTrouble(setSaveFailed), []);
+  // On the Mac, the day's backup: when the app opens, and on the hour after (it stays open overnight);
+  // a day that has one already is left alone. A failure isn't shown: Back up still works by hand.
+  useEffect(() => {
+    const backUp = () => {
+      const s = ref.current;
+      dailyBackup(s.songs, s.sets, s.current).catch((e: unknown) => console.error("daily backup", e));
+    };
+    backUp();
+    const hourly = window.setInterval(backUp, 3600_000);
+    return () => window.clearInterval(hourly);
+  }, []);
   // The state a sync put in place: not a change made here (syncLocal.ts).
   const synced = useRef<State | null>(null);
   useEffect(() => {

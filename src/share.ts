@@ -102,6 +102,13 @@ export function makeBackup(songs: Song[], sets: Setlist[], current: string | nul
   return { songloft: 1, saved: now.toISOString(), songs, sets, current };
 }
 
+/** The Mac's daily backup (sync.rs `daily_backup`): a `.songloft` file in the app's data folder, written
+ *  once a day, when the app is open that day and before a sync changes the library. Elsewhere, nothing. */
+export async function dailyBackup(songs: Song[], sets: Setlist[], current: string | null): Promise<void> {
+  if (!onMac()) return;
+  await invoke("daily_backup", { text: JSON.stringify(makeBackup(songs, sets, current)) });
+}
+
 /** A backup read back, checked enough that a wrong file can't break the library. Throws, in words, if it isn't one. */
 export function readBackup(text: string): Backup {
   let b: Partial<Backup>;

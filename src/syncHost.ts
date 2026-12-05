@@ -5,6 +5,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { checkPayload, clamp, differ, hostMerge, itemsOf, libraryFrom, type Payload } from "./sync";
 import { library, noted, settled } from "./syncLocal";
+import { dailyBackup } from "./share";
 
 /** Answers tablets' syncs for as long as the app runs (main.tsx starts it on the Mac). */
 export function hostSync() {
@@ -38,7 +39,7 @@ export function hostSync() {
     if (received) {
       // A copy of the library first, once a day: if it can't be made, nothing changes.
       try {
-        await invoke("sync_backup", { library: { songs: cur.songs, sets: cur.sets } });
+        await dailyBackup(cur.songs, cur.sets, null);
       } catch (e) {
         return fail(rid, `The Mac couldn't back up its library before syncing: ${String(e)}`, true);
       }

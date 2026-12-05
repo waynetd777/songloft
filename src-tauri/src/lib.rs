@@ -253,10 +253,10 @@ end run"#;
         s.reply(rid, merged);
     }
 
-    /// A copy of the library before a sync changes it, once a day (sync.rs `backup`).
+    /// The day's backup, if there isn't one yet (sync.rs `daily_backup`): `text` is a `.songloft` file.
     #[tauri::command(async)]
-    pub fn sync_backup(app: AppHandle, library: serde_json::Value) -> Result<(), String> {
-        sync::backup(&app, &library)
+    pub fn daily_backup(app: AppHandle, text: String) -> Result<(), String> {
+        sync::daily_backup(&app, &text)
     }
 
     /// Back up and Save as ChordPro: the Mac's save dialog, then the file written where it says. The
@@ -377,7 +377,7 @@ pub fn run() {
             #[cfg(desktop)]
             desktop::sync_reply,
             #[cfg(desktop)]
-            desktop::sync_backup,
+            desktop::daily_backup,
         ])
         .setup(|_app| {
             #[cfg(desktop)]

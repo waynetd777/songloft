@@ -670,9 +670,10 @@ fn sync_one(
     Ok(merged)
 }
 
-/// A copy of the library, kept in the app's data folder (backups/) once a day before a sync changes
-/// it: the last 14 days' are kept. Debug builds use backups-debug.
-pub fn backup(app: &AppHandle, library: &serde_json::Value) -> Result<(), String> {
+/// The Mac's daily backup: a `.songloft` file (Back up's own, so Restore reads it) in the app's data
+/// folder, `backups/Songloft <day>.songloft`, written once a day: when the app is open that day, and
+/// before a sync changes the library. The last 14 are kept. Debug builds use backups-debug.
+pub fn daily_backup(app: &AppHandle, text: &str) -> Result<(), String> {
     let dir = app
         .path()
         .app_data_dir()
@@ -685,18 +686,18 @@ pub fn backup(app: &AppHandle, library: &serde_json::Value) -> Result<(), String
             "backups"
         });
     let day = chrono::Local::now().format("%Y-%m-%d").to_string();
-    let file = dir.join(format!("library-{day}.json"));
+    let file = dir.join(format!("Songloft {day}.songloft"));
     if file.exists() {
         return Ok(());
     }
-    crate::store::write_atomic(&file, &library.to_string())?;
+    crate::store::write_atomic(&file, text)?;
     let mut old: Vec<_> = std::fs::read_dir(&dir)
         .map_err(|e| e.to_string())?
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| {
             p.file_name()
                 .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with("library-") && n.ends_with(".json"))
+                .is_some_and(|n| n.starts_with("Songloft ") && n.ends_with(".songloft"))
         })
         .collect();
     old.sort();

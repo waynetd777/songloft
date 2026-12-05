@@ -50,6 +50,7 @@ Press **Library** (the heading above your songs) to open its menu. It also has *
 
 - **Back up the library** saves every song, set and note to one dated `.songloft` file. On the Mac you choose where (Downloads to start); keep it somewhere safe, like iCloud Drive. On a tablet it goes in Downloads.
 - **Restore from a backup…** reads a `.songloft` file and, once you say yes, replaces your library and sets. **Undo** (or ⌘Z) straight after brings yours back.
+- **Daily backups, on the Mac:** the Mac app also saves a backup by itself once a day, the first time it's open that day (and before a sync changes anything). The last 14 days are kept, in `~/Library/Application Support/com.wayned.songloft/backups/`. To use one, choose **Restore from a backup…**, press ⌘⇧G in the dialog and paste that folder.
 
 ## Sync with a tablet
 
