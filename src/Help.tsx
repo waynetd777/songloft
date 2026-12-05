@@ -15,7 +15,7 @@ import { SearchInput } from "./ui";
 type Section = { title: string; body: string[] };
 
 /** The guide's ## sections, each with its lines. What only the docs on GitHub need is left out: the
- *  contents between the toc comments, screenshots, tables and the link back to the docs. */
+ *  contents between the toc comments, screenshots, tables (markdown or HTML) and the link back to the docs. */
 function sections(md: string): Section[] {
   const out: Section[] = [];
   let toc = false;
@@ -25,7 +25,15 @@ function sections(md: string): Section[] {
       toc = line === "<!-- toc -->";
       continue;
     }
-    if (toc || line.startsWith("# ") || line.startsWith("![") || line.startsWith("|") || /^\[.*\]\(.*\)$/.test(line)) continue;
+    if (
+      toc ||
+      line.startsWith("# ") ||
+      line.startsWith("![") ||
+      line.startsWith("|") ||
+      line.startsWith("<") ||
+      /^\[.*\]\(.*\)$/.test(line)
+    )
+      continue;
     if (line.startsWith("## ")) out.push({ title: line.slice(3), body: [] });
     else if (out.length) out[out.length - 1].body.push(line);
   }

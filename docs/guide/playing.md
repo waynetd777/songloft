@@ -36,9 +36,13 @@ Press **Play** (or Space) to play from the chosen section. It goes full screen w
 
 ## On a phone or tablet
 
-| Tablet | Phone |
-| --- | --- |
-| ![On a tablet](../images/tablet.png) | ![On a phone](../images/phone.png) |
+<table>
+<tr><th>Tablet</th><th>Phone</th></tr>
+<tr>
+<td valign="top"><img src="../images/tablet.png" alt="On a tablet"></td>
+<td valign="top"><img src="../images/phone.png" alt="On a phone"></td>
+</tr>
+</table>
 
 - The screen stays on while a song plays, waits or is full screen.
 - On a phone the header keeps the key, tempo, **Play** and full screen (the square). Route, word size and Listen are under **⋯**.
