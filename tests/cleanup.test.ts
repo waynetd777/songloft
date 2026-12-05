@@ -115,3 +115,52 @@ test("a cue section played twice is replaced both times, and a second clean chan
   expect(once.sections.map((x) => x.id)).toEqual(["v", "c"]);
   expect(cleanUp(once).changes).toEqual([]);
 });
+
+describe("sheets imported badly", () => {
+  const words = (s: Song) => s.sections.flatMap((x) => x.lines.map((l) => l.text));
+
+  test("a chord line kept as words goes over the line under it", () => {
+    const { song: s } = cleanUp(song([sec("a", "Verse 1", "G          C        G", "Amazing grace how sweet the sound")]));
+    expect(s.sections[0].lines).toHaveLength(1);
+    expect(s.sections[0].lines[0].chords.map((c) => [c.at, c.chord])).toEqual([
+      [0, "G"],
+      [11, "C"],
+      [20, "G"],
+    ]);
+  });
+
+  test("a heading on a section's first line names it, written out", () => {
+    const { song: s } = cleanUp(
+      song([sec("a", "Verse 1", "Amazing grace how sweet the sound"), sec("b", "Verse 2", "PC:", "That saved a wretch like me")]),
+    );
+    expect(labels(s)).toEqual(["Verse 1", "Pre-chorus"]);
+    expect(words(s)).toEqual(["Amazing grace how sweet the sound", "That saved a wretch like me"]);
+  });
+
+  test("leftover sheet lines go: a key, who wrote the chords", () => {
+    const { song: s } = cleanUp(song([sec("a", "Verse 1", "Key G", "Chords by someone", "Amazing grace how sweet the sound")]));
+    expect(words(s)).toEqual(["Amazing grace how sweet the sound"]);
+  });
+
+  test("a run of one-line verses becomes verses of four lines", () => {
+    const lines = [
+      "Amazing grace how sweet the sound",
+      "That saved a wretch like me",
+      "I once was lost but now am found",
+      "Was blind but now I see",
+    ];
+    const { song: s } = cleanUp(song(lines.map((l, i) => sec(`v${i}`, `Verse ${i + 1}`, l))));
+    expect(labels(s)).toEqual(["Verse 1"]);
+    expect(words(s)).toEqual(lines);
+  });
+
+  test("AM is Am when the sheet writes no minor chord with a small m", () => {
+    const v = sec("a", "Verse 1", "Amazing grace how sweet the sound");
+    v.lines[0].chords = [
+      { id: "c1", at: 0, chord: "AM" },
+      { id: "c2", at: 8, chord: "G" },
+    ];
+    const { song: s } = cleanUp(song([v]));
+    expect(s.sections[0].lines[0].chords.map((c) => c.chord)).toEqual(["Am", "G"]);
+  });
+});

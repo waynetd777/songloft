@@ -217,6 +217,46 @@ fn norm(s: &str) -> String {
     NOT_WORD.replace_all(&s, " ").trim().to_string()
 }
 
+/// Whether `theirs` is the artist `given` names: the same, one within the other ("Hillsong United" in
+/// "Hillsong UNITED, Chris Davenport & Joel Houston"), or the same but for a slip of the typing
+/// ("Leeldand" for Leeland). No artist given matches any.
+pub fn same_artist(given: &str, theirs: &str) -> bool {
+    let squash = |s: &str| norm(s).replace(' ', "");
+    let (by, a) = (squash(given), squash(theirs));
+    if by.is_empty() {
+        return true;
+    }
+    if a.is_empty() {
+        return false;
+    }
+    if a.contains(&by) || by.contains(&a) {
+        return true;
+    }
+    let slips = (by.chars().count() / 6).max(1);
+    let head: String = a.chars().take(by.chars().count()).collect();
+    distance(&by, &a) <= slips || distance(&by, &head) <= slips
+}
+
+/// Edit distance: the letters added, dropped or changed to make one word the other.
+fn distance(a: &str, b: &str) -> usize {
+    let b: Vec<char> = b.chars().collect();
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+    for (i, ca) in a.chars().enumerate() {
+        let mut prev = row[0];
+        row[0] = i + 1;
+        for j in 0..b.len() {
+            let cur = row[j + 1];
+            row[j + 1] = if ca == b[j] {
+                prev
+            } else {
+                1 + prev.min(row[j]).min(row[j + 1])
+            };
+            prev = cur;
+        }
+    }
+    row[b.len()]
+}
+
 fn slug(s: &str) -> String {
     norm(s).replace(' ', "-")
 }
@@ -271,6 +311,77 @@ async fn song_bpm(title: &str, artist: &str) -> Option<u32> {
 pub struct Tempo {
     bpm: Option<u32>,
     source: Option<&'static str>,
+}
+
+/// A song in Apple Music: its song link (an album's link plays the album from its start), and its name
+/// as Music shows it.
+#[derive(Serialize)]
+pub struct AppleSong {
+    url: String,
+    name: String,
+}
+#[derive(Deserialize)]
+struct ItunesHit {
+    #[serde(rename = "trackId")]
+    track_id: Option<u64>,
+    #[serde(rename = "trackName")]
+    track_name: Option<String>,
+    #[serde(rename = "artistName")]
+    artist_name: Option<String>,
+}
+#[derive(Deserialize)]
+struct ItunesSearch {
+    results: Vec<ItunesHit>,
+}
+
+/// The song's page in Apple Music, found with the iTunes search: the Mac's Music app opens a song's
+/// link, but drops a search link's term. Looked for in the listener's store (`country`, from the Mac's
+/// region: a song's id differs from store to store, and Music can't open another store's). The best
+/// match by title, else the first. None when nothing is found.
+#[tauri::command]
+pub async fn apple_music_song(
+    title: String,
+    artist: String,
+    country: String,
+) -> Res<Option<AppleSong>> {
+    let country = country.to_ascii_lowercase();
+    let country = if country.len() == 2 && country.bytes().all(|b| b.is_ascii_lowercase()) {
+        country
+    } else {
+        "us".into()
+    };
+    let (title, artist) = (title.trim(), artist.trim());
+    if title.is_empty() {
+        return Ok(None);
+    }
+    let mut url = Url::parse("https://itunes.apple.com/search").unwrap();
+    url.query_pairs_mut()
+        .append_pair("term", format!("{title} {artist}").trim())
+        .append_pair("media", "music")
+        .append_pair("entity", "song")
+        .append_pair("limit", "25")
+        .append_pair("country", &country);
+    let found: ItunesSearch = get(url, "application/json")
+        .await?
+        .json()
+        .await
+        .map_err(err)?;
+    // The song by the artist named, in the search's order; with no artist, the first by its title. None
+    // rather than another artist's version.
+    let want = norm(title);
+    let best = found.results.iter().find(|h| {
+        let t = norm(h.track_name.as_deref().unwrap_or(""));
+        h.track_id.is_some()
+            && !t.is_empty()
+            && (t.starts_with(&want) || want.starts_with(&t))
+            && same_artist(artist, h.artist_name.as_deref().unwrap_or(""))
+    });
+    Ok(best.and_then(|h| {
+        Some(AppleSong {
+            url: format!("https://music.apple.com/{country}/song/{}", h.track_id?),
+            name: h.track_name.clone().unwrap_or_default(),
+        })
+    }))
 }
 
 #[derive(Deserialize)]
@@ -741,5 +852,24 @@ mod tests {
             "Amazing Grace"
         );
         assert_eq!(norm("Amazing Grace (Live)"), "amazing grace");
+    }
+}
+
+#[cfg(test)]
+mod artist_tests {
+    use super::same_artist;
+
+    #[test]
+    fn names_the_same_artist_despite_a_slip() {
+        assert!(same_artist("Leeland", "Leeland"));
+        assert!(same_artist("Leeldand", "Leeland"));
+        assert!(same_artist(
+            "Hillsong United",
+            "Hillsong UNITED, Chris Davenport & Joel Houston"
+        ));
+        assert!(same_artist("", "Anyone"));
+        assert!(!same_artist("Leeland", "Michael W. Smith"));
+        assert!(!same_artist("Hillsong United", "Hillsong Worship"));
+        assert!(!same_artist("Leeland", ""));
     }
 }

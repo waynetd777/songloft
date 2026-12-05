@@ -1,0 +1,282 @@
+// Sync's dialog, from the library's ⋯ menu. On the Mac, Tablets: a pairing code, and the tablets paired
+// with how each last synced (sync.rs). On a tablet, Sync with your Mac: finding and pairing with it, and
+// how syncing is going (syncClient.ts).
+import { useEffect, useRef, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { Dialog } from "./ui";
+import { deviceLine, type Device } from "./syncStatus";
+import { DEFAULT_PORT, discover, pair, syncLine, syncNow, unpair, useSync, type Found } from "./syncClient";
+
+/** The Mac's Tablets dialog. */
+export function TabletsDialog({ onClose }: { onClose: () => void }) {
+  const [devices, setDevices] = useState<Device[]>([]);
+  const [now, setNow] = useState(Date.now());
+  const [code, setCode] = useState<{ code: string; name: string; at: string } | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const showing = useRef(false);
+  showing.current = !!code;
+  useEffect(() => {
+    const load = () =>
+      invoke<Device[]>("sync_devices")
+        .then(setDevices)
+        .catch(() => {});
+    load();
+    const un = listen("sync-devices", () => {
+      load();
+      // Paired: the code is used up.
+      setCode(null);
+    });
+    // Five wrong tries: the code stops working.
+    const gone = listen("sync-code", () => {
+      setCode(null);
+      setNote("That code was entered wrongly too many times, so it no longer works. Show a new one to try again.");
+    });
+    const t = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => {
+      void un.then((u) => u());
+      void gone.then((u) => u());
+      window.clearInterval(t);
+      // A code works only while it's showing.
+      if (showing.current) void invoke("sync_cancel_code").catch(() => {});
+    };
+  }, []);
+  // It works for two minutes.
+  useEffect(() => {
+    if (!code) return;
+    const t = window.setTimeout(() => {
+      setCode(null);
+      setNote("The pairing code has run out. Show a new one to pair.");
+    }, 120_000);
+    return () => window.clearTimeout(t);
+  }, [code]);
+  const showCode = () =>
+    invoke<[string, string, number, string]>("sync_pair_code")
+      .then(([c, name, port, ip]) => {
+        setNote(null);
+        setCode({ code: c, name, at: ip ? `${ip}${port === DEFAULT_PORT ? "" : `:${port}`}` : "" });
+      })
+      .catch((e) => setNote(String(e).replace(/^Error: /, "")));
+
+  return (
+    <Dialog title="Tablets" className="sync" onClose={onClose}>
+      <div className="dialog-body">
+        <p className="note">Songs and sets stay the same on this Mac and the tablets paired with it, whenever they're on the same Wi-Fi.</p>
+        {devices.length > 0 && (
+          <ul className="sync-devices">
+            {devices.map((d) => (
+              <li key={d.id}>
+                <div>
+                  <strong>{d.name}</strong>
+                  <span className="note">{deviceLine(d, now)}</span>
+                </div>
+                <button
+                  className="btn ghost small"
+                  onClick={() =>
+                    invoke("sync_forget", { id: d.id })
+                      .then(() => setDevices((ds) => ds.filter((x) => x.id !== d.id)))
+                      .catch(() => {})
+                  }
+                >
+                  Forget
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {code ? (
+          <div className="sync-code">
+            <p>
+              In Songloft on the tablet, open ⋯ › <b>Sync with your Mac</b> and enter
+            </p>
+            <p className="sync-digits" aria-label={`Pairing code ${code.code.split("").join(" ")}`}>
+              {code.code}
+            </p>
+            <p className="note">
+              For “{code.name}”. It works for 2 minutes, while this is open.
+              {code.at && ` If the tablet doesn't find this Mac, enter its address: ${code.at}`}
+            </p>
+          </div>
+        ) : (
+          <div>
+            <button className="btn" onClick={() => void showCode()}>
+              {devices.length ? "Pair another tablet" : "Pair a tablet"}
+            </button>
+          </div>
+        )}
+        {note && <p className="note">{note}</p>}
+      </div>
+    </Dialog>
+  );
+}
+
+/** A tablet's Sync with your Mac dialog. */
+export function SyncDialog({ onClose }: { onClose: () => void }) {
+  const s = useSync();
+  const [step, setStep] = useState<"idle" | "looking" | "pick" | "code">("idle");
+  const [found, setFound] = useState<Found[]>([]);
+  const [chosen, setChosen] = useState<Found | null>(null);
+  const [code, setCode] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [addr, setAddr] = useState("");
+
+  const look = async () => {
+    setErr(null);
+    setStep("looking");
+    const f = await discover();
+    setFound(f);
+    if (f.length === 1) {
+      setChosen(f[0]);
+      setStep("code");
+    } else setStep("pick");
+  };
+  const byAddress = () => {
+    const [host, port] = addr.trim().split(":");
+    if (!host) return;
+    setChosen({ name: host, host, port: Number(port) || DEFAULT_PORT });
+    setStep("code");
+  };
+  const go = async () => {
+    if (!chosen) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      await pair(chosen, code);
+      setStep("idle");
+      setCode("");
+    } catch (e) {
+      setErr(String(e).replace(/^Error: /, ""));
+    }
+    setBusy(false);
+  };
+
+  return (
+    <Dialog title="Sync with your Mac" className="sync" onClose={onClose}>
+      <div className="dialog-body">
+        {s.paired ? (
+          <>
+            <p>
+              Syncing with <b>{s.paired.name}</b>
+            </p>
+            <p className="note">{s.busy ? "Syncing…" : syncLine(s)}</p>
+            <div className="sync-buttons">
+              {s.needsPairing ? (
+                <button
+                  className="btn"
+                  onClick={() => {
+                    unpair();
+                    void look();
+                  }}
+                >
+                  Pair again
+                </button>
+              ) : (
+                <button className="btn" disabled={s.busy} onClick={() => void syncNow()}>
+                  Sync now
+                </button>
+              )}
+              <button className="btn ghost" onClick={unpair}>
+                Stop syncing
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="note">Keep songs and sets the same as Songloft on your Mac, whenever this tablet is on the same Wi-Fi.</p>
+            {step === "idle" && (
+              <div>
+                <button className="btn" onClick={() => void look()}>
+                  Find my Mac
+                </button>
+              </div>
+            )}
+            {step === "looking" && <p className="note">Looking for Songloft on this Wi-Fi…</p>}
+            {step === "pick" && (
+              <>
+                {found.length ? (
+                  <ul className="sync-devices">
+                    {found.map((f) => (
+                      <li key={f.name}>
+                        <strong>{f.name}</strong>
+                        <button
+                          className="btn ghost small"
+                          onClick={() => {
+                            setChosen(f);
+                            setStep("code");
+                          }}
+                        >
+                          Pair
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="note">No Mac found. Open Songloft on your Mac, on the same Wi-Fi, then try again.</p>
+                )}
+                <div>
+                  <button className="btn ghost" onClick={() => void look()}>
+                    Look again
+                  </button>
+                </div>
+                <p className="note">Or enter the address the Mac shows with its pairing code:</p>
+                <form
+                  className="field"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    byAddress();
+                  }}
+                >
+                  <input
+                    inputMode="decimal"
+                    placeholder="192.168.1.20"
+                    aria-label="The Mac's address"
+                    value={addr}
+                    // The keypad's decimal key is a comma in some regions.
+                    onChange={(e) => setAddr(e.target.value.replace(/,/g, ".").replace(/[^0-9.:]/g, ""))}
+                  />
+                  <button className="btn ghost" disabled={!addr.trim()}>
+                    Next
+                  </button>
+                </form>
+              </>
+            )}
+            {step === "code" && chosen && (
+              <>
+                <p>
+                  On <b>{chosen.name}</b>, open ⋯ › <b>Tablets</b> and click <b>Pair a tablet</b>. Enter the code it shows:
+                </p>
+                <form
+                  className="field"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (code.length === 6) void go();
+                  }}
+                >
+                  <input
+                    className="sync-entry"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    placeholder="123456"
+                    aria-label="Pairing code"
+                    autoFocus
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  />
+                  <button className="btn" disabled={busy || code.length !== 6}>
+                    {busy ? "Pairing…" : "Pair"}
+                  </button>
+                </form>
+              </>
+            )}
+          </>
+        )}
+        {err && (
+          <p className="note sync-error" role="alert">
+            {err}
+          </p>
+        )}
+      </div>
+    </Dialog>
+  );
+}

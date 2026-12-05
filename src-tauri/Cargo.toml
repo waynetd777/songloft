@@ -30,11 +30,22 @@ rusqlite = { version = "0.32", features = ["bundled"] }
 encoding_rs = "0.8"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 tempfile = "3"
+# Sync between the Mac and the tablets (sync.rs, sync_client.rs, sync_crypto.rs; two-edged-sword's):
+# SPAKE2 pairing with a six-digit code, then AES-GCM with a key derived by HKDF.
+spake2 = "0.4"
+aes-gcm = "0.10"
+hkdf = "0.12"
+hmac = "0.12"
+base64 = "0.22"
+sha2 = "0.10"
 
 # The Mac app: the window's size and place kept between runs, and one copy at a time.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-window-state = "2"
 tauri-plugin-single-instance = "2"
+# The Mac's side of sync (sync.rs): a small HTTP server for the tablets, and its Bonjour announcement.
+tiny_http = "0.12"
+mdns-sd = "0.13"
 
 [profile.release]
 codegen-units = 16

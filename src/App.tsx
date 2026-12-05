@@ -14,6 +14,8 @@ import { download, makeBackup, readBackup } from "./share";
 import type { Song } from "./song";
 import { accepts, barsFor } from "./device";
 import type { Follow } from "./Sheet";
+import { onMac, onTablet } from "./links";
+import { SyncDialog, TabletsDialog } from "./SyncDialog";
 
 type Theme = "dark" | "light";
 
@@ -64,6 +66,8 @@ export function App() {
   const set = useMemo(() => current?.songs ?? [], [current]);
   const tempos = useTempoFinder(setTempos);
   const confirm = useConfirm();
+  // Sync's dialog: Tablets on the Mac, Sync with your Mac on a tablet (SyncDialog.tsx).
+  const [syncing, setSyncing] = useState(false);
   const [libMenu, setLibMenu] = useState<{ x: number; y: number } | null>(null);
   const [sortMenu, setSortMenu] = useState<{ x: number; y: number } | null>(null);
   // The song list's order, kept from one visit to the next.
@@ -467,6 +471,11 @@ export function App() {
                 { label: "Back up the library", onSelect: backUp },
                 { label: "Restore from a backup…", onSelect: () => restoreInput.current?.click() },
                 { label: "Tidy up the songs", onSelect: tidyUp },
+                ...(onMac()
+                  ? [{ label: "Tablets…", onSelect: () => setSyncing(true) }]
+                  : onTablet()
+                    ? [{ label: "Sync with your Mac…", onSelect: () => setSyncing(true) }]
+                    : []),
               ]}
             />
           )}
@@ -529,6 +538,7 @@ export function App() {
           <div className="top-actions empty-actions">{actions}</div>
         </main>
       )}
+      {syncing && (onMac() ? <TabletsDialog onClose={() => setSyncing(false)} /> : <SyncDialog onClose={() => setSyncing(false)} />)}
       {help && <HelpTray onClose={() => setHelp(false)} />}
       {said && !notice && <Toast key={said.n} n={said.n} text={said.text} onDone={() => setSaid(null)} />}
       {saveFailed && (

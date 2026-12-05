@@ -3,11 +3,18 @@
 //! them in the app and the dev server in the browser.
 
 mod onsong;
+// Sync between the Mac and the tablets: the Mac's server (sync.rs), a tablet's requests (sync_client.rs).
+#[cfg(desktop)]
+mod sync;
+mod sync_client;
+mod sync_crypto;
 mod tidy;
 mod web;
 
 #[cfg(desktop)]
 mod desktop {
+    use super::sync;
+    use std::sync::Arc;
     use tauri::{AppHandle, Manager};
     use tauri_plugin_window_state::{AppHandleExt, StateFlags};
 
@@ -77,11 +84,155 @@ mod desktop {
         }
     }
 
+    /// A song played in Music (Listen, on the Mac), by the artist named. From the library if it's there, as two-edged-sword
+    /// plays songs: Music plays a library track straight away, in the background. Otherwise from Apple
+    /// Music, if `url` (a song link) was found: Music won't play a catalog song by id, so its link is
+    /// opened and played. The link only shows the song, and Music plays from the start of its album, so
+    /// Music is stopped first (play would carry on with what it had) and skipped, muted, to the song by
+    /// `name`; it's left paused on the album if the song isn't found. Says where it played from: "library",
+    /// "catalog" or "none". macOS asks once whether Songloft may control Music.
+    #[tauri::command]
+    pub async fn music_play(
+        title: String,
+        artist: String,
+        url: String,
+        name: String,
+    ) -> Result<String, String> {
+        // The library's songs of this title, then the first by the artist named (web.rs's same_artist,
+        // which forgives a slip in its spelling) played: another artist's version isn't.
+        const LIST: &str = r#"function run(argv) {
+  const ts = Application("Music").libraryPlaylists[0].tracks.whose({ name: { _beginsWith: argv[0] } })();
+  return JSON.stringify(ts.map((t) => [t.name(), t.artist(), t.persistentID()]));
+}"#;
+        const PLAY: &str = r#"function run(argv) {
+  Application("Music").libraryPlaylists[0].tracks.whose({ persistentID: argv[0] })()[0].play();
+}"#;
+        let jxa = |script: &'static str, arg: String| {
+            tauri::async_runtime::spawn_blocking(move || {
+                std::process::Command::new("/usr/bin/osascript")
+                    .args(["-l", "JavaScript", "-e", script, &arg])
+                    .output()
+            })
+        };
+        // Off the main thread: the first time, it waits on macOS's prompt.
+        let out = jxa(LIST, title.trim().to_string())
+            .await
+            .map_err(|e| e.to_string())?
+            .map_err(|e| e.to_string())?;
+        let songs: Vec<(String, String, String)> =
+            serde_json::from_slice(&out.stdout).unwrap_or_default();
+        if let Some((_, _, id)) = songs
+            .iter()
+            .find(|(_, a, _)| crate::web::same_artist(&artist, a))
+        {
+            jxa(PLAY, id.clone())
+                .await
+                .map_err(|e| e.to_string())?
+                .map_err(|e| e.to_string())?;
+            return Ok("library".into());
+        }
+        let Some(rest) = url.strip_prefix("https://music.apple.com/") else {
+            return Ok("none".into());
+        };
+        let link = format!("music://music.apple.com/{rest}");
+        const SCRIPT: &str = r#"on run argv
+  set want to item 1 of argv
+  set link to item 2 of argv
+  tell application "Music" to stop
+  open location link
+  delay 3
+  tell application "Music"
+    set vol to sound volume
+    set found to false
+    try
+      set sound volume to 0
+      play
+      set now to ""
+      repeat 20 times
+        try
+          set now to name of current track
+          exit repeat
+        end try
+        delay 0.25
+      end repeat
+      repeat 40 times
+        if now is want then
+          set found to true
+          exit repeat
+        end if
+        set was to now
+        next track
+        repeat 12 times
+          delay 0.15
+          try
+            set now to name of current track
+          end try
+          if now is not was then exit repeat
+        end repeat
+        if now is was then exit repeat
+      end repeat
+      if found then
+        set player position to 0
+      else
+        pause
+      end if
+    end try
+    set sound volume to vol
+  end tell
+end run"#;
+        std::thread::spawn(move || {
+            let _ = std::process::Command::new("/usr/bin/osascript")
+                .args(["-e", SCRIPT, &name, &link])
+                .output();
+        });
+        Ok("catalog".into())
+    }
+
+    /// Sync, from the Tablets dialog (src/SyncDialog.tsx): a pairing code with this Mac's name, the
+    /// port and its address (for a tablet that doesn't find it); the devices paired; forgetting one.
+    #[tauri::command]
+    pub fn sync_pair_code(
+        s: tauri::State<Arc<sync::Sync>>,
+    ) -> Result<(String, String, u16, String), String> {
+        let code = s.inner().new_code()?;
+        Ok((code, sync::computer_name(), s.port(), sync::local_ip()))
+    }
+
+    /// The pairing code no longer shown: it stops working at once.
+    #[tauri::command]
+    pub fn sync_cancel_code(s: tauri::State<Arc<sync::Sync>>) {
+        s.inner().cancel_code();
+    }
+
+    #[tauri::command]
+    pub fn sync_devices(s: tauri::State<Arc<sync::Sync>>) -> serde_json::Value {
+        serde_json::to_value(s.infos()).unwrap_or_default()
+    }
+
+    #[tauri::command]
+    pub fn sync_forget(s: tauri::State<Arc<sync::Sync>>, id: String) {
+        s.inner().forget(&id);
+    }
+
+    /// The page's merge of a tablet's sync (src/syncHost.ts), sent back to it.
+    #[tauri::command]
+    pub fn sync_reply(s: tauri::State<Arc<sync::Sync>>, rid: u64, merged: serde_json::Value) {
+        s.reply(rid, merged);
+    }
+
+    /// A copy of the library before a sync changes it, once a day (sync.rs `backup`).
+    #[tauri::command(async)]
+    pub fn sync_backup(app: AppHandle, library: serde_json::Value) -> Result<(), String> {
+        sync::backup(&app, &library)
+    }
+
     pub fn save(app: &AppHandle) {
         let _ = app.save_window_state(STATE_FLAGS);
     }
 
     pub fn setup(app: &tauri::App) {
+        app.manage(Arc::new(sync::Sync::default()));
+        sync::start(app.handle());
         let Some(w) = app.get_webview_window("main") else {
             return;
         };
@@ -129,11 +280,28 @@ pub fn run() {
             web::fetch_page,
             web::search_lyrics,
             web::look_up_tempo,
+            web::apple_music_song,
             web::search_songs,
             tidy::tidy_song,
             onsong::read_onsong_backup,
+            sync_client::sync_pair,
+            sync_client::sync_call,
             #[cfg(desktop)]
             desktop::keep_awake,
+            #[cfg(desktop)]
+            desktop::music_play,
+            #[cfg(desktop)]
+            desktop::sync_pair_code,
+            #[cfg(desktop)]
+            desktop::sync_cancel_code,
+            #[cfg(desktop)]
+            desktop::sync_devices,
+            #[cfg(desktop)]
+            desktop::sync_forget,
+            #[cfg(desktop)]
+            desktop::sync_reply,
+            #[cfg(desktop)]
+            desktop::sync_backup,
         ])
         .setup(|_app| {
             #[cfg(desktop)]

@@ -43,7 +43,8 @@ A note is for playing the song: who starts, a capo, a cue, the ending. It shows 
 ![Listen](../images/listen.png)
 
 - Press **Listen** (the headphones), then **Apple Music** or **YouTube**.
-- It searches for the title and artist, in the app if you have it. Pick the recording.
-- On an Android tablet, Apple Music goes straight to its best match.
+- YouTube searches for the title and artist, in its app if you have it. Pick the recording.
+- On the Mac, Apple Music plays the song by its artist in the Music app: from your library if it's there, otherwise from Apple Music. Check the artist's name is spelt right: another artist's version isn't played. The first time, the Mac asks whether Songloft may control Music: allow it. If it isn't found, Apple Music searches for it.
+- On an Android tablet, Apple Music opens its best match. Tap play: Apple Music doesn't let other apps start a song there.
 
 [← All docs](../README.md)

@@ -7,6 +7,8 @@ import { parseChordPro, type Draft } from "./parse";
 import { SAMPLES } from "./samples";
 import { newSet, setTitle, type Setlist } from "./sets";
 import { uid, type Song } from "./song";
+import { differ, itemsOf } from "./sync";
+import { bindLibrary, changedHere } from "./syncLocal";
 
 const KEY = "songloft.library.v1";
 
@@ -77,7 +79,10 @@ export function useLibrary() {
   // Saving can fail when the browser's storage is full: the change is kept on screen, and saveFailed
   // says it isn't saved, until a later change (an undo, a song deleted) fits again.
   const [saveFailed, setSaveFailed] = useState(false);
+  // The state a sync put in place: not a change made here (syncLocal.ts).
+  const synced = useRef<State | null>(null);
   useEffect(() => {
+    if (synced.current !== state) changedHere(state);
     try {
       localStorage.setItem(KEY, JSON.stringify(state.songs));
       localStorage.setItem(SETS_KEY, JSON.stringify(state.sets));
@@ -220,6 +225,27 @@ export function useLibrary() {
   const chooseSet = useCallback(
     (id: string | null) => change((s) => (s.current === id ? s : { ...s, current: id }), "Set chosen"),
     [change],
+  );
+
+  // Sync (syncHost.ts on the Mac, syncClient.ts on a tablet) reads the library and puts its result in
+  // place. That isn't a step to undo, and undoing past it would bring back what it replaced, so the
+  // history is cleared when a sync changes anything.
+  useEffect(
+    () =>
+      bindLibrary({
+        get: () => ref.current,
+        apply: (lib) => {
+          const cur = ref.current;
+          if (!differ(itemsOf(cur.songs, cur.sets), itemsOf(lib.songs, lib.sets))) return;
+          const next = { ...cur, ...lib, current: lib.sets.some((x) => x.id === cur.current) ? cur.current : null };
+          past.current = [];
+          future.current = [];
+          synced.current = next;
+          setState(next);
+          setNotice(null);
+        },
+      }),
+    [],
   );
 
   const undo = useCallback(() => {

@@ -127,3 +127,33 @@ describe("toChordPro", () => {
     expect(back.key).toBe(d.key);
   });
 });
+
+describe("chord tokens from messy sheets", () => {
+  it("strips brackets and bars, and splits glued and dashed chords", async () => {
+    const { tokenChords } = await import("../src/parse");
+    expect(tokenChords("(G")).toEqual(["G"]);
+    expect(tokenChords("|D.")).toEqual(["D"]);
+    expect(tokenChords("C(add9)")).toEqual(["C(add9)"]);
+    expect(tokenChords("G/b")).toEqual(["G/B"]);
+    expect(tokenChords("Gsus-G")).toEqual(["Gsus", "G"]);
+    expect(tokenChords("Dm7Am")).toEqual(["Dm7", "Am"]);
+    expect(tokenChords("grace")).toBeNull();
+  });
+
+  it("takes a line of chords with a stray word for chords", () => {
+    expect(isChordLine("G      C/G    G   D")).toBe(true);
+    expect(isChordLine("Intro:  G  C  D  G")).toBe(true);
+    expect(isChordLine("| G  C | D  G |")).toBe(true);
+    expect(isChordLine("Amazing grace how sweet the sound")).toBe(false);
+  });
+
+  it("puts a chord line over the words under it", () => {
+    const d = parseText("Verse 1:\nG          C        G\nAmazing grace how sweet the sound\n");
+    expect(d.sections[0].lines).toHaveLength(1);
+    expect(d.sections[0].lines[0].chords.map((c) => [c.at, c.chord])).toEqual([
+      [0, "G"],
+      [11, "C"],
+      [20, "G"],
+    ]);
+  });
+});

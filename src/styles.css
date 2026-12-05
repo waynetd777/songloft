@@ -2983,3 +2983,56 @@ textarea.note-words:focus-visible {
   cursor: inherit;
   touch-action: auto;
 }
+
+/* Sync's dialogs (SyncDialog.tsx): Tablets on the Mac, Sync with your Mac on a tablet. */
+.dialog.sync {
+  width: min(520px, calc(100vw - 40px));
+}
+.dialog.sync p {
+  margin: 0;
+}
+.sync-devices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hair);
+}
+.sync-devices li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.sync-devices li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sync-digits {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+}
+.sync-code {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sync-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.field input.sync-entry {
+  font-size: 22px;
+  letter-spacing: 0.15em;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.sync-error {
+  color: var(--danger);
+}

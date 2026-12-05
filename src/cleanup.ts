@@ -4,8 +4,7 @@
 // playing order, and the cue lines come out of the words. Chords written as words (a line like
 // "G  D  A (x4)") become chords. Cues the order can't show ("(x2)" after one line, "(verse chords -
 // quiet)") stay as they are: they're notes for the player.
-import { isChord } from "./chords";
-import { isChordLine } from "./parse";
+import { chordsOf, inlineChords, isChordLine, tokenChords } from "./parse";
 import { kindOf, type Line, type Placed, type Section, type Song } from "./song";
 
 const SECTION_CUE =
@@ -26,13 +25,19 @@ let n = 0;
 const newId = () => `c${Date.now().toString(36)}${(n++).toString(36)}`;
 
 /** Chords from a line of chord names, each where it's written. */
-function chordsIn(text: string): Placed[] {
-  const out: Placed[] = [];
-  for (const m of text.matchAll(/\S+/g)) {
-    const bare = m[0].replace(/^[([|]+|[)\]|.,]+$/g, "");
-    if (isChord(bare)) out.push({ id: newId(), at: m.index + m[0].indexOf(bare), chord: bare });
+const chordsIn = (text: string): Placed[] => chordsOf(text, (at, chord) => ({ id: newId(), at, chord }));
+
+/** A line of words with chords in brackets ("[G]Lord I [C]lift … [CDG]") as words and chords. */
+function inlineIn(text: string): Line {
+  let out = "";
+  const chords: Placed[] = [];
+  let last = 0;
+  for (const m of text.matchAll(/\[([^\]]*)\]/g)) {
+    out += text.slice(last, m.index);
+    (tokenChords(m[1].trim()) ?? []).forEach((c, i) => chords.push({ id: newId(), at: out.length + i, chord: c }));
+    last = m.index + m[0].length;
   }
-  return out;
+  return { text: (out + text.slice(last)).replace(/\s+$/, ""), chords };
 }
 
 /** Chord lines kept as words become chords: over the next line's words when it has none, else a line of their own. */
@@ -41,6 +46,11 @@ function chordLines(lines: Line[]): { lines: Line[]; fixed: number } {
   let fixed = 0;
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
+    if (!l.chords.length && l.text.includes("[") && inlineChords(l.text)) {
+      fixed++;
+      out.push(inlineIn(l.text));
+      continue;
+    }
     if (l.chords.length || !l.text.trim() || !isChordLine(l.text)) {
       out.push(l);
       continue;
@@ -58,11 +68,49 @@ function chordLines(lines: Line[]): { lines: Line[]; fixed: number } {
 
 /** Lines that aren't the song: a copyright or licence line, the site it came from, an "END" mark. */
 const JUNK = /©|\(c\)\s*\d{4}|\bccli\b|ultimate-?guitar|this file is the author'?s|^\s*end\.?\s*$|^\s*\|.*[a-z]{3}.*\|\s*$/i;
-/** A capo is for the player: it belongs in the note. */
-const CAPO = /^\s*\(?\s*capo\b/i;
+/** Credits and leftovers of the file: "Key G" written as a line, "Tabbed by …", an email address, a lone
+ *  date ("October 2013"). */
+const LEFTOVER =
+  /^\s*key\s*[:-]?\s*[A-G][#b]?m?\s*$|\b(?:tabbed|transcribed|arranged|chords)\s+by\b|[\w.+-]+@[\w-]+\.[\w.]+|^\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{4}\s*$/i;
+/** For the player, not the words: a capo, how to end, a Bible reference: they belong in the note. */
+const CAPO = /^\s*\(?\s*capo\b|^\s*\(?\s*ends?\s+on\b/i;
+/** A Bible reference on a line of its own ("Psalm 24:7", "(Rom 12:1-2)"): for the note too. */
+const VERSE_REF = /^\s*\(?\s*(?:[1-3]\s*)?[A-Z][a-z]+\.?\s+\d+\s*[:.]\s*\d+[-\d,:;. ]*\)?\s*$/;
 /** A heading left in the words ("Ending Part:", "Outro/Ending"): a section of its own. */
 const STUCK_HEADING =
   /^\s*(intro|outro|ending|end(?:ing)? part|outro\s*\/\s*ending|instrumental|interlude|tag|coda|post[- ]?chorus)\s*:?\s*$/i;
+/** A heading written in the words as chord sheets write them: "V1:", "-Bridge-", "(Chorus)", "2nd verse",
+ *  "Bridge  Repeat 4x", "1/2 CHORUS", "-PIANO SOLO-". Group 1 a "1/2", 2 an ordinal, 3 the kind, 4 its
+ *  number, 5 or 6 how often it's played. */
+const HEADING_LINE =
+  /^\s*[-([]*\s*(1\/2\s+)?(?:(\d)(?:st|nd|rd|th)\s+)?(verse|v|chorus|cho|ch|c|bridge|br|pre[- ]?chorus|pc|intro|outro|ending|tag|interlude|instrumental|refrain|(?:piano\s+|guitar\s+)?solo)\s*(\d*)\s*[-)\]]*\s*(?:(?:repeat\s*)?[([]?\s*(?:x\s*(\d)|(\d)\s*x)\s*[)\]]?|repeat)?\s*:?\s*$/i;
+const SHORT: Record<string, string> = { v: "verse", c: "chorus", ch: "chorus", cho: "chorus", br: "bridge", pc: "pre-chorus" };
+
+/** A heading line as a section's name and how often it's played; null if the line isn't one. */
+export function headingLine(text: string): { label: string; times: number; bracketed: boolean } | null {
+  const m = text.match(HEADING_LINE);
+  if (!m) return null;
+  // "v" alone, or "c": too short to be sure of without a number or a colon.
+  const word = m[3].toLowerCase();
+  if (word.length <= 2 && !m[4] && !m[2] && !/:\s*$/.test(text) && !/^\s*[-([]/.test(text)) return null;
+  const kind = SHORT[word] ?? word.replace(/\s+/g, " ");
+  const n = m[4] || m[2] || "";
+  const name = `${m[1] ? "Half " : ""}${kind}${n ? ` ${n}` : ""}`;
+  return {
+    label: name.replace(/^./, (c) => c.toUpperCase()),
+    times: m[5] || m[6] ? Number(m[5] ?? m[6]) : /repeat\s*$/i.test(text.trim()) ? 2 : 1,
+    bracketed: /^\s*[([]/.test(text),
+  };
+}
+
+/** A section's name written short ("V2", "C", "PC") written out. */
+export function longLabel(label: string): string {
+  const m = label.trim().match(/^(v|c|ch|br|pc|b)\s*(\d*)$/i);
+  if (!m) return label;
+  const kind = SHORT[m[1].toLowerCase()] ?? (m[1].toLowerCase() === "b" ? "bridge" : m[1]);
+  return `${kind[0].toUpperCase()}${kind.slice(1)}${m[2] ? ` ${m[2]}` : ""}`;
+}
+
 /** A heading with a repeat ("Verse 1 (2x):") opening a section: the section's name, and how often it's played. */
 const REPEAT_HEADING = /^\s*((?:verse|chorus|bridge|pre[- ]?chorus|tag)\s*\d*)\s*\(\s*(?:x\s*(\d)|(\d)\s*x)\s*\)\s*:?\s*$/i;
 
@@ -129,11 +177,11 @@ export function cleanUp(original: Song): Cleaned {
   for (const s of sections) {
     const kept = s.lines.filter((l) => {
       if (l.chords.length) return true;
-      if (JUNK.test(l.text)) {
+      if (JUNK.test(l.text) || LEFTOVER.test(l.text)) {
         changes.push(`${s.label}: “${l.text.trim().slice(0, 40)}” taken out`);
         return false;
       }
-      if (CAPO.test(l.text)) {
+      if (CAPO.test(l.text) || VERSE_REF.test(l.text)) {
         note = [note, l.text.trim()].filter(Boolean).join("\n");
         changes.push(`${s.label}: “${l.text.trim()}” moved to the note`);
         return false;
@@ -150,10 +198,13 @@ export function cleanUp(original: Song): Cleaned {
     const l = s.lines[first];
     if (!l || l.chords.length || s.lines.slice(first + 1).every((x) => !real(x))) continue;
     const r = l.text.match(REPEAT_HEADING);
-    if (!r && !STUCK_HEADING.test(l.text)) continue;
-    const label = (r ? r[1] : l.text).trim().replace(/:$/, "").replace(/\s+/g, " ");
+    const h = r || STUCK_HEADING.test(l.text) ? null : headingLine(l.text);
+    if (!r && !h && !STUCK_HEADING.test(l.text)) continue;
+    // "(Chorus)" over a verse's words is a cue to play the chorus first, when there is one to play.
+    if (h?.bracketed && sections.some((o) => o !== s && kindOf(o.label) === kindOf(h.label))) continue;
+    const label = h ? h.label : (r ? r[1] : l.text).trim().replace(/:$/, "").replace(/\s+/g, " ");
     const name = label.replace(/^./, (c) => c.toUpperCase());
-    const times = r ? Number(r[2] ?? r[3]) : 1;
+    const times = h ? h.times : r ? Number(r[2] ?? r[3]) : 1;
     changes.push(`${s.label}: “${l.text.trim()}” is its name${times > 1 ? `, played ×${times}` : ""}`);
     s.label = name;
     s.kind = kindOf(name);
@@ -162,15 +213,31 @@ export function cleanUp(original: Song): Cleaned {
   }
   for (let i = 0; i < sections.length; i++) {
     const s = sections[i];
-    const at = s.lines.findIndex((l, j) => j > 0 && !l.chords.length && STUCK_HEADING.test(l.text));
+    const heading = (l: Line) => {
+      if (l.chords.length) return null;
+      if (STUCK_HEADING.test(l.text)) return l.text.trim().replace(/:$/, "");
+      const h = headingLine(l.text);
+      return h && !h.bracketed ? h.label : null;
+    };
+    const at = s.lines.findIndex((l, j) => j > 0 && heading(l) && s.lines.slice(j + 1).some((x) => x.text.trim() || x.chords.length));
     if (at < 0) continue;
-    const label = s.lines[at].text.trim().replace(/:$/, "");
+    const label = heading(s.lines[at])!;
     const rest: Section = { id: newId(), kind: kindOf(label), label, lines: s.lines.slice(at + 1) };
     s.lines = s.lines.slice(0, at);
     while (s.lines.length && !s.lines[s.lines.length - 1].text.trim() && !s.lines[s.lines.length - 1].chords.length) s.lines.pop();
     sections.splice(i + 1, 0, rest);
     order = order.flatMap((id) => (id === s.id ? [id, rest.id] : [id]));
     changes.push(`${s.label}: “${label}” is a section of its own`);
+  }
+
+  // Names written short ("V2", "C") written out.
+  for (const s of sections) {
+    const long = longLabel(s.label);
+    if (long !== s.label) {
+      changes.push(`${s.label} is now ${long}`);
+      s.label = long;
+      s.kind = kindOf(long);
+    }
   }
 
   // 0c. A section a blank line split in two (two sections, one label, always played together) is one again.
@@ -233,6 +300,28 @@ export function cleanUp(original: Song): Cleaned {
     const kept: Line[] = [];
     const real = s.lines.filter((l) => l.text.trim() || l.chords.length);
     const onlyCues = real.length > 0 && real.every((l) => !l.chords.length && cueOf(l.text));
+    // "Chorus: (x2)", a heading with only a repeat mark: the section it names, played that often.
+    const lone = real.length === 1 && !real[0].chords.length ? cueOf(real[0].text) : null;
+    if (lone?.kind === "times") {
+      const target = named({ kind: "section", name: s.label, n: "", times: 1 }, at, s.id);
+      const prev = target ?? byId().get(order[at - 1]);
+      if (prev) {
+        const t = lone.times;
+        // Every time it's played: the section it names that often, or the one played just before it
+        // that many times in all.
+        const out: string[] = [];
+        for (const id of order) {
+          if (id !== s.id) out.push(id);
+          else if (target) out.push(...Array(t).fill(target.id));
+          else if (out.length) out.push(...Array(t - 1).fill(out[out.length - 1]));
+        }
+        order = out;
+        changes.push(`${s.label}: “${real[0].text.trim()}” is ${(target ?? prev).label} ×${t}`);
+        // The order changed throughout: walked again from the start (sections done are passed over).
+        at = -1;
+        continue;
+      }
+    }
     real.forEach((l) => {
       const cue = !l.chords.length ? cueOf(l.text) : null;
       const i = real.indexOf(l);
@@ -263,19 +352,6 @@ export function cleanUp(original: Song): Cleaned {
       order = order.flatMap((id) => (id === s.id ? [...before, ...after] : [id]));
       at += before.length + after.length - 1;
       continue;
-    }
-    // "Chorus: (x2)", a heading with only a repeat mark: the section it names, played that often.
-    if (real.length === 1 && cueOf(real[0].text)?.kind === "times" && !kept.length) {
-      const target = named({ kind: "section", name: s.label, n: "", times: 1 }, at, s.id);
-      const t = cueOf(real[0].text)!.times;
-      const prev = target ?? byId().get(order[at - 1]);
-      if (prev) {
-        const ids = Array(target ? t : t - 1).fill(prev.id);
-        order = target ? order.flatMap((id) => (id === s.id ? ids : [id])) : [...order.slice(0, at), ...ids, ...order.slice(at + 1)];
-        changes.push(`${s.label}: “${real[0].text.trim()}” is ${prev.label} ×${t}`);
-        at += (target ? t : t - 1) - 1;
-        continue;
-      }
     }
     if (kept.length !== real.length) s.lines = kept;
     // Every time this section is played, its cues come with it.
@@ -311,6 +387,73 @@ export function cleanUp(original: Song): Cleaned {
       }
     });
   }
+
+  // 5. A run of one-line verses (a sheet with a gap after every line) is put back into verses of four
+  // lines. Only verses numbered in a run, each played once, one after the other.
+  const oneLine = (x: Section) =>
+    /^verse\s*\d+$/i.test(x.label) && x.lines.filter(real).length === 1 && order.filter((id) => id === x.id).length === 1;
+  for (let i = 0; i < sections.length; i++) {
+    let j = i;
+    while (
+      j < sections.length &&
+      oneLine(sections[j]) &&
+      (j === i || order.indexOf(sections[j].id) === order.indexOf(sections[j - 1].id) + 1)
+    )
+      j++;
+    if (j - i < 3) continue;
+    const run = sections.slice(i, j);
+    const merged: Section[] = [];
+    for (let k = 0; k < run.length; k += 4) {
+      const part = run.slice(k, k + 4);
+      merged.push({ ...part[0], lines: part.flatMap((x) => x.lines.filter(real)) });
+    }
+    changes.push(`${run.length} one-line verses are ${merged.length === 1 ? "one verse" : `${merged.length} verses`}`);
+    const gone = new Set(run.map((x) => x.id));
+    const keep = new Set(merged.map((x) => x.id));
+    sections.splice(i, run.length, ...merged);
+    order = order.filter((id) => !gone.has(id) || keep.has(id));
+    i += merged.length - 1;
+  }
+
+  // 6. Two verses with one name and different words: the verses numbered again, in the order they're first
+  // played. (Two choruses of one name stay: a last chorus often changes a line.)
+  const byLabel = new Map<string, Section[]>();
+  for (const x of sections) byLabel.set(x.label.toLowerCase(), [...(byLabel.get(x.label.toLowerCase()) ?? []), x]);
+  if ([...byLabel.values()].some((g) => g.length > 1)) {
+    const firstPlayed = (x: Section) => (order.includes(x.id) ? order.indexOf(x.id) : order.length + sections.indexOf(x));
+    const vs = sections
+      .filter((x) => x.kind === "verse" && /^verse(\s*\d+)?$/i.test(x.label))
+      .sort((a, b) => firstPlayed(a) - firstPlayed(b));
+    if (vs.length > 1 && new Set(vs.map((x) => x.label.toLowerCase())).size < vs.length)
+      vs.forEach((x, k) => {
+        if (x.label !== `Verse ${k + 1}`) {
+          changes.push(`${x.label} is now Verse ${k + 1}`);
+          x.label = `Verse ${k + 1}`;
+        }
+      });
+  }
+
+  // 7. Chord names cut short ("E(4", once the reading took its ")" for a bracket) made whole; "AM" for
+  // A minor where the sheet never writes a minor any other way.
+  const all = sections.flatMap((x) => x.lines.flatMap((l) => l.chords));
+  const capsMinor = all.some((c) => /^[A-G][#b]?M(?:\d|\/|$)/.test(c.chord)) && !all.some((c) => /^[A-G][#b]?m(?!aj)/.test(c.chord));
+  let mended = 0;
+  for (const x of sections)
+    x.lines = x.lines.map((l) => {
+      let touched = false;
+      const chords = l.chords.map((c) => {
+        let chord = c.chord;
+        const open = (chord.match(/\(/g)?.length ?? 0) - (chord.match(/\)/g)?.length ?? 0);
+        if (open > 0) chord += ")".repeat(open);
+        if (capsMinor) chord = chord.replace(/^([A-G][#b]?)M(?!aj)/, "$1m");
+        if (chord === c.chord) return c;
+        touched = true;
+        mended++;
+        return { ...c, chord };
+      });
+      return touched ? { ...l, chords } : l;
+    });
+  if (mended) changes.push(`${mended === 1 ? "a chord name" : `${mended} chord names`} made whole`);
 
   const cleaned: Song = changes.length ? { ...original, sections, order, note } : original;
   if (changes.length && !note) delete cleaned.note;

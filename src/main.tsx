@@ -4,7 +4,9 @@ import { App } from "./App";
 import "./styles.css";
 import "./device";
 import { hideSplash } from "./splash";
-import { inApp } from "./links";
+import { inApp, onMac, onTablet } from "./links";
+import { hostSync } from "./syncHost";
+import { startSync } from "./syncClient";
 import { DialogHost, Tips } from "./ui";
 
 // In the app, right-click gives the web view's own menu (Reload, and Inspect in a debug build) unless
@@ -24,6 +26,10 @@ new MutationObserver((changes) => {
   for (const c of changes)
     c.addedNodes.forEach((n) => n instanceof Element && (n.matches(TABBABLE) ? n.setAttribute("tabindex", "0") : tabbable(n)));
 }).observe(document.body, { childList: true, subtree: true });
+
+// Sync: the Mac answers its tablets; a tablet syncs with its Mac.
+if (onMac()) hostSync();
+else if (onTablet()) startSync();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

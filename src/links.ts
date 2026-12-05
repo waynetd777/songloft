@@ -1,5 +1,6 @@
 // Opening a link out of Songloft: in the app, through the opener plugin, so it opens in its own app (YouTube,
 // Music) or the browser, not in Songloft's web view; in the browser prototype, in a new tab.
+import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 
 /** Whether this is the Tauri app rather than the browser prototype. */
@@ -24,15 +25,30 @@ declare global {
       mediaSearch(pkg: string, query: string): boolean;
       keepAwake(on: boolean): void;
       lightBars(light: boolean): void;
+      /** Sync: Macs found over Bonjour, answered through songloftFound (syncClient.ts). */
+      discover?(id: string): void;
     };
     songloftBack?: () => boolean;
+    songloftFound?: (id: string, list: { name: string; host: string; port: number }[]) => void;
   }
 }
 
-/** Find a song in Apple Music. Its Android app drops a search link's term, so there it's asked directly,
- *  by title only: it opens its best match, and a writer's name (a hymn's, often) can leave it none. */
-export function appleMusicSearch(title: string, query: string) {
+/** Find a song in Apple Music. Its apps drop a search link's term: on Android it's asked directly, by title
+ *  only (it opens its best match, and a writer's name, a hymn's often, can leave it none); on the Mac the
+ *  song is looked up first (web.rs's apple_music_song) and its own page opened. */
+export async function appleMusicSearch(title: string, artist: string) {
   if (window.SongloftAndroid?.mediaSearch("com.apple.android.music", title)) return;
+  if (onMac()) {
+    // The store is the region's: en-ZA's is za.
+    const country = /-([A-Za-z]{2})\b/.exec(Intl.DateTimeFormat().resolvedOptions().locale)?.[1] ?? "us";
+    // Played in Music (lib.rs's music_play): from the library if it's there, else Apple Music's song.
+    const play = (url = "", name = "") => invoke<string>("music_play", { title, artist, url, name }).catch(() => "none");
+    if ((await play()) !== "none") return;
+    const found = await invoke<{ url: string; name: string } | null>("apple_music_song", { title, artist, country }).catch(() => null);
+    if (found && (await play(found.url, found.name)) !== "none") return;
+    if (found) return openLink(found.url);
+  }
+  const query = [title, artist].filter(Boolean).join(" ");
   openLink(`https://music.apple.com/search?term=${encodeURIComponent(query)}`);
 }
 

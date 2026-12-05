@@ -122,7 +122,7 @@ export function SongScreen({
   // A recording to listen to: a search for the title and artist, opened outside Songloft.
   const listenTo = (where: "apple" | "youtube") => {
     const q = [song.title, song.artist].filter(Boolean).join(" ");
-    if (where === "apple") appleMusicSearch(song.title, q);
+    if (where === "apple") void appleMusicSearch(song.title, song.artist);
     else openLink(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`);
   };
   const [startBeat, setStartBeat] = useState(0);

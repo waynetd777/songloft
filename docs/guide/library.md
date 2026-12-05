@@ -1,6 +1,6 @@
 # Your library
 
-Find, share, back up and delete songs.
+Find, share, back up, sync and delete songs.
 
 <!-- toc -->
 
@@ -8,6 +8,7 @@ Find, share, back up and delete songs.
 - [Sort the songs](#sort-the-songs)
 - [Share a song](#share-a-song)
 - [Back up and restore your library](#back-up-and-restore-your-library)
+- [Sync with a tablet](#sync-with-a-tablet)
 - [Delete a song](#delete-a-song)
 
 <!-- /toc -->
@@ -49,6 +50,25 @@ Press the three dots beside **Add a song**.
 
 - **Back up the library** saves every song, set and note to one dated `.songloft` file in Downloads. Keep it somewhere safe, like iCloud Drive.
 - **Restore from a backup…** reads a `.songloft` file and, once you say yes, replaces your library and sets. **Undo** (or ⌘Z) straight after brings yours back.
+
+## Sync with a tablet
+
+Songs and sets stay the same on your Mac and your tablets whenever they're on the same Wi-Fi. Each device keeps its own set in use.
+
+To pair a tablet:
+
+1. On the Mac, press the three dots beside **Add a song** and choose **Tablets…**, then **Pair a tablet**. A six-digit code shows for 2 minutes.
+2. On the tablet, press the three dots and choose **Sync with your Mac…**, then **Find my Mac**.
+3. Enter the code. If the tablet doesn't find the Mac, type the address the Mac shows under the code.
+
+After that the tablet syncs on its own: when it opens, a few seconds after a change, and every five minutes. **Sync now** on the tablet syncs straight away.
+
+- When a song is changed on both, the later change wins. A deletion spreads to the other side.
+- The sample songs a new tablet starts with aren't added to the Mac twice.
+- A sync never deletes more than 10 songs or sets at once: they're kept and sent back.
+- The Mac keeps a copy of the library in its app data folder once a day before a sync changes it (the last 14 days).
+- A sync that changes something clears Undo on that device.
+- **Forget** in the Mac's **Tablets** list unpairs a tablet. **Stop syncing** on the tablet does the same from its side.
 
 ## Delete a song
 

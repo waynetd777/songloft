@@ -27,5 +27,5 @@ Everything else in `src/` is the app's: the song model (`song.ts`), chords and t
 ## Bring over from two-edged-sword when the app shell goes in
 
 - Done (2026-12-05): rustfmt and clippy in `make lint`; the release build's path remapping and lld workaround; `panic = "unwind"`. Still to bring: signing from `signing.local` is read but no identity is set up, and the version bump.
-- Sync as two-edged-sword does it: Bonjour, SPAKE2 pairing with a six-digit code, AES-GCM, a ledger where the newer change wins and removals spread, and its guards against mass deletion (backups before a sync writes, a cap on removals, an empty side never taken for deletions).
+- Done (2026-12-05): sync as two-edged-sword does it: Bonjour, SPAKE2 pairing with a six-digit code, AES-GCM, a ledger where the newer change wins and removals spread, and its guards against mass deletion (backups before a sync writes, a cap on removals, an empty side never taken for deletions). Its ledger and pairing are in `localStorage` (`songloft.sync.*`) like the library: move them with it when the library goes on disk.
 - Screenshot mode for checking screens, and the help drawer built from `docs/`.

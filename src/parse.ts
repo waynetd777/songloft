@@ -23,27 +23,70 @@ function cleanText(s: string): string {
     .replace(/\u00a0/g, " ");
 }
 
-/** True when every token on the line is a chord (or a bar line, repeat mark and the like). */
-export function isChordLine(line: string): boolean {
-  const tokens = line.trim().split(/\s+/).filter(Boolean);
-  if (tokens.length === 0) return false;
-  let chords = 0;
-  for (const t of tokens) {
-    const bare = t.replace(/^[([|]+|[)\]|.,]+$/g, "");
-    if (isChord(bare)) chords++;
-    // "(x4)", "2x" and the like: how often a run of chords is played.
-    else if (!NON_CHORD_TOKENS.has(t.toLowerCase()) && !/^\(?(x\s*\d+|\d+\s*x)\)?$/i.test(t)) return false;
-  }
-  return chords > 0;
+/** The chords a token on a chord line stands for: "G", "(Am7)", "E(4)", "D/f#" (D/F#), "G/", "Gsus-G" and
+ *  "Dm7Am" (two each), "CDG" (three); null when it isn't chords. */
+export function tokenChords(token: string): string[] | null {
+  let bare = token
+    .replace(/^[([|,]+/, "")
+    .replace(/[\]|.,:;]+$/, "")
+    .replace(/\/$/, "");
+  // A ")" is the chord's own ("E(4)") unless there are more of them than "(": then it's a bracket around it.
+  while (bare.endsWith(")") && (bare.match(/\(/g)?.length ?? 0) < (bare.match(/\)/g)?.length ?? 0)) bare = bare.slice(0, -1);
+  if (!bare) return null;
+  const upper = (c: string) => c.replace(/\/([a-g])([#b]?)$/, (_, n: string, a: string) => `/${n.toUpperCase()}${a}`);
+  if (isChord(upper(bare))) return [upper(bare)];
+  const dashed = bare.split("-").filter(Boolean).map(upper);
+  if (dashed.length > 1 && dashed.every(isChord)) return dashed;
+  const glued = bare.match(/[A-G][^A-G]*/g);
+  if (glued && glued.length > 1 && glued.join("") === bare && glued.every(isChord)) return glued;
+  return null;
 }
 
-function chordsOf(line: string): Placed[] {
+/** Tokens on a chord line that are neither chords nor words: bar lines, repeat marks, a stray lowercase note
+ *  letter, and a label in front ("Intro:"). */
+function neutral(t: string, first: boolean): boolean {
+  return (
+    NON_CHORD_TOKENS.has(t.toLowerCase()) ||
+    /^\(?(x\s*\d+|\d+\s*x)\)?$/i.test(t) ||
+    /^[a-g]$/.test(t) ||
+    (first && /^[A-Za-z][A-Za-z ]{0,14}:$/.test(t))
+  );
+}
+
+/** True when a line is chords (with bar lines, repeat marks and the like): every token, or all but one
+ *  odd one in four or more ("Em7 D/F# G Em7 bD/"). */
+export function isChordLine(line: string): boolean {
+  const tokens = line.trim().split(/\s+/).filter(Boolean);
+  let chords = 0;
+  let words = 0;
+  tokens.forEach((t, i) => {
+    if (tokenChords(t)) chords++;
+    else if (!neutral(t, i === 0)) words++;
+  });
+  return chords > 0 && words <= Math.floor(chords / 4);
+}
+
+/** The chords on a chord line, each where it's written. */
+export function chordsOf(line: string, make: (at: number, chord: string) => Placed = placed): Placed[] {
   const out: Placed[] = [];
   for (const m of line.matchAll(/\S+/g)) {
-    const bare = m[0].replace(/^[([|]+|[)\]|.,]+$/g, "");
-    if (isChord(bare)) out.push(placed(m.index + (m[0].length - m[0].replace(/^[([|]+/, "").length), bare));
+    const parts = tokenChords(m[0]);
+    if (!parts) continue;
+    let from = 0;
+    for (const c of parts) {
+      // Where the chord's letter is in the token ("(Am" at 1; a lowercase bass is written as it was).
+      const at = m[0].indexOf(c[0], from);
+      out.push(make(m.index + Math.max(0, at), c));
+      from = Math.max(0, at) + 1;
+    }
   }
   return out;
+}
+
+/** A line with chords in brackets ("[G]Lord I [C]lift"): every bracket chords, glued ones ("[CDG]") too. */
+export function inlineChords(line: string): boolean {
+  const all = [...line.matchAll(/\[([^\]]+)\]/g)];
+  return all.length > 0 && all.every((m) => tokenChords(m[1].trim()));
 }
 
 /** A ChordPro line with inline chords ("A[G]mazing [G7]grace") as words and placed chords. */
@@ -55,7 +98,8 @@ function inlineLine(src: string): Line {
   for (const m of src.matchAll(re)) {
     text += src.slice(last, m.index);
     const c = m[1].trim();
-    if (c) chords.push(placed(text.length, c));
+    // "[CDG]": chords played in a run, a place apart.
+    if (c) (isChord(c) ? [c] : (tokenChords(c) ?? [c])).forEach((x, i) => chords.push(placed(text.length + i, x)));
     last = m.index + m[0].length;
   }
   text += src.slice(last);
@@ -106,7 +150,7 @@ function blocksFromText(text: string): Block[] {
       }
       continue;
     }
-    if (/\[[^\]]+\]/.test(raw) && [...raw.matchAll(/\[([^\]]+)\]/g)].every((m) => isChord(m[1]))) {
+    if (inlineChords(raw)) {
       cur.lines.push(inlineLine(raw));
       continue;
     }
@@ -338,6 +382,12 @@ export function parseOnSong(text: string, known: Meta & { flow?: string } = {}):
       readOnSongMeta(m[1], m[2], meta);
       continue;
     }
+    // "Key G", without the colon.
+    const k = l.match(/^key\s+([A-G][#b]?m?)$/i);
+    if (k) {
+      meta.key ||= k[1];
+      continue;
+    }
     if (ONSONG_HEADING.test(l) || headingOf(l) || isChordLine(l) || /\[[^\]]+\]/.test(l)) break;
     if (named === 0) meta.title ||= l;
     else if (named === 1) meta.artist ||= l;
@@ -355,8 +405,10 @@ export function parseOnSong(text: string, known: Meta & { flow?: string } = {}):
     const h = l.match(ONSONG_HEADING);
     // "Verse 1:" becomes "[Verse 1]", which the chord-sheet reader takes as a heading. A line under
     // chords, or a long one, is words that end in a colon ("Behold the King of glory pass:").
-    const prev = [...body].reverse().find((x) => x.trim());
-    const heading = h && !isChord(h[1]) && !(prev && isChordLine(prev)) && (kindOf(h[1]) !== "other" || h[1].split(/\s+/).length <= 3);
+    // Only the line directly above: a heading after a gap below an intro's chords is still a heading.
+    const prev = body[body.length - 1];
+    const heading =
+      h && !isChord(h[1]) && !(prev?.trim() && isChordLine(prev)) && (kindOf(h[1]) !== "other" || h[1].split(/\s+/).length <= 3);
     body.push(heading ? `[${h[1]}]` : l);
   }
   const d = assemble(blocksFromText(body.join("\n")), meta, "OnSong");

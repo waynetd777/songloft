@@ -71,8 +71,11 @@ Press the three dots beside **Add a song**, then **Tidy up the songs**. **Undo**
 - A cue like "(Chorus)" or "(x2)" at the end of a section goes into the order, and the cue line comes out.
 - A heading left in the words, like "Verse 1 (2x):", becomes the section's name.
 - Two same-named sections always played together become one.
-- A line of chords kept as words becomes chords.
-- Copyright lines, the source site and "END" come out. A capo line moves to the note.
+- A line of chords kept as words becomes chords over the line under it. Bar lines, brackets and chords written together ("Dm7Am", "Gsus-G") are read too.
+- A short heading ("V2", "PC:") is written out ("Verse 2", "Pre-chorus"). Verses are numbered in the order they're played.
+- A run of one-line verses becomes verses of four lines.
+- Copyright lines, the source site, "END", a leftover "Key G" and "chords by" lines come out. A capo line and a Bible reference move to the note.
+- "AM" becomes "Am" when the sheet has no minor chords written with a small m.
 - In the note, a tempo ("90 bpm") sets the song's tempo and comes out. Only the last "Transpose" line stays, repeated lines are kept once, and an empty note goes.
 - Cues for one line, like "(x2)" after a single line, stay.
 
