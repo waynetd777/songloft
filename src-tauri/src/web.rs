@@ -264,9 +264,124 @@ fn slug(s: &str) -> String {
 static TAGS: LazyLock<Regex> = LazyLock::new(|| re(r"<[^>]+>"));
 static SPACES: LazyLock<Regex> = LazyLock::new(|| re(r"\s+"));
 
-/// The tempo from SongBPM: its page for the song (at /@artist/title, or found by a search), which
-/// states "Tempo (BPM) 128". None when there's no page.
-async fn song_bpm(title: &str, artist: &str) -> Option<u32> {
+/// SongBPM's own search answers slowly (it looks the song up as it goes), so it's given longer.
+const SONGBPM_SEARCH: Duration = Duration::from_secs(45);
+static SONGBPM_REFUSED: Refused = Refused(std::sync::Mutex::new(None));
+const SONGBPM_RESTING: &str =
+    "SongBPM is resting after turning Songloft away; try again in half an hour.";
+static SB_ARTIST: LazyLock<Regex> = LazyLock::new(|| {
+    re(r#"(?s)uppercase sm:text-base">\s*(.*?)\s*</p>\s*<p[^>]*>\s*(.*?)\s*</p>"#)
+});
+static SB_BPM: LazyLock<Regex> =
+    LazyLock::new(|| re(r#"(?s)>BPM</span>\s*<span[^>]*>\s*(\d{2,3})\s*</span>"#));
+static NOT_STUDIO: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?i)\blive\b|acoustic|remix|instrumental|karaoke|spontaneous"));
+
+/// A SongBPM search result: the artist, the title and the tempo.
+#[derive(Debug, PartialEq)]
+struct SbHit {
+    artist: String,
+    title: String,
+    bpm: u32,
+}
+
+/// The results on a SongBPM search page.
+fn songbpm_hits(html: &str) -> Vec<SbHit> {
+    html.split(r#"href="/@"#)
+        .skip(1)
+        .filter_map(|block| {
+            let names = SB_ARTIST.captures(block)?;
+            let bpm = SB_BPM.captures(block)?[1]
+                .parse()
+                .ok()
+                .filter(|b| *b > 30)?;
+            Some(SbHit {
+                artist: decode(&names[1]),
+                title: decode(&names[2]),
+                bpm,
+            })
+        })
+        .collect()
+}
+
+/// The result that is this song: its title (or either half of a title like "Light of the World -
+/// Here I Am to Worship"), by the artist given, the studio recording before a live or acoustic one.
+/// With no artist given, any with the title.
+fn pick_songbpm(hits: &[SbHit], title: &str, artist: &str) -> Option<u32> {
+    let names: Vec<String> = std::iter::once(title)
+        .chain(title.split(" - "))
+        .map(norm)
+        .filter(|t| !t.is_empty())
+        .collect();
+    let titled = |h: &&SbHit| {
+        let t = norm(&h.title);
+        !t.is_empty()
+            && names
+                .iter()
+                .any(|n| t.starts_with(n.as_str()) || n.starts_with(t.as_str()))
+    };
+    let ours: Vec<&SbHit> = hits
+        .iter()
+        .filter(titled)
+        .filter(|h| same_artist(artist, &h.artist))
+        .collect();
+    ours.iter()
+        .find(|h| !NOT_STUDIO.is_match(&h.title))
+        .or(ours.first())
+        .map(|h| h.bpm)
+}
+
+/// SongBPM's own search: a form posted to /searches, which sends the browser on to the results. Not a
+/// web search, so Brave and DuckDuckGo aren't asked (they turn away a computer that searches often).
+async fn songbpm_search(title: &str, artist: &str) -> Res<Option<u32>> {
+    if SONGBPM_REFUSED.resting() {
+        return Err(SONGBPM_RESTING.into());
+    }
+    let query = format!("{title} {artist}");
+    let r = CLIENT
+        .post("https://songbpm.com/searches")
+        .header("User-Agent", BROWSER_UA)
+        .form(&[("query", query.trim())])
+        .timeout(SONGBPM_SEARCH)
+        .send()
+        .await
+        .map_err(search_error)?;
+    let status = r.status().as_u16();
+    if status == 429 || status == 403 {
+        SONGBPM_REFUSED.note(status);
+        return Err(SONGBPM_RESTING.into());
+    }
+    let Some(results) = r
+        .headers()
+        .get("location")
+        .and_then(|l| l.to_str().ok())
+        .and_then(|l| Url::parse("https://songbpm.com").ok()?.join(l).ok())
+        .filter(|u| u.host_str() == Some("songbpm.com"))
+    else {
+        return Ok(None);
+    };
+    let r = CLIENT
+        .get(results)
+        .header("User-Agent", BROWSER_UA)
+        .timeout(SONGBPM_SEARCH)
+        .send()
+        .await
+        .map_err(search_error)?;
+    let status = r.status().as_u16();
+    if status == 429 || status == 403 {
+        SONGBPM_REFUSED.note(status);
+        return Err(SONGBPM_RESTING.into());
+    }
+    if !r.status().is_success() {
+        return Ok(None);
+    }
+    let html = r.text().await.map_err(err)?;
+    Ok(pick_songbpm(&songbpm_hits(&html), title, artist))
+}
+
+/// The tempo from SongBPM: its page for the song (at /@artist/title), which states "Tempo (BPM) 128",
+/// or else its own search. Ok(None) when it has none; an error when it's turned Songloft away.
+async fn song_bpm(title: &str, artist: &str) -> Res<Option<u32>> {
     async fn read(url: &str) -> Option<u32> {
         let r = CLIENT
             .get(url)
@@ -294,17 +409,10 @@ async fn song_bpm(title: &str, artist: &str) -> Option<u32> {
         ))
         .await
         {
-            return Some(b);
+            return Ok(Some(b));
         }
     }
-    let found = first_on_site(format!("{title} {artist} bpm").trim(), "songbpm.com")
-        .await
-        .ok()??;
-    if found.contains("songbpm.com/@") {
-        read(&found).await
-    } else {
-        None
-    }
+    songbpm_search(title, artist).await
 }
 
 #[derive(Serialize)]
@@ -399,7 +507,7 @@ struct DeezerTrack {
     bpm: Option<f64>,
 }
 
-/// The song's tempo: SongBPM first, then Deezer (which leaves it at 0 for most recent songs), the
+/// The song's tempo: SongBPM first (an error when it has turned Songloft away, so a long run can stop), then Deezer (which leaves it at 0 for most recent songs), the
 /// median of the tracks whose title matches. Both often count ballads at double time, which the
 /// import screen lets the user halve.
 #[tauri::command]
@@ -408,7 +516,7 @@ pub async fn look_up_tempo(title: String, artist: String) -> Res<Tempo> {
     if title.is_empty() {
         return Err("A title is needed to look up the tempo.".into());
     }
-    if let Some(bpm) = song_bpm(title, artist).await {
+    if let Some(bpm) = song_bpm(title, artist).await? {
         return Ok(Tempo {
             bpm: Some(bpm),
             source: Some("SongBPM"),
@@ -864,15 +972,6 @@ fn host_of(url: &str) -> Option<String> {
         .map(|h| h.trim_start_matches("www.").to_string())
 }
 
-/// The first search result on one site for a song: its address, or None.
-async fn first_on_site(query: &str, site: &str) -> Res<Option<String>> {
-    let found = web_search(&format!("{query} site:{site}")).await?;
-    match found.iter().find(|f| f.host == site) {
-        Some(f) => Ok(resolve(f).await),
-        None => Ok(None),
-    }
-}
-
 static RESULT: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?s)class="result__a" href="([^"]+)"[^>]*>(.*?)</a>"#));
 static SNIPPET: LazyLock<Regex> =
@@ -948,6 +1047,35 @@ pub async fn search_songs(q: String) -> Res<Vec<SongHit>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn songbpm_results() {
+        let row = |a: &str, t: &str, b: u32| {
+            format!(
+                r#"<a class="x" href="/@{a}/x"> <div><p class="text-sm font-light uppercase sm:text-base"> {a} </p> <p class="pr-2 text-lg"> {t} </p></div> <span class="text-xs uppercase">BPM</span> <span class="text-nowrap text-2xl"> {b} </span> </a>"#
+            )
+        };
+        let html = [
+            row("Leeland", "Way Maker - Live", 136),
+            row("Leeland", "Way Maker", 144),
+            row("Esther Osaji", "Way Maker", 168),
+            row("All Sons &amp; Daughters", "My God My King", 140),
+        ]
+        .concat();
+        let hits = songbpm_hits(&html);
+        assert_eq!(hits.len(), 4);
+        assert_eq!(hits[3].artist, "All Sons & Daughters");
+        // the studio recording before the live one, and only the artist given
+        assert_eq!(pick_songbpm(&hits, "Way Maker", "Leeland"), Some(144));
+        assert_eq!(pick_songbpm(&hits, "Way Maker", "Esther Osaji"), Some(168));
+        assert_eq!(pick_songbpm(&hits, "Way Maker", "Sinach"), None);
+        // no artist: any with the title, studio first; either half of a two-part title
+        assert_eq!(pick_songbpm(&hits, "Way Maker", ""), Some(144));
+        assert_eq!(
+            pick_songbpm(&hits, "Revelation - My God My King", "All Sons & Daughters"),
+            Some(140)
+        );
+    }
 
     #[test]
     fn private_addresses() {

@@ -7,7 +7,7 @@
 //   /api/search?q=…            chord pages for a song (server/search.ts)
 //   POST /api/tidy             a song tidied by the Claude CLI (server/tidy.ts)
 //   POST /api/onsong-backup    the songs and sets in an OnSong backup sent as the body (server/onsong.ts)
-import { firstOnSite, searchChords } from "./search";
+import { searchChords } from "./search";
 import { tidy, type TidyInput } from "./tidy";
 import { readBackup } from "./onsong";
 import { createWriteStream, mkdtempSync, rmSync } from "node:fs";
@@ -131,7 +131,7 @@ function norm(s: string): string {
 const slug = (s: string) => norm(s).replace(/ /g, "-");
 const BROWSER_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 
-/** The tempo from SongBPM: its page for the song (at /@artist/title, or found by a search), which
+/** The tempo from SongBPM: its page for the song (at /@artist/title, or else its own search), which
  *  states "Tempo (BPM) 128". Null when there's no page. */
 async function songBpm(title: string, artist: string): Promise<number | null> {
   const read = async (url: string) => {
@@ -145,8 +145,44 @@ async function songBpm(title: string, artist: string): Promise<number | null> {
     const direct = await read(`https://songbpm.com/@${slug(artist)}/${slug(title)}`).catch(() => null);
     if (direct) return direct;
   }
-  const found = await firstOnSite(`${title} ${artist} bpm`.trim(), "songbpm.com").catch(() => null);
-  return found && /songbpm\.com\/@/.test(found) ? read(found).catch(() => null) : null;
+  return songBpmSearch(title, artist);
+}
+
+/** SongBPM's own search (a form posted to /searches, which goes on to the results), not a web search:
+ *  the search engines turn away a computer that searches often. The result with the title (or either
+ *  half of "A - B"), by the artist given, the studio recording first. Throws when SongBPM refuses. */
+async function songBpmSearch(title: string, artist: string): Promise<number | null> {
+  const r = await fetch("https://songbpm.com/searches", {
+    method: "POST",
+    headers: { "User-Agent": BROWSER_UA, "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ query: `${title} ${artist}`.trim() }).toString(),
+    signal: AbortSignal.timeout(45_000),
+  });
+  if (r.status === 429 || r.status === 403) throw new Error("SongBPM is resting after turning Songloft away; try again in half an hour.");
+  if (!r.ok) return null;
+  const html = await r.text();
+  const hits = html
+    .split('href="/@')
+    .slice(1)
+    .flatMap((block) => {
+      const names = block.match(/uppercase sm:text-base">\s*([\s\S]*?)\s*<\/p>\s*<p[^>]*>\s*([\s\S]*?)\s*<\/p>/);
+      const bpm = Number(block.match(/>BPM<\/span>\s*<span[^>]*>\s*(\d{2,3})\s*<\/span>/)?.[1]);
+      const unescape = (x: string) =>
+        x
+          .replace(/&amp;/g, "&")
+          .replace(/&#39;|&#x27;/g, "'")
+          .replace(/&quot;/g, '"');
+      return names && bpm > 30 ? [{ artist: unescape(names[1]), title: unescape(names[2]), bpm }] : [];
+    });
+  const titles = [title, ...title.split(" - ")].map(norm).filter(Boolean);
+  const squash = (x: string) => norm(x).replace(/ /g, "");
+  const by = squash(artist);
+  const ours = hits.filter((h) => {
+    const t = norm(h.title);
+    const a = squash(h.artist);
+    return t && titles.some((n) => t.startsWith(n) || n.startsWith(t)) && (!by || a.includes(by) || by.includes(a));
+  });
+  return (ours.find((h) => !/\blive\b|acoustic|remix|instrumental|karaoke|spontaneous/i.test(h.title)) ?? ours[0])?.bpm ?? null;
 }
 
 /** The tempo of the song: SongBPM first, then Deezer (which leaves it at 0 for most recent songs). Both

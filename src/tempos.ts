@@ -4,13 +4,13 @@ import { useCallback, useRef, useState } from "react";
 import { lookUpTempo } from "./api";
 import type { Song } from "./song";
 
-/** How many lookups run at once: quick enough, and gentle on SongBPM and Deezer. */
-// One at a time, with a rest between: each looks the song up with a web search, and a search engine
-// takes many quick searches from one computer for a bot's and stops answering it.
+/** How many lookups run at once: gentle on SongBPM and Deezer. */
+// One at a time, with a rest between: each may use SongBPM's own search, which is slow and would take
+// many quick searches from one computer for a bot's. If SongBPM turns Songloft away, the run stops.
 const AT_ONCE = 1;
-const REST_MS = 2500;
+const REST_MS = 4000;
 
-export type TempoRun = { done: number; total: number; found: number; running: boolean };
+export type TempoRun = { done: number; total: number; found: number; running: boolean; refused?: boolean };
 
 export function useTempoFinder(onFound: (found: Map<string, number>) => void) {
   const [run, setRun] = useState<TempoRun | null>(null);
@@ -25,6 +25,7 @@ export function useTempoFinder(onFound: (found: Map<string, number>) => void) {
     stopped.current = false;
     const found = new Map<string, number>();
     let done = 0;
+    let refused = false;
     setRun({ done, total: songs.length, found: 0, running: true });
     const queue = [...songs];
     const worker = async () => {
@@ -32,8 +33,13 @@ export function useTempoFinder(onFound: (found: Map<string, number>) => void) {
         try {
           const t = await lookUpTempo(s.title, s.artist);
           if (t.bpm) found.set(s.id, t.bpm);
-        } catch {
-          // Not found this time: the song keeps no tempo, and Find tempos can try it again.
+        } catch (e) {
+          // SongBPM turned Songloft away: stop, and ask again later (it rests half an hour). Anything
+          // else is not found this time: the song keeps no tempo, and Find tempos can try it again.
+          if (/resting/i.test(String(e instanceof Error ? e.message : e))) {
+            refused = true;
+            stopped.current = true;
+          }
         }
         done++;
         setRun({ done, total: songs.length, found: found.size, running: true });
@@ -42,7 +48,7 @@ export function useTempoFinder(onFound: (found: Map<string, number>) => void) {
     };
     await Promise.all(Array.from({ length: AT_ONCE }, worker));
     busy.current = false;
-    setRun({ done, total: songs.length, found: found.size, running: false });
+    setRun({ done, total: songs.length, found: found.size, running: false, refused });
     if (found.size) live.current(found);
   }, []);
 

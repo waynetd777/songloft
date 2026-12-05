@@ -444,6 +444,7 @@ export function App() {
                     {tempos.run.found
                       ? `Tempos found for ${tempos.run.found} of ${tempos.run.total}. Some may be counted double: check them against a recording.`
                       : `No tempos found for ${tempos.run.total === 1 ? "the song" : `the ${tempos.run.total} songs`}.`}
+                    {tempos.run.refused && " SongBPM asked Songloft to slow down, so it stopped. Try the rest in half an hour."}
                   </span>
                   <button className="icon-btn" aria-label="Close" onClick={tempos.clear}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

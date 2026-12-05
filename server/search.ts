@@ -115,16 +115,6 @@ function post(url: string, body: string): Promise<string> {
   });
 }
 
-/** The first search result on one site, for a song: its address, or null. */
-export async function firstOnSite(query: string, site: string): Promise<string | null> {
-  const html = await post("https://html.duckduckgo.com/html/", new URLSearchParams({ q: `${query} site:${site}` }).toString());
-  for (const m of html.matchAll(/class="result__a" href="([^"]+)"/g)) {
-    const url = realUrl(m[1].replace(/&amp;/g, "&"));
-    if (url && new URL(url).hostname.replace(/^www\./, "") === site) return url;
-  }
-  return null;
-}
-
 export async function searchChords(query: string): Promise<Hit[]> {
   const q = `${query} chords`;
   const html = await post("https://html.duckduckgo.com/html/", new URLSearchParams({ q }).toString());
