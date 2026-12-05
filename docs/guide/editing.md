@@ -1,0 +1,57 @@
+# Editing a song
+
+Change the order, sections, chords and words. Everything here needs edit mode: press **Edit**.
+
+<!-- toc -->
+
+- [Change the order](#change-the-order)
+- [Copy or delete a section](#copy-or-delete-a-section)
+- [Edit the chords and words](#edit-the-chords-and-words)
+- [Undo a change](#undo-a-change)
+
+<!-- /toc -->
+
+## Change the order
+
+![Edit mode](../images/edit-mode.png)
+
+The line across the top is the song's order. Each stop is one time a section is played: V1 for Verse 1, Ch for Chorus, R for Refrain, Br for Bridge. Tap a stop to go there.
+
+- The order changes only in edit mode (**Add a section** turns it on for you).
+- Drag a stop left or right to move it. Drag it down into the box below the line to take it out.
+- **Add a section** plays a section again, at the end. On a tablet it's under **⋯**.
+- Right-click a stop (press and hold on a tablet) to add a section after it, move it or take it out.
+- **Route** hides the line for more room, for every song, until you turn it back on.
+
+## Copy or delete a section
+
+![The menu on a stop](../images/route-menu.png)
+
+Right-click a stop (press and hold on a tablet), or press **Edit** and the ⋯ beside a section's name.
+
+- **New section…:** type a name, like Bridge 2, and press Enter. It's added to the order and opens ready for **Add a line**.
+- **Copy as a new section:** a copy with the next free name (Verse 3 becomes Verse 4), played straight after.
+- **Delete:** removes the section's words, chords and every time it's played. **Undo** or ⌘Z brings it back.
+- Taking one stop out only stops playing it there; the section is kept.
+- Keys: up and down move between sections. With a stop selected, left and right move it and Delete takes it out.
+
+## Edit the chords and words
+
+In edit mode each chord is outlined. Outside it, chords can't move, so a stray finger can't shift one.
+
+- **Move a chord:** drag it to another letter, on any line.
+- **Change a chord:** click it to change it or take it out. **Lasts** sets how long it plays: a bar, some beats, or two bars. A chord that isn't a bar long shows its beats.
+- **Add a chord:** click a letter.
+- **Keyboard:** Tab to a chord; left and right move it, Enter changes it, Delete takes it out.
+- **Change words:** press the pencil at the end of a line. Chords stay over their syllables. Enter keeps it and goes to the next line; Esc cancels. Clear a line with no chords to take it out.
+- **Add a line** adds words after a section's last line.
+- The title, artist and section names can be changed in place. Naming a section Verse, Chorus, Bridge and the like sets its colour.
+
+Press **Edit** again when you've finished.
+
+## Undo a change
+
+- ⌘Z undoes the last change; ⇧⌘Z redoes it.
+- When a section, chord or song is taken out, the message at the bottom offers **Undo** too.
+
+[← All docs](../README.md)

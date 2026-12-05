@@ -1,25 +1,37 @@
-// The user guide (docs/using.md) in a tray on the right: the same text, so the two never drift apart.
+// The user guide (docs/guide/*.md) in a tray on the right: the same text, so the two never drift apart.
 // Each ## section folds; one is open at a time. Typing searches every section. ? or the top-right
 // button opens and closes it; Esc or × closes it. It stays open while you use the song beside it.
 // A search marks every match; Enter goes to the next one and Shift-Enter to the one before.
-import guide from "../docs/using.md?raw";
+import adding from "../docs/guide/adding-songs.md?raw";
+import library from "../docs/guide/library.md?raw";
+import songScreen from "../docs/guide/song-screen.md?raw";
+import playing from "../docs/guide/playing.md?raw";
+import sets from "../docs/guide/sets.md?raw";
+import editing from "../docs/guide/editing.md?raw";
+import helpPage from "../docs/guide/help-and-shortcuts.md?raw";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SearchInput } from "./ui";
 
 type Section = { title: string; body: string[] };
 
-/** The guide's ## sections, each with its lines. */
+/** The guide's ## sections, each with its lines. What only the docs on GitHub need is left out: the
+ *  contents between the toc comments, screenshots, tables and the link back to the docs. */
 function sections(md: string): Section[] {
   const out: Section[] = [];
+  let toc = false;
   for (const raw of md.split("\n")) {
     const line = raw.trim();
-    if (line.startsWith("# ")) continue;
+    if (line === "<!-- toc -->" || line === "<!-- /toc -->") {
+      toc = line === "<!-- toc -->";
+      continue;
+    }
+    if (toc || line.startsWith("# ") || line.startsWith("![") || line.startsWith("|") || /^\[.*\]\(.*\)$/.test(line)) continue;
     if (line.startsWith("## ")) out.push({ title: line.slice(3), body: [] });
     else if (out.length) out[out.length - 1].body.push(line);
   }
   return out;
 }
-const SECTIONS = sections(guide);
+const SECTIONS = [adding, library, songScreen, playing, sets, editing, helpPage].flatMap(sections);
 
 /** Each match of the search in a piece of text, marked. */
 function marked(text: string, q: string): ReactNode {

@@ -1,0 +1,79 @@
+# Adding songs
+
+Get songs into your library: one at a time, or a whole OnSong library at once.
+
+<!-- toc -->
+
+- [Add a song](#add-a-song)
+- [Check it before adding](#check-it-before-adding)
+- [Tidy with Claude](#tidy-with-claude)
+- [Bring in an OnSong library](#bring-in-an-onsong-library)
+- [Tidy up the songs](#tidy-up-the-songs)
+
+<!-- /toc -->
+
+## Add a song
+
+![The Add a song dialog](../images/add-a-song.png)
+
+Press **Add a song** at the bottom of the song list, then pick a tab:
+
+- **Find a song:** type the title (and artist, if you know it) and press **Search**. Pick a chord page; Ultimate Guitar and other chord sites come first. **Back to results** tries another.
+- **From a link:** paste the address of a chord page or a ChordPro file, then press **Fetch**.
+- **Lyrics only:** type the title, press **Search** and pick a result. There are no chords; add them on the song screen.
+- **File:** choose or drop a ChordPro, OnSong or plain-text chord sheet. PDFs can't be read yet: copy the text and use **Paste**.
+- **Paste:** paste a chord sheet (chords on the line above the words) or ChordPro, then press **Read it**.
+- **Type it in:** give the title (and artist) and press **Start the song**. It opens empty in edit mode, ready for **Add a line**.
+
+## Check it before adding
+
+![Checking a song before adding it](../images/add-check.png)
+
+- Check the title, artist, key and tempo. **Show the sheet** shows the whole song.
+- The tempo is looked up on SongBPM (or Deezer) when the source has none. If you add the song first, it's set when found.
+- Slow songs are often counted at double time. If it feels twice as fast as the recording, press **Halve**.
+
+## Tidy with Claude
+
+With **Tidy with Claude** ticked, Claude cleans up what was read:
+
+- It takes out what isn't the song: site names, ads, tab notes, copyright lines.
+- It names the sections and folds repeats.
+- The chords stay where the page had them. If Claude's version has fewer, a note says so.
+
+It takes up to half a minute and needs Claude Code on this Mac. **Add without tidying** skips the wait; untick it to keep the song exactly as read. On a tablet it's off: tidying needs the Mac.
+
+## Bring in an OnSong library
+
+1. In OnSong, make a backup (Utilities, then Backup) and copy the `.backup` file to this Mac.
+2. Press **Add a song**, choose **File**, and choose or drop the backup.
+3. Check the count of songs and sets. **Show the songs** lists them.
+
+What comes in:
+
+- Songs with their sections, chords, key and OnSong's Flow (play order). Tempos too; missing ones are looked up straight after.
+- OnSong's sticky notes become the song's note, each once.
+- Sets with their names, dates and songs. Untick **Bring in the sets too** for just the songs. A set with no date is dated today.
+- Songs are tidied as they come in (see Tidy up the songs).
+
+What's left out:
+
+- A song you already have (same title and artist). Sets use yours, and its OnSong notes are added to its note.
+- A set that's already there, songs OnSong deleted, and songs with no words or chords.
+- If the backup is too big for the browser (about a thousand songs), songs in sets come first and a note says how many were left out.
+
+Press **Undo** (or ⌘Z) straight after to take the whole lot out again.
+
+## Tidy up the songs
+
+Press the three dots beside **Add a song**, then **Tidy up the songs**. **Undo** (or ⌘Z) straight after puts them back.
+
+- A cue like "(Chorus)" or "(x2)" at the end of a section goes into the order, and the cue line comes out.
+- A heading left in the words, like "Verse 1 (2x):", becomes the section's name.
+- Two same-named sections always played together become one.
+- A line of chords kept as words becomes chords.
+- Copyright lines, the source site and "END" come out. A capo line moves to the note.
+- In the note, a tempo ("90 bpm") sets the song's tempo and comes out. Only the last "Transpose" line stays, repeated lines are kept once, and an empty note goes.
+- Cues for one line, like "(x2)" after a single line, stay.
+
+[← All docs](../README.md)

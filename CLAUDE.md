@@ -18,7 +18,7 @@ Use the WebKit driver rather than guessing: with `make dev` running, `node tools
 
 ## Docs
 
-When a feature is added or changed, update `docs/using.md` in the same change: short plain sentences, a `##` section per task, the facts needed to use it. It becomes the in-app help later.
+When a feature is added or changed, update its page in `docs/guide/` in the same change: short plain sentences and bullets, a `##` section per task, the facts needed to use it. Those pages are also the in-app help (`src/Help.tsx`), so follow the rules in `docs/README.md`. Retake a screenshot in `docs/images/` when the screen it shows has changed.
 
 ## Content
 
