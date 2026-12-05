@@ -16,9 +16,10 @@ The plan, from the README and `docs/prototype.md`: get the song screen right in 
 
 ## Next, in order
 
-1. **Close the song screen's open items** (the brief's "Unresolved" line): anything still unsettled in edit-mode chord dragging is the user's to name.
-2. **Signing and the version bump**, from two-edged-sword: `signing.local` is read but no identity is set up, and the version isn't bumped on a build. Only needed to share the app or stop macOS's warnings.
-3. **iPad discovery** (NWBrowser) for sync, if an iPad app comes.
+The song screen's brief has nothing unresolved (its last open item, edit-mode chord dragging, was settled in the build).
+
+1. **Signing and the version bump**, from two-edged-sword: `signing.local` is read but no identity is set up, and the version isn't bumped on a build. Only needed to share the app or stop macOS's warnings.
+2. **iPad discovery** (NWBrowser) for sync, if an iPad app comes.
 
 Set lists were settled on 2026-12-04: named, dated sets; one in use shows in the rail; a song's key stays the song's, not the set's. Still undecided in PRODUCT.md: sharing songs with the rest of the worship team, and which web sources are searched.
 

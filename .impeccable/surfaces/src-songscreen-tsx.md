@@ -25,7 +25,7 @@ Decided for sets (2026-12-04): a Sets screen in the main column (from All sets i
 
 Decided for playing a set (2026-12-04): Next while playing starts the next song at once. At a song's end in a set, the next song opens on the stage, waiting: key, beat dots, Play (the one blue button) and a ghost × to leave, with "Next in <set>. Press Play or Space when you're ready." under the byline in Text 700, never yellow. Count-in (two bars) is a toggle beside Sound, on by default; both carry from song to song.
 
-Unresolved: edit-mode chord dragging details.
+Unresolved: nothing. Edit-mode chord dragging was settled in the build (2026-12-05): chords outlined in edit mode and fixed outside it, dragged to any letter on any line, clicked to change, lengthen or remove, a letter clicked to add one, and all of it from the keyboard.
 
 ## Direction contract
 
