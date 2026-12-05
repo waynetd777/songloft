@@ -2842,6 +2842,14 @@ textarea.note-words:focus-visible {
   .sheet-tools .segmented {
     height: 36px;
   }
+  .sheet-tools .btn.small,
+  .sheet-tools .segmented button {
+    min-height: 0;
+  }
+  .sheet-tools .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
   .sheet-tools .btn,
   .sheet-tools .segmented button {
     padding-left: 9px;
@@ -2849,6 +2857,13 @@ textarea.note-words:focus-visible {
   }
   .sheet-tools .btn:has(.tool-label) {
     min-width: 36px;
+  }
+  /* Edit and More join the first row, at its right, so the two rows are even */
+  .sheet-tools > .tool-group:first-of-type {
+    order: -2;
+  }
+  .sheet-tools > .tool-group:last-of-type {
+    order: -1;
   }
   /* playing: the title, smaller, on its own row, and under it the key, Stop and the beat */
   body.stage .song-head {
