@@ -1,0 +1,4 @@
+#!/bin/sh
+# Songloft's own pre-commit: the full lint (rustfmt, clippy, ktlint, Prettier, ESLint). sift's hook
+# runs this first. Skip once with `git commit --no-verify`.
+exec make lint
