@@ -1,5 +1,6 @@
 // One song: its key and tempo, the route of its arrangement, and the sheet.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { interval, KEYS, parseKey, transposeKey } from "./chords";
 import { tapTempo, useMetronome } from "./metronome";
 import { RouteMap } from "./RouteMap";
@@ -343,6 +344,44 @@ export function SongScreen({
 
   // on a touch screen Add a section is in the More menu, so the toolbar fits on one row
   const coarse = matchMedia("(pointer: coarse)").matches;
+  const phone = matchMedia("(max-width: 600px)").matches;
+
+  // On a phone the key, tempo and toolbar tuck away while you scroll down the words, and come back
+  // when you scroll up a little or reach the top. The sheet scrolls by what they took, so the words
+  // stay where they are on the screen.
+  const mainRef = useRef<HTMLElement>(null);
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    setTucked(false);
+    const sheet = mainRef.current?.querySelector<HTMLElement>(".sheet");
+    if (!phone || editing || stage || !sheet) return;
+    let last = sheet.scrollTop;
+    let up = 0;
+    let on = false;
+    const tuck = (to: boolean, keep: boolean) => {
+      const before = sheet.getBoundingClientRect().top;
+      on = to;
+      up = 0;
+      flushSync(() => setTucked(to));
+      if (keep) sheet.scrollTop += sheet.getBoundingClientRect().top - before;
+      last = sheet.scrollTop;
+    };
+    const scroll = () => {
+      const y = sheet.scrollTop;
+      const d = y - last;
+      last = y;
+      if (!on) {
+        if (d > 0 && y > 160) tuck(true, true);
+      } else if (y <= 0) {
+        tuck(false, false);
+      } else {
+        up = d < 0 ? up + d : 0;
+        if (up < -40) tuck(false, true);
+      }
+    };
+    sheet.addEventListener("scroll", scroll, { passive: true });
+    return () => sheet.removeEventListener("scroll", scroll);
+  }, [phone, editing, stage, song.id]);
 
   // A finger swiped across the words: left for the next song, right for the one before. Not while
   // editing (a finger drags chords then) or playing, and only a quick, mostly sideways stroke.
@@ -372,7 +411,12 @@ export function SongScreen({
   };
 
   return (
-    <main className={`main${playing ? " playing" : ""}${waiting ? " waiting" : ""}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    <main
+      ref={mainRef}
+      className={`main${playing ? " playing" : ""}${waiting ? " waiting" : ""}${tucked ? " tucked" : ""}`}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
       <header className="song-head">
         <div className="title-block">
           {menuButton}
@@ -646,7 +690,7 @@ export function SongScreen({
               </button>
             </span>
           </div>
-          <div className="tool-group">
+          <div className="tool-group view-tools">
             <button
               className={`btn small${route ? "" : " ghost"}`}
               onClick={() => onRoute(!route)}
@@ -685,7 +729,7 @@ export function SongScreen({
               </button>
             </span>
           </div>
-          <div className="tool-group">
+          <div className="tool-group listen-tools">
             <button
               className="btn ghost small"
               aria-haspopup="menu"
@@ -763,6 +807,19 @@ export function SongScreen({
                   ? [{ label: "Add a section", onSelect: () => setAddAt({ x: more.x - 240, y: more.y, n: (addAt?.n ?? 0) + 1 }) }]
                   : []),
                 { label: song.note ? "Change the note" : "Add a note", onSelect: () => setNoting(true) },
+                // a phone's toolbar keeps to one row: the route, the words' size and Listen are here instead
+                ...(phone
+                  ? [
+                      { separator: true as const },
+                      { label: route ? "Hide the route" : "Show the route", onSelect: () => onRoute(!route) },
+                      { label: "Smaller words", stay: true, onSelect: () => setSize((x) => Math.max(MIN_SIZE, x - 2)) },
+                      { label: "Larger words", stay: true, onSelect: () => setSize((x) => Math.min(MAX_SIZE, x + 2)) },
+                      { separator: true as const },
+                      { heading: "Listen on" },
+                      { label: "Apple Music", onSelect: () => listenTo("apple") },
+                      { label: "YouTube", onSelect: () => listenTo("youtube") },
+                    ]
+                  : []),
                 { separator: true },
                 { heading: "Share the song" },
                 { label: "Copy as text", onSelect: () => void copyText() },

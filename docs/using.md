@@ -124,7 +124,7 @@ The line across the top is the song's order. Each stop on it is one time a secti
 
 Press **Full screen** beside **Play** (or `F`) to see just the words and chords, filling the screen, as when playing but without the beat. The arrows go from section to section. Press **Play** (or `Space`) to play from there; stopping comes back to reading. Press **×** at the top right, `F` or `Esc` to go back.
 
-On a phone, the header keeps the key, the tempo, **Play** and full screen (the square button); set the time and tap a tempo on the Mac or a tablet. The toolbar takes two rows. A phone stays upright; a tablet turns.
+On a phone, the header keeps the key, the tempo, **Play** and full screen (the square button); set the time and tap a tempo on the Mac or a tablet. The toolbar keeps to one row: show the route, change the words' size and listen from **⋯**. Scroll down the words and the key, tempo and toolbar tuck away; scroll up a little to bring them back. A phone stays upright; a tablet turns.
 
 The screen stays on while a song plays, waits to start or is full screen, so a tablet on a stand doesn't dim. On an Android tablet, **Back** leaves full screen and closes the song list, a menu or a box, as `Esc` does.
 

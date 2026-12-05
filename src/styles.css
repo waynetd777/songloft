@@ -2833,15 +2833,22 @@ textarea.note-words:focus-visible {
     width: 17px;
     height: 17px;
   }
-  /* the toolbar wraps to a second row rather than scrolling, so no button slides under another;
-     smaller than the tablet's 44px, so it takes two rows and not three */
+  /* one row of 36px buttons: the route, the words' size and Listen are in More instead */
   .sheet-tools {
     padding: 8px 16px 0;
     column-gap: 12px;
-    row-gap: 8px;
   }
   .sheet-tools .tool-group {
     gap: 8px;
+  }
+  .sheet-tools .view-tools,
+  .sheet-tools .listen-tools {
+    display: none;
+  }
+  /* scrolled down the words, the key, tempo and toolbar are tucked away (SongScreen) */
+  .main.tucked .head-controls,
+  .main.tucked .sheet-tools {
+    display: none;
   }
   .sheet-tools .btn,
   .sheet-tools .segmented {
@@ -2862,13 +2869,6 @@ textarea.note-words:focus-visible {
   }
   .sheet-tools .btn:has(.tool-label) {
     min-width: 36px;
-  }
-  /* Edit and More join the first row, at its right, so the two rows are even */
-  .sheet-tools > .tool-group:first-of-type {
-    order: -2;
-  }
-  .sheet-tools > .tool-group:last-of-type {
-    order: -1;
   }
   /* playing: the title, smaller, on its own row, and under it the key, Stop and the beat */
   body.stage .song-head {

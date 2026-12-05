@@ -134,7 +134,17 @@ export const useConfirm = () => useContext(ConfirmContext);
 // --- Menus -------------------------------------------------------------------------------------
 
 export type MenuItem =
-  { label: string; onSelect: () => void; swatch?: string; danger?: boolean; hint?: string } | { separator: true } | { heading: string };
+  | {
+      label: string;
+      onSelect: () => void;
+      swatch?: string;
+      danger?: boolean;
+      hint?: string;
+      /** The menu stays open, for a step that's often pressed again (larger words). */
+      stay?: boolean;
+    }
+  | { separator: true }
+  | { heading: string };
 
 /** A menu at a point on the screen, drawn over everything (so a panel's edge never cuts it off) and
  *  kept inside the window. Arrow keys move through it; Esc or a press outside closes it. */
@@ -209,7 +219,7 @@ export function Menu({
             role="menuitem"
             className={it.danger ? "danger" : undefined}
             onClick={() => {
-              close.current();
+              if (!it.stay) close.current();
               it.onSelect();
             }}
           >
