@@ -172,8 +172,17 @@ export function Menu({
     const el = box.current!;
     const r = el.getBoundingClientRect();
     const left = Math.max(8, Math.min(alignRight ? x - r.width : x, window.innerWidth - r.width - 8));
-    // Below the point if it fits, otherwise above it, otherwise as high as the window allows.
-    const top = y + r.height + 8 <= window.innerHeight ? y : Math.max(8, Math.min(y - r.height, window.innerHeight - r.height - 8));
+    // Below the point if it fits. A tall menu with a fair room below (a phone's More) still opens below
+    // and scrolls, rather than moving up over the button that opened it, where the same tap could land
+    // on one of its items. Otherwise above the point, otherwise as high as the window allows.
+    const room = window.innerHeight - y - 8;
+    let top: number;
+    if (r.height <= room) top = y;
+    else if (room >= 280) {
+      top = y;
+      el.style.maxHeight = `calc(${room}px - var(--safe-bottom))`;
+      el.style.overflowY = "auto";
+    } else top = Math.max(8, Math.min(y - r.height, window.innerHeight - r.height - 8));
     el.style.left = `${left}px`;
     el.style.top = `${top}px`;
     el.querySelector<HTMLElement>("button")?.focus();
