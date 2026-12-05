@@ -264,12 +264,10 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
   };
 
   const chordDown = (e: React.PointerEvent, c: Placed) => {
-    if (e.button !== 0) return;
-    // only edit mode drags a chord; otherwise a press is a click, and a finger can still scroll from it
-    if (editing) {
-      e.preventDefault();
-      e.currentTarget.setPointerCapture(e.pointerId);
-    }
+    // only edit mode drags or changes a chord; otherwise it's part of the words, and a finger scrolls from it
+    if (e.button !== 0 || !editing) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
     setDrag({ id: c.id, label: show(c.chord), x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false });
   };
   const chordMove = (e: React.PointerEvent) => {
@@ -421,7 +419,7 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                                       onPointerMove={chordMove}
                                       onPointerUp={(e) => chordUp(e, c, { section: s.id, line: li, at: c.at })}
                                       onPointerCancel={() => setDrag(null)}
-                                      onClick={(e) => e.stopPropagation()}
+                                      onClick={editing ? (e) => e.stopPropagation() : undefined}
                                     >
                                       {show(c.chord)}
                                     </span>

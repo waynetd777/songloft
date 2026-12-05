@@ -90,9 +90,9 @@ Press **All sets** at the top of the song list to see every set: those coming up
 
 ## Change the order
 
-The line across the top is the song's order. Each stop on it is one time a section is played, with a short name: V1 for Verse 1, Ch for Chorus, R for Refrain, Br for Bridge.
+The line across the top is the song's order. Each stop on it is one time a section is played, with a short name: V1 for Verse 1, Ch for Chorus, R for Refrain, Br for Bridge. Tap a stop to go to that section. The order changes only in edit mode: press **Edit** first (**Add a section** turns it on for you).
 
-- **Route** in the toolbar hides the line, for more room for the words, and shows it again. It stays hidden for every song until you turn it back on, except while you're editing.
+- **Route** in the toolbar hides the line, for more room for the words, and shows it again. It stays hidden for every song until you turn it back on, editing or not: show it to move sections around.
 - Drag a stop left or right to move it.
 - Drag a stop down into the box that appears below the line to take it out.
 - **Add a section** plays a section again, at the end. On a tablet it's in the **More** menu (⋯).
@@ -111,8 +111,8 @@ The line across the top is the song's order. Each stop on it is one time a secti
 
 ## Edit the chords and words
 
-- Press **Edit**, then drag a chord to another letter, on the same line or any other. In edit mode each chord is outlined, to show it can be picked up. Outside edit mode chords don't move, so a stray finger can't shift one.
-- Click a chord to change it or take it out. **Lasts** sets how long it plays: a bar unless you choose otherwise, or a number of beats, or two bars; picking one changes the chord straight away. In edit mode a chord that isn't a bar long shows its beats beside it.
+- Press **Edit**, then drag a chord to another letter, on the same line or any other. In edit mode each chord is outlined, to show it can be picked up. Outside edit mode chords can't be moved or changed, so a stray finger can't shift one.
+- In edit mode, click a chord to change it or take it out. **Lasts** sets how long it plays: a bar unless you choose otherwise, or a number of beats, or two bars; picking one changes the chord straight away. In edit mode a chord that isn't a bar long shows its beats beside it.
 - Press **Edit**, then click a letter to add a chord there. Press **Edit** again when you've finished.
 - With the keyboard: press **Edit**, Tab to a chord, then the left and right arrows move it, Enter changes it and Delete takes it out.
 - To change a line's words, press **Edit**, then the pencil at the end of the line. The chords stay over their syllables. Enter keeps the words and goes on to the next line; Esc leaves the line as it was. Clear a line with no chords to take it out.

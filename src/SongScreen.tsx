@@ -45,8 +45,8 @@ type Props = {
    *  (the line lit, gliding). The same for every song. */
   follow: Follow;
   onFollow: (f: Follow) => void;
-  /** The route map shown above the words, or hidden for more room: the same for every song. Editing
-   *  shows it anyway, since adding and moving sections happens on it. */
+  /** The route map shown above the words, or hidden for more room: the same for every song, editing
+   *  or not (Add a section shows it while it's open). */
   route: boolean;
   onRoute: (on: boolean) => void;
   /** The words' size, the same for every song. */
@@ -620,13 +620,14 @@ export function SongScreen({
           {!stage && <div className="top-actions">{actions}</div>}
         </div>
       </header>
-      {(route || editing || addAt) && (
+      {(route || addAt) && (
         <RouteMap
           addAt={addAt}
           song={song}
           current={current}
           pulse={playing && beat === 0}
           compact={stage}
+          editing={editing}
           progress={progress}
           onSelect={setCurrent}
           onOrder={(order, label, announce) => onChange({ ...song, order }, label, announce)}
@@ -761,7 +762,11 @@ export function SongScreen({
           <div className="tool-group">
             <button
               className="btn ghost small add-section"
-              onClick={(e) => setAddAt({ ...below(e.currentTarget), n: (addAt?.n ?? 0) + 1 })}
+              onClick={(e) => {
+                // adding a section is an edit, so it starts edit mode
+                setEditing(true);
+                setAddAt({ ...below(e.currentTarget), n: (addAt?.n ?? 0) + 1 });
+              }}
               data-tip="Play a section again"
             >
               Add a section
@@ -804,7 +809,12 @@ export function SongScreen({
                   onSelect: onToggleSet,
                 },
                 ...(coarse
-                  ? [{ label: "Add a section", onSelect: () => setAddAt({ x: more.x - 240, y: more.y, n: (addAt?.n ?? 0) + 1 }) }]
+                  ? [
+                      {
+                        label: "Add a section",
+                        onSelect: () => (setEditing(true), setAddAt({ x: more.x - 240, y: more.y, n: (addAt?.n ?? 0) + 1 })),
+                      },
+                    ]
                   : []),
                 { label: song.note ? "Change the note" : "Add a note", onSelect: () => setNoting(true) },
                 // a phone's toolbar keeps to one row: the route, the words' size and Listen are here instead

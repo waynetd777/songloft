@@ -2945,3 +2945,12 @@ textarea.note-words:focus-visible {
     display: none;
   }
 }
+
+/* out of edit mode a station is only somewhere to go, and a chord only something to read */
+.route:not(.editing) .station {
+  cursor: pointer;
+}
+.sheet:not(.editing) .chord {
+  cursor: inherit;
+  touch-action: auto;
+}

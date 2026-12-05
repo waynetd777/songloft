@@ -40,6 +40,8 @@ type Props = {
   pulse: boolean;
   /** The strip shown while playing. */
   compact: boolean;
+  /** Only in edit mode can the stations be moved, taken out or added; otherwise a tap goes to one. */
+  editing: boolean;
   /** The bar playing in the current section, while playing. */
   progress: { bar: number; bars: number } | null;
   /** A request from the Add a section button to open the add menu at a point. */
@@ -80,7 +82,7 @@ function path(points: { x: number; y: number }[], step: number): string[] {
   });
 }
 
-export function RouteMap({ song, current, pulse, compact, progress, addAt, onSelect, onOrder, onSong, onCreated }: Props) {
+export function RouteMap({ song, current, pulse, compact, editing, progress, addAt, onSelect, onOrder, onSong, onCreated }: Props) {
   const [naming, setNaming] = useState<{ x: number; y: number; at: number | null } | null>(null);
   // A line under the map says the stops drag, until the first time one has been dragged.
   const [hint, setHint] = useState(() => localStorage.getItem(HINT_KEY) !== "done");
@@ -155,7 +157,7 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
   };
 
   const down = (e: React.PointerEvent, i: number) => {
-    if (e.button !== 0 || compact) return;
+    if (e.button !== 0 || compact || !editing) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     setDrag({ from: i, to: i, startX: e.clientX, startY: e.clientY, dx: 0, dy: 0, moved: false, removing: false });
     // A long press on a touch screen opens the station's menu, as a right-click does.
@@ -238,12 +240,12 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
 
   return (
     <div
-      className={`route${compact ? " compact" : ""}${drag?.moved ? " dragging" : ""}`}
+      className={`route${compact ? " compact" : ""}${editing ? " editing" : ""}${drag?.moved ? " dragging" : ""}`}
       ref={box}
       role="group"
       aria-label={`Song order: ${stops.map((s) => s.label).join(", ")}`}
       onContextMenu={(e) => {
-        if (compact) return;
+        if (compact || !editing) return;
         e.preventDefault();
         setMenu({ x: e.clientX, y: e.clientY, at: null });
       }}
@@ -294,7 +296,7 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
               aria-label={`${s.label}, ${KIND_NAMES[s.kind]}, ${i + 1} of ${n}`}
               aria-current={isNow ? "step" : undefined}
               data-tip={
-                compact || drag
+                compact || drag || !editing
                   ? undefined
                   : "Drag to move it, or down to take it out. With the keys, ← and → move it. Right-click for more."
               }
@@ -305,12 +307,14 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
               onPointerUp={up}
               onPointerCancel={cancel}
               onLostPointerCapture={() => dragRef.current && up()}
+              onClick={!editing && !compact ? () => onSelect(i) : undefined}
               onContextMenu={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                if (!compact) setMenu({ x: e.clientX, y: e.clientY, at: i });
+                if (!compact && editing) setMenu({ x: e.clientX, y: e.clientY, at: i });
               }}
               onKeyDown={(e) => {
+                if (!editing) return;
                 if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
                   e.preventDefault();
                   swap(i, i + (e.key === "ArrowLeft" ? -1 : 1));
@@ -347,7 +351,7 @@ export function RouteMap({ song, current, pulse, compact, progress, addAt, onSel
           </div>
         )}
       </div>
-      {hint && !compact && n > 1 && (
+      {hint && !compact && editing && n > 1 && (
         <p className="route-hint">
           Drag a stop along the line to change the order. <span className="fine">Right-click it</span>
           <span className="coarse">Press and hold it</span> to copy or delete its section.
