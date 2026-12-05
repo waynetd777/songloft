@@ -18,7 +18,7 @@ Each set has a date and an optional name (without one it's called by its date, l
 - Add the song you're on: **More** (three dots), then **Add to** the set. With no set in use, this starts one for today.
 - Drag a song by the dots on its right to move it, or press Alt with up or down.
 - While playing, **Next** opens and starts the next song.
-- When a song ends, the next one opens full screen and waits. Press **Play** or Space when ready, or **×** (or Esc) to stop. Playing stops after the last song.
+- When a song ends, the next one opens full screen and waits. Press **Scroll** or Space when ready, or **×** (or Esc) to stop. Playing stops after the last song.
 
 ## Plan sets ahead
 
@@ -31,5 +31,6 @@ Press **All sets** at the top of the song list: coming up (soonest first), then 
 - **Use this set** puts it in the song list. **Open the first song** then starts it.
 - **Copy for next week** makes the same set a week later.
 - **Delete** removes the set at once; **Undo** or ⌘Z brings it back. The songs stay.
+- On a phone, the sets list and a set show one at a time: press a set to open it, and **All sets** to go back.
 
 [← All docs](../README.md)

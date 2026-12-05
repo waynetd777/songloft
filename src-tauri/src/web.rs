@@ -603,9 +603,32 @@ static BRAVE_CITE: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?s)<cite class="snippet-url[^"]*"[^>]*>(.*?)</cite>"#));
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<!--.*?-->"));
 
+/// A search engine that refused (429 too many, 403 a bot check) is left alone for half an hour: asking
+/// again while refused only keeps the block on, and could make it last.
+struct Refused(std::sync::Mutex<Option<std::time::Instant>>);
+impl Refused {
+    const REST: Duration = Duration::from_secs(30 * 60);
+    fn resting(&self) -> bool {
+        let at = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        at.is_some_and(|t| t.elapsed() < Self::REST)
+    }
+    fn note(&self, status: u16) {
+        if status == 429 || status == 403 {
+            *self.0.lock().unwrap_or_else(|e| e.into_inner()) = Some(std::time::Instant::now());
+        }
+    }
+}
+static BRAVE_REFUSED: Refused = Refused(std::sync::Mutex::new(None));
+static DDG_REFUSED: Refused = Refused(std::sync::Mutex::new(None));
+static UG_REFUSED: Refused = Refused(std::sync::Mutex::new(None));
+const RESTING: &str = "The search is resting after being refused; try again in half an hour.";
+
 /// Brave Search's results page. Its links go through a redirect page (resolved by `resolve`); the
 /// site is the one it shows under each title.
 async fn brave(query: &str) -> Res<Vec<Found>> {
+    if BRAVE_REFUSED.resting() {
+        return Err(RESTING.into());
+    }
     let mut url = Url::parse("https://search.brave.com/search").unwrap();
     url.query_pairs_mut()
         .append_pair("q", query)
@@ -618,6 +641,7 @@ async fn brave(query: &str) -> Res<Vec<Found>> {
         .await
         .map_err(search_error)?;
     if !r.status().is_success() {
+        BRAVE_REFUSED.note(r.status().as_u16());
         return Err(format!(
             "The search answered {}; try again in a minute.",
             r.status().as_u16()
@@ -691,6 +715,9 @@ async fn resolve(f: &Found) -> Option<String> {
 /// A plain form POST to DuckDuckGo's HTML search, with a browser's user agent and few headers (more
 /// draw its bot check).
 async fn ddg(query: &str) -> Res<Vec<Found>> {
+    if DDG_REFUSED.resting() {
+        return Err(RESTING.into());
+    }
     let body = url::form_urlencoded::Serializer::new(String::new())
         .append_pair("q", query)
         .finish();
@@ -704,6 +731,7 @@ async fn ddg(query: &str) -> Res<Vec<Found>> {
         .await
         .map_err(search_error)?;
     if r.status().as_u16() != 200 {
+        DDG_REFUSED.note(r.status().as_u16());
         return Err(format!(
             "The search answered {}; try again in a minute.",
             r.status().as_u16()
@@ -732,6 +760,92 @@ async fn ddg(query: &str) -> Res<Vec<Found>> {
         });
     }
     Ok(out)
+}
+
+static UG_STORE: LazyLock<Regex> =
+    LazyLock::new(|| re(r#"class="js-store" data-content="([^"]+)""#));
+
+/// Ultimate Guitar's own search, for when the web search is refused: its chord sheets and tabs for the
+/// words (title, and artist if given), the most voted first, chords before tabs. Its paid Pro and Official
+/// versions, bass, ukulele and video lessons are left out.
+async fn ultimate_guitar(term: &str) -> Res<Vec<SongHit>> {
+    if UG_REFUSED.resting() {
+        return Err(RESTING.into());
+    }
+    let mut url = Url::parse("https://www.ultimate-guitar.com/search.php").unwrap();
+    url.query_pairs_mut()
+        .append_pair("search_type", "title")
+        .append_pair("value", term);
+    let r = CLIENT
+        .get(url)
+        .header("User-Agent", BROWSER_UA)
+        .header("Accept", "text/html")
+        .send()
+        .await
+        .map_err(search_error)?;
+    if !r.status().is_success() {
+        UG_REFUSED.note(r.status().as_u16());
+        return Err(format!(
+            "The search answered {}; try again in a minute.",
+            r.status().as_u16()
+        ));
+    }
+    let html = r.text().await.map_err(err)?;
+    let Some(store) = UG_STORE.captures(&html) else {
+        return Ok(Vec::new());
+    };
+    let json = store[1]
+        .replace("&quot;", "\"")
+        .replace("&#039;", "'")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&amp;", "&");
+    let data: serde_json::Value = serde_json::from_str(&json).map_err(err)?;
+    let empty = Vec::new();
+    let results = data
+        .pointer("/store/page/data/results")
+        .and_then(|v| v.as_array())
+        .unwrap_or(&empty);
+    let mut hits: Vec<(bool, i64, SongHit)> = results
+        .iter()
+        .filter_map(|r| {
+            let kind = match r.get("type")?.as_str()? {
+                "Chords" => "chords",
+                "Tabs" => "tab",
+                _ => return None,
+            };
+            let url = r.get("tab_url")?.as_str()?.to_string();
+            if !url.contains("/tab/") {
+                return None;
+            }
+            let song = r.get("song_name")?.as_str()?;
+            let artist = r.get("artist_name").and_then(|a| a.as_str()).unwrap_or("");
+            let votes = r.get("votes").and_then(|v| v.as_i64()).unwrap_or(0);
+            let rating = r.get("rating").and_then(|v| v.as_f64()).unwrap_or(0.0);
+            let snippet = if votes > 0 {
+                format!("Rated {rating:.1} by {votes} people")
+            } else {
+                String::new()
+            };
+            Some((
+                kind == "tab",
+                -votes,
+                SongHit {
+                    title: if artist.is_empty() {
+                        song.to_string()
+                    } else {
+                        format!("{song} by {artist}")
+                    },
+                    url,
+                    site: "ultimate-guitar.com".into(),
+                    snippet,
+                    kind,
+                },
+            ))
+        })
+        .collect();
+    hits.sort_by_key(|(tab, votes, _)| (*tab, *votes));
+    Ok(hits.into_iter().map(|(_, _, h)| h).take(15).collect())
 }
 
 /// The web's results for a search: Brave's, or DuckDuckGo's when Brave fails or finds nothing (some
@@ -775,9 +889,22 @@ pub async fn search_songs(q: String) -> Res<Vec<SongHit>> {
     if term.is_empty() {
         return Err("Type a song title to search for.".into());
     }
+    // The web search, or Ultimate Guitar's own when it's refused or finds nothing: the search engines
+    // turn away a computer that searches often (Brave's 429, DuckDuckGo's 403).
+    let found = match web_search(&format!("{term} chords")).await {
+        Ok(found) if !found.is_empty() => found,
+        web => {
+            return match ultimate_guitar(term).await {
+                Ok(hits) if !hits.is_empty() => Ok(hits),
+                ug => Err(web
+                    .err()
+                    .or(ug.err())
+                    .unwrap_or_else(|| format!("Nothing was found for “{term}”."))),
+            };
+        }
+    };
     // Sites that never hold a sheet, and translated copies, are left out before any is resolved.
-    let found: Vec<Found> = web_search(&format!("{term} chords"))
-        .await?
+    let found: Vec<Found> = found
         .into_iter()
         .filter(|f| !SKIP.iter().any(|s| f.host.contains(s)) && !TRANSLATED.is_match(&f.host))
         .take(20)
@@ -871,5 +998,21 @@ mod artist_tests {
         assert!(!same_artist("Leeland", "Michael W. Smith"));
         assert!(!same_artist("Hillsong United", "Hillsong Worship"));
         assert!(!same_artist("Leeland", ""));
+    }
+}
+
+#[cfg(test)]
+mod ug_tests {
+    /// Reaches Ultimate Guitar: run by hand (cargo test -- --ignored).
+    #[test]
+    #[ignore]
+    fn finds_chord_sheets_on_ultimate_guitar() {
+        let hits = tauri::async_runtime::block_on(super::ultimate_guitar("way maker")).unwrap();
+        assert!(!hits.is_empty());
+        assert!(hits[0].url.contains("/tab/"));
+        assert_eq!(hits[0].kind, "chords");
+        for h in hits.iter().take(5) {
+            println!("{} | {} | {} | {}", h.kind, h.title, h.snippet, h.url);
+        }
     }
 }

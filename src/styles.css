@@ -26,8 +26,9 @@
   --bridge-ink: #79dba3;
   --pre: #9b7bff;
   --pre-ink: #c3b1ff;
-  --other: #7d8794;
-  --other-ink: #b9c1cc;
+  /* intro, outro, tag and other parts: orange, so their chords stand apart from the words */
+  --other: #e8892c;
+  --other-ink: #ffb15c;
   --now: #ffd23f;
   --now-ink: #ffd23f;
   --tip-bg: #2b3037;
@@ -36,6 +37,8 @@
   --tip-key: #3d444d;
   /* the primary button: the route's blue, not a white slab on the dark ground */
   --press: #1d6ad0;
+  /* a toggle that's on: its ring, text and (faintly) its fill */
+  --on: #6cb2ff;
   --press-ink: #ffffff;
   --danger: #ff6b5a;
   /* the coral is bright for text on the dark ground, so a filled danger button takes dark text */
@@ -60,8 +63,8 @@
   --bridge-ink: #176a3b;
   --pre: #6a46d8;
   --pre-ink: #5a39bf;
-  --other: #6b7383;
-  --other-ink: #4f5666;
+  --other: #d0700f;
+  --other-ink: #b35a00;
   --now: #d98a00;
   --now-ink: #8a5000;
   --tip-bg: #0f1d3d;
@@ -69,6 +72,7 @@
   --tip-ink: #f4f1ea;
   --tip-key: #2a3a5e;
   --press: #0f1d3d;
+  --on: #1f5fd6;
   --press-ink: #f4f1ea;
   --danger: #c41e35;
   --danger-ink: #ffffff;
@@ -282,7 +286,8 @@ textarea {
 }
 .songs {
   flex: 1;
-  overflow: auto;
+  /* the list only ever scrolls up and down: nothing in it may push it sideways */
+  overflow: hidden auto;
   /* more room on the right: the set's drag grips sit there, clear of the rail's edge */
   padding: 0 20px 12px 8px;
 }
@@ -299,7 +304,54 @@ textarea {
   color: var(--mute);
   font-weight: 700;
 }
+/* the library's name opens its menu: back up, restore, tidy, find tempos */
+/* under the library's heading: what could be done now (tempos to find, songs to tidy), as small links */
+.lib-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: -2px 10px 6px;
+}
+.lib-hints .link {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--on);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lib-hints .link:hover {
+  text-decoration: underline;
+}
+.group .group-menu {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: -3px -6px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.group .group-menu svg {
+  align-self: center;
+  width: 12px;
+  height: 12px;
+  margin-left: -2px;
+  color: var(--mute);
+}
+.group .group-menu:hover,
+.group .group-menu.on {
+  background: var(--raised);
+}
 .group .link {
+  white-space: nowrap;
   margin-left: auto;
   border: 0;
   border-radius: 999px;
@@ -313,7 +365,7 @@ textarea {
 .group .link:hover {
   color: var(--text);
 }
-/* Find tempos and the sort side by side at the right: only the first takes the spare room. */
+/* links side by side at the right: only the first takes the spare room. */
 .group .link + .link {
   margin-left: 0;
 }
@@ -472,7 +524,41 @@ textarea {
   border-top: 1px solid var(--hair);
   padding: 12px 16px;
   display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* sync's state under Add a song: a quiet line, red when the last sync failed */
+.sync-btn {
+  display: flex;
+  align-items: center;
   gap: 8px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--mute);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.sync-btn span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sync-btn svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.sync-btn:hover {
+  color: var(--text);
+  background: var(--raised);
+}
+.sync-btn.trouble {
+  color: var(--danger);
 }
 
 /* ---- controls ---- */
@@ -499,12 +585,13 @@ textarea {
   padding: 6px 12px;
   font-size: 13px;
 }
-/* a toggle that's on is raised, with a ring in the text colour: not a bright fill, and the route blue is
-   kept for the one primary action */
-.btn[aria-pressed="true"] {
-  background: var(--raised);
-  color: var(--text);
-  box-shadow: inset 0 0 0 1.5px var(--text);
+/* a toggle that's on is tinted blue, with a blue ring and blue text: plain to see at a glance, but not a
+   solid fill, which is kept for the one primary action */
+.btn[aria-pressed="true"],
+.segmented button.on {
+  background: color-mix(in srgb, var(--on) 20%, transparent);
+  color: var(--on);
+  box-shadow: inset 0 0 0 2px var(--on);
 }
 .btn.wide {
   flex: 1;
@@ -535,6 +622,54 @@ textarea {
   background: var(--raised);
   color: var(--text);
   box-shadow: inset 0 0 0 1.5px var(--ghost);
+}
+/* Scroll and its options are one pill, split by a hairline: the ▾ holds the beat's sound, the count-in
+   and how the words follow, which are set once and kept from song to song */
+.split {
+  display: inline-flex;
+  align-items: stretch;
+}
+.split.with-options > .btn.play:first-child {
+  border-radius: 999px 0 0 999px;
+  padding-right: 16px;
+}
+.btn.play.options {
+  border-radius: 0 999px 999px 0;
+  padding: 0 14px 0 11px;
+  margin-left: 1px;
+}
+.btn.play.options svg {
+  width: 12px;
+  height: 12px;
+}
+/* Listen, beside the artist: about this song's recording, not about reading it */
+.song-head .by {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.song-head .by > span:first-child {
+  margin-right: 6px;
+}
+.listen-btn {
+  width: 30px;
+  height: 30px;
+  margin: -6px 0;
+}
+.listen-btn svg {
+  width: 16px;
+  height: 16px;
+}
+/* Tap sits in the tempo's tile, after − and +: it only sets the tempo */
+.stepper .tap-in {
+  margin-left: 4px;
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+}
+.stepper .tap-in svg {
+  width: 15px;
+  height: 15px;
 }
 .icon-btn {
   width: 36px;
@@ -1796,6 +1931,17 @@ body.stage .song-head .controls > .btn.next-song {
 .sheet.following .line.playing .chord:not(.playing) {
   color: var(--ink, var(--verse-ink));
 }
+/* gliding: the words move up at the song's pace and nothing is lit or faded */
+.sheet.following.plain .line,
+.sheet.following.plain .sec.now .line {
+  color: var(--text);
+}
+.sheet.following.plain .line .chord:not(.playing) {
+  color: var(--ink, var(--verse-ink));
+}
+.sheet.following.plain .sec.now::before {
+  display: none;
+}
 .chord.playing {
   background: var(--now);
   color: #121417;
@@ -2063,6 +2209,19 @@ mark.hit.now {
   .fact-btn {
     min-height: 56px;
   }
+  /* the tempo's steppers sit inside the tile without making it taller than its neighbours; each still
+     takes a 44px press */
+  .tempo .stepper button {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    margin: -4px 0;
+  }
+  .tempo .stepper button::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
   .song-item {
     min-height: 52px;
   }
@@ -2262,6 +2421,39 @@ mark.hit.now {
     padding: 6px 20px 0;
   }
 }
+/* the way back to the list, only on a phone */
+.set-back {
+  display: none;
+}
+/* a phone: the list of sets, or one set on its own with All sets to go back */
+@media (max-width: 600px) {
+  .sets-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 6px 16px 0;
+  }
+  .sets-body:not(.alone) .set-detail,
+  .sets-body.alone .sets-list {
+    display: none;
+  }
+  .set-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    margin: -8px 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mute);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .set-back svg {
+    width: 14px;
+    height: 14px;
+  }
+}
 @media (pointer: coarse) {
   .set-row {
     min-height: 52px;
@@ -2272,6 +2464,16 @@ mark.hit.now {
 }
 
 /* changing the words, in edit mode: a pencil at each line's end, the line typed in place */
+.line-tools {
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+  align-items: center;
+  margin-left: -0.4em;
+}
+.line-tools .line-edit {
+  margin-left: 0;
+}
 .line-edit {
   align-self: center;
   display: grid;
@@ -2288,6 +2490,35 @@ mark.hit.now {
 .line-edit svg {
   width: 17px;
   height: 17px;
+}
+/* a line's grip: pressed and dragged, the line follows the finger and a rule shows where it will go */
+.line-grip {
+  cursor: grab;
+  touch-action: none;
+}
+.lines {
+  position: relative;
+}
+.line.dragged {
+  position: relative;
+  z-index: 2;
+  background: var(--raised);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.3);
+}
+.line.dragged .line-grip {
+  cursor: grabbing;
+}
+.line-drop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: var(--press);
+  pointer-events: none;
+  z-index: 1;
 }
 .line:hover .line-edit,
 .line-edit:focus-visible {
@@ -2339,6 +2570,9 @@ input.sec-name:focus {
 }
 .add-line {
   margin-top: 8px;
+}
+.add-line + .add-line {
+  margin-left: 8px;
 }
 @media (pointer: coarse) {
   .line-edit {
@@ -2457,11 +2691,6 @@ input.sec-name:focus {
   color: var(--mute);
   margin-right: 2px;
 }
-.segmented button.on {
-  background: var(--raised);
-  color: var(--text);
-  box-shadow: inset 0 0 0 1.5px var(--text);
-}
 /* the ring follows the pill's round ends, so it isn't cut off at the corners */
 .segmented button:first-child {
   border-radius: 999px 0 0 999px;
@@ -2477,6 +2706,16 @@ input.sec-name:focus {
   font-weight: 800;
   vertical-align: 0.5em;
   color: var(--mute);
+}
+/* a line of chords with no words: its places are even steps, each wide enough to press, and in edit
+   mode a dashed rule shows where they are */
+.line.bare .ch {
+  display: inline-block;
+  width: 0.7em;
+}
+.sheet.editing .line.bare .seg > :last-child {
+  min-height: 1.1em;
+  border-bottom: 1.5px dashed var(--hair);
 }
 /* a line of chords with no words: no empty row of words under them (kept in edit mode, to click on) */
 .sheet:not(.editing) .line.bare .seg > :last-child {
@@ -2760,6 +2999,16 @@ textarea.note-words:focus-visible {
   body:not(.stage) .title-block {
     padding-right: 80px;
   }
+  /* New set sits beside the title, so it keeps clear of theme and help too */
+  .sets-screen .song-head > .controls {
+    margin-right: 84px;
+  }
+}
+/* beside the title (a wide window), the header's controls stop short of theme and help above them */
+@media (pointer: coarse) and (min-width: 901px), (min-width: 901px) and (max-width: 1100px) {
+  body:not(.stage) .song-head > .controls {
+    margin-right: 84px;
+  }
 }
 @media (max-width: 900px) {
   .song-head .top-actions {
@@ -2796,7 +3045,7 @@ textarea.note-words:focus-visible {
   .head-controls .fact > span:first-child,
   .head-controls .fact-btn > span,
   .head-controls .time-fact,
-  .head-controls .tap-btn {
+  .head-controls .tap-in {
     display: none;
   }
   .head-controls .fact,
@@ -2840,7 +3089,12 @@ textarea.note-words:focus-visible {
   .head-controls .btn.play {
     padding: 0 14px 0 12px;
     height: 44px;
+  }
+  .head-controls .split {
     margin-left: auto;
+  }
+  .head-controls .btn.play.options {
+    padding: 0 12px 0 9px;
   }
   .btn.head-btn {
     width: 44px;
@@ -2862,17 +3116,13 @@ textarea.note-words:focus-visible {
     width: 17px;
     height: 17px;
   }
-  /* one row of 36px buttons: the route, the words' size and Listen are in More instead */
+  /* one row of 36px buttons */
   .sheet-tools {
     padding: 8px 16px 0;
     column-gap: 12px;
   }
   .sheet-tools .tool-group {
     gap: 8px;
-  }
-  .sheet-tools .view-tools,
-  .sheet-tools .listen-tools {
-    display: none;
   }
   /* scrolled down the words, the key, tempo and toolbar are tucked away (SongScreen) */
   .main.tucked .head-controls,
@@ -2923,6 +3173,11 @@ textarea.note-words:focus-visible {
   }
   .route {
     margin: 6px 16px 0;
+  }
+  /* a line's three tools take less of a narrow line */
+  .line-tools .line-edit {
+    width: 36px;
+    height: 36px;
   }
 }
 

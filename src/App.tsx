@@ -14,8 +14,8 @@ import { download, makeBackup, readBackup } from "./share";
 import type { Song } from "./song";
 import { accepts, barsFor } from "./device";
 import type { Follow } from "./Sheet";
-import { onMac, onTablet } from "./links";
-import { SyncDialog, TabletsDialog } from "./SyncDialog";
+import { canTidy, onMac } from "./links";
+import { SyncButton, SyncDialog, TabletsDialog } from "./SyncDialog";
 
 type Theme = "dark" | "light";
 
@@ -114,8 +114,10 @@ export function App() {
       say(e instanceof Error ? e.message : String(e));
     }
   };
+  // Songs tidying would change (badly imported sheets): offered beside the library's name when there are any.
+  const messy = useMemo(() => songs.filter((s) => cleanUp(s).changes.length).length, [songs]);
   const tidyUp = () => {
-    const n = songs.filter((s) => cleanUp(s).changes.length).length;
+    const n = messy;
     if (!n) return say("Every song is tidy already");
     tidyAll(`Tidied ${plural(n, "song")}`);
   };
@@ -126,8 +128,11 @@ export function App() {
   // The beat's click and the bar counted in: kept from song to song, so a set plays the same throughout.
   const [click, setClick] = useState(() => localStorage.getItem("songloft.click") === "on");
   const [countIn, setCountIn] = useState(() => localStorage.getItem("songloft.countin") !== "off");
-  // How Play follows the song: chord by chord, or line by line.
-  const [follow, setFollow] = useState<Follow>(() => (localStorage.getItem("songloft.follow") === "lines" ? "lines" : "chords"));
+  // How Scroll follows the song: chord by chord, line by line, or gliding with nothing lit.
+  const [follow, setFollow] = useState<Follow>(() => {
+    const saved = localStorage.getItem("songloft.follow");
+    return saved === "lines" || saved === "glide" ? saved : "chords";
+  });
   // The route map above the words, or hidden for more room.
   // On a phone the route starts hidden and the words smaller: there's room for the words or the map.
   const phone = matchMedia("(max-width: 600px)").matches;
@@ -350,16 +355,20 @@ export function App() {
             </section>
           )}
           <h2 className="group">
-            Library <span>{filter ? `${shown.length} of ${songs.length}` : songs.length}</span>
-            {!filter && noTempo.length > 0 && !tempos.run?.running && (
-              <button
-                className="link"
-                onClick={() => void tempos.start(noTempo)}
-                data-tip={`Look up the tempo of the ${noTempo.length === 1 ? "song" : `${noTempo.length} songs`} with none`}
-              >
-                Find tempos
-              </button>
-            )}
+            <button
+              className={`group-menu${libMenu ? " on" : ""}`}
+              aria-haspopup="menu"
+              data-tip="Back up, restore or tidy the library"
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                setLibMenu(libMenu ? null : { x: r.left, y: r.bottom + 4 });
+              }}
+            >
+              Library <span>{filter ? `${shown.length} of ${songs.length}` : songs.length}</span>
+              <svg viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
             {songs.length > 1 && (
               <button
                 className={`link sort-btn${sortMenu ? " on" : ""}`}
@@ -398,6 +407,25 @@ export function App() {
               ]}
             />
           )}
+          {/* what the library could do with now: songs with no tempo, songs imported untidily */}
+          {!filter && ((noTempo.length > 0 && !tempos.run?.running) || (messy > 0 && canTidy())) && (
+            <p className="note lib-hints">
+              {noTempo.length > 0 && !tempos.run?.running && (
+                <button
+                  className="link"
+                  onClick={() => void tempos.start(noTempo)}
+                  data-tip={`Look up the tempo of the ${noTempo.length === 1 ? "song" : `${noTempo.length} songs`} with none`}
+                >
+                  Find {noTempo.length === 1 ? "1 tempo" : `${noTempo.length} tempos`}
+                </button>
+              )}
+              {messy > 0 && canTidy() && (
+                <button className="link" onClick={tidyUp} data-tip="Fix headings, repeats and stray symbols left by importing">
+                  Tidy {messy === 1 ? "1 song" : `${messy} songs`}
+                </button>
+              )}
+            </p>
+          )}
           {tempos.run && (
             <p className="note tempo-run" role="status">
               {tempos.run.running ? (
@@ -433,22 +461,7 @@ export function App() {
           <button className="btn wide ghost" onClick={() => setImporting(true)}>
             Add a song
           </button>
-          <button
-            className="icon-btn"
-            aria-label="Library"
-            aria-haspopup="menu"
-            data-tip="Back up, restore or tidy the library"
-            onClick={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              setLibMenu({ x: r.right, y: r.top - 8 });
-            }}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="5" cy="12" r="2" fill="currentColor" />
-              <circle cx="12" cy="12" r="2" fill="currentColor" />
-              <circle cx="19" cy="12" r="2" fill="currentColor" />
-            </svg>
-          </button>
+          <SyncButton onOpen={() => setSyncing(true)} />
           <input
             ref={restoreInput}
             type="file"
@@ -464,18 +477,20 @@ export function App() {
             <Menu
               x={libMenu.x}
               y={libMenu.y}
-              alignRight
               label="Library"
               onClose={() => setLibMenu(null)}
               items={[
                 { label: "Back up the library", onSelect: backUp },
                 { label: "Restore from a backup…", onSelect: () => restoreInput.current?.click() },
                 { label: "Tidy up the songs", onSelect: tidyUp },
-                ...(onMac()
-                  ? [{ label: "Tablets…", onSelect: () => setSyncing(true) }]
-                  : onTablet()
-                    ? [{ label: "Sync with your Mac…", onSelect: () => setSyncing(true) }]
-                    : []),
+                ...(noTempo.length && !tempos.run?.running
+                  ? [
+                      {
+                        label: `Find tempos for ${noTempo.length === 1 ? "1 song" : `${noTempo.length} songs`}`,
+                        onSelect: () => void tempos.start(noTempo),
+                      },
+                    ]
+                  : []),
               ]}
             />
           )}

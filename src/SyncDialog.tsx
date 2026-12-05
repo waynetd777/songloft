@@ -1,11 +1,12 @@
-// Sync's dialog, from the library's ⋯ menu. On the Mac, Tablets: a pairing code, and the tablets paired
+// Sync's dialog, from the sync button in the song list's foot. On the Mac, Tablets: a pairing code, and the tablets paired
 // with how each last synced (sync.rs). On a tablet, Sync with your Mac: finding and pairing with it, and
 // how syncing is going (syncClient.ts).
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { Dialog } from "./ui";
-import { deviceLine, type Device } from "./syncStatus";
+import { ago, deviceLine, failing, type Device } from "./syncStatus";
+import { onMac, onTablet } from "./links";
 import { DEFAULT_PORT, discover, pair, syncLine, syncNow, unpair, useSync, type Found } from "./syncClient";
 
 /** The Mac's Tablets dialog. */
@@ -278,5 +279,70 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
         )}
       </div>
     </Dialog>
+  );
+}
+
+/** Sync in the song list's foot, where it's seen: how the last sync went, in a few words, and a press
+ *  opens Tablets (the Mac) or Sync with your Mac (a tablet). Nothing in the browser prototype. */
+export function SyncButton({ onOpen }: { onOpen: () => void }) {
+  const mac = onMac();
+  const tablet = !mac && onTablet();
+  const [devices, setDevices] = useState<Device[] | null>(null);
+  const [now, setNow] = useState(Date.now());
+  const sync = useSync();
+  useEffect(() => {
+    if (!mac) return;
+    const load = () =>
+      invoke<Device[]>("sync_devices")
+        .then(setDevices)
+        .catch(() => {});
+    load();
+    const un = listen("sync-devices", load);
+    const t = window.setInterval(() => (load(), setNow(Date.now())), 60_000);
+    return () => {
+      void un.then((f) => f());
+      clearInterval(t);
+    };
+  }, [mac]);
+  useEffect(() => {
+    if (!tablet) return;
+    const t = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, [tablet]);
+  if (!mac && !tablet) return null;
+
+  let text: string;
+  let trouble = false;
+  if (mac) {
+    if (!devices?.length) text = "Pair a tablet";
+    else {
+      const latest = devices.reduce((a, b) => (Math.max(b.ok, b.errAt) > Math.max(a.ok, a.errAt) ? b : a));
+      trouble = devices.some((d) => failing(d));
+      const when = latest.ok ? `synced ${ago(latest.ok, now)}` : "not synced yet";
+      text = devices.length === 1 ? `${latest.name} · ${when}` : `${devices.length} tablets · ${when}`;
+    }
+  } else if (!sync.paired) text = "Sync with your Mac";
+  else {
+    trouble = !!sync.error && sync.errAt >= sync.last;
+    text = sync.busy
+      ? "Syncing…"
+      : trouble
+        ? `Sync failed ${ago(sync.errAt, now)}`
+        : sync.last
+          ? `Synced ${ago(sync.last, now)}`
+          : "Not synced yet";
+  }
+  return (
+    <button
+      className={`sync-btn${trouble ? " trouble" : ""}`}
+      onClick={onOpen}
+      data-tip={mac ? "Tablets: pair one, and how each last synced" : "Sync with your Mac"}
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="3" y="1.5" width="10" height="13" rx="1.8" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <circle cx="8" cy="12.2" r="0.8" fill="currentColor" />
+      </svg>
+      <span>{text}</span>
+    </button>
   );
 }

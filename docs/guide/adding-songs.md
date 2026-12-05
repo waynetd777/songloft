@@ -66,7 +66,7 @@ Press **Undo** (or ⌘Z) straight after to take the whole lot out again.
 
 ## Tidy up the songs
 
-Press the three dots beside **Add a song**, then **Tidy up the songs**. **Undo** (or ⌘Z) straight after puts them back.
+When some songs could be tidied, a link under **Library** says how many ("Tidy 5 songs"); press it. It's also in the **Library** menu as **Tidy up the songs**. **Undo** (or ⌘Z) straight after puts them back.
 
 - A cue like "(Chorus)" or "(x2)" at the end of a section goes into the order, and the cue line comes out.
 - A heading left in the words, like "Verse 1 (2x):", becomes the section's name.

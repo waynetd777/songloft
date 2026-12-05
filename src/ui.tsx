@@ -148,8 +148,20 @@ export type MenuItem =
   | { separator: true }
   | { heading: string };
 
+/** The button last pressed, and when: a menu opened by it knows its button (below). */
+let lastPress: { el: Element; at: number } | null = null;
+window.addEventListener(
+  "pointerdown",
+  (e) => {
+    const b = e.target instanceof Element ? e.target.closest("button, [role=button]") : null;
+    lastPress = b ? { el: b, at: Date.now() } : null;
+  },
+  true,
+);
+
 /** A menu at a point on the screen, drawn over everything (so a panel's edge never cuts it off) and
- *  kept inside the window. Arrow keys move through it; Esc or a press outside closes it. */
+ *  kept inside the window. Arrow keys move through it; Esc or a press outside closes it, and so does the
+ *  button that opened it, pressed again (its click would otherwise open it again). */
 export function Menu({
   x,
   y,
@@ -192,7 +204,21 @@ export function Menu({
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
-    const outside = (e: PointerEvent) => !box.current?.contains(e.target as Node) && close.current();
+    const opener = lastPress && Date.now() - lastPress.at < 1500 ? lastPress.el : null;
+    const outside = (e: PointerEvent) => {
+      if (box.current?.contains(e.target as Node)) return;
+      close.current();
+      if (!opener?.contains(e.target as Node)) return;
+      // Its button pressed again: closed, and the click that follows doesn't open it again.
+      const swallow = (c: MouseEvent) => {
+        if (opener.contains(c.target as Node)) {
+          c.stopPropagation();
+          c.preventDefault();
+        }
+      };
+      window.addEventListener("click", swallow, { capture: true, once: true });
+      window.setTimeout(() => window.removeEventListener("click", swallow, true), 800);
+    };
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();

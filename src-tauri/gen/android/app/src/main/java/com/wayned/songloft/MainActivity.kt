@@ -1,15 +1,20 @@
 package com.wayned.songloft
 
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.media.AudioManager
+import android.media.session.MediaController
+import android.media.session.MediaSessionManager
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
+import android.view.KeyEvent
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -79,6 +84,95 @@ class MainActivity : TauriActivity() {
       } catch (e: ActivityNotFoundException) {
         false
       }
+    }
+
+    // A link opened in a given app (Listen: Apple Music's song, found by the artist named), not the
+    // browser. False when the app isn't there.
+    @JavascriptInterface
+    fun openIn(
+      pkg: String,
+      url: String,
+    ): Boolean =
+      try {
+        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+      } catch (e: ActivityNotFoundException) {
+        false
+      }
+
+    // Apple Music started on the song (Listen), through notification access (MediaListener.kt): its
+    // player is asked to play the song's catalogue id, the one request of another app's it obeys. Open, it
+    // plays in the background; not, the song's page opens first so its player starts, then it plays. False
+    // without notification access: the page alone opens then (openIn).
+    @JavascriptInterface
+    fun playIn(
+      pkg: String,
+      url: String,
+    ): Boolean {
+      if (!playAccess()) return false
+      val sessions = getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager
+      val me = ComponentName(this@MainActivity, MediaListener::class.java)
+      val id =
+        android.net.Uri
+          .parse(url)
+          .lastPathSegment ?: return false
+
+      fun player(): MediaController? =
+        try {
+          sessions.getActiveSessions(me).firstOrNull { it.packageName == pkg }
+        } catch (e: SecurityException) {
+          null
+        }
+      val now = player()
+      if (now != null) {
+        now.transportControls.playFromMediaId(id, Bundle())
+        return true
+      }
+      if (!openIn(pkg, url)) return false
+      // Its player appears once it has started: looked for every half second, for ten.
+      val main = Handler(Looper.getMainLooper())
+
+      fun wait(left: Int) {
+        val p = player()
+        if (p != null) {
+          main.postDelayed({ p.transportControls.playFromMediaId(id, Bundle()) }, 800)
+        } else if (left > 0) {
+          main.postDelayed({ wait(left - 1) }, 500)
+        }
+      }
+      main.post { wait(20) }
+      return true
+    }
+
+    // Whether Songloft has notification access, so Listen can start songs (playIn).
+    @JavascriptInterface
+    fun playAccess(): Boolean =
+      try {
+        (getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager)
+          .getActiveSessions(ComponentName(this@MainActivity, MediaListener::class.java))
+        true
+      } catch (e: SecurityException) {
+        false
+      }
+
+    // Android's notification access settings, to give it.
+    @JavascriptInterface
+    fun askPlayAccess() {
+      startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    // The song screen's play/pause button: whether music is playing (in any app, Apple Music most likely,
+    // after Listen), and the play or pause key sent to whichever app plays it.
+    @JavascriptInterface
+    fun musicActive(): Boolean = (getSystemService(Context.AUDIO_SERVICE) as AudioManager).isMusicActive
+
+    // Play or pause, not a toggle: a key that reaches the app twice, or late, can't turn it the wrong way.
+    @JavascriptInterface
+    fun mediaKey(play: Boolean) {
+      val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+      val code = if (play) KeyEvent.KEYCODE_MEDIA_PLAY else KeyEvent.KEYCODE_MEDIA_PAUSE
+      audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+      audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
     }
 
     // The screen stays on while a song plays or is full screen.

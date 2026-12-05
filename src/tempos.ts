@@ -5,7 +5,10 @@ import { lookUpTempo } from "./api";
 import type { Song } from "./song";
 
 /** How many lookups run at once: quick enough, and gentle on SongBPM and Deezer. */
-const AT_ONCE = 3;
+// One at a time, with a rest between: each looks the song up with a web search, and a search engine
+// takes many quick searches from one computer for a bot's and stops answering it.
+const AT_ONCE = 1;
+const REST_MS = 2500;
 
 export type TempoRun = { done: number; total: number; found: number; running: boolean };
 
@@ -34,6 +37,7 @@ export function useTempoFinder(onFound: (found: Map<string, number>) => void) {
         }
         done++;
         setRun({ done, total: songs.length, found: found.size, running: true });
+        if (queue.length && !stopped.current) await new Promise((r) => setTimeout(r, REST_MS));
       }
     };
     await Promise.all(Array.from({ length: AT_ONCE }, worker));

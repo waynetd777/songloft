@@ -23,6 +23,15 @@ declare global {
   interface Window {
     SongloftAndroid?: {
       mediaSearch(pkg: string, query: string): boolean;
+      /** A link opened in the app given, not the browser; false when it isn't there. */
+      openIn?(pkg: string, url: string): boolean;
+      /** The app started on the song, through notification access; false without it. */
+      playIn?(pkg: string, url: string): boolean;
+      playAccess?(): boolean;
+      askPlayAccess?(): void;
+      /** The play/pause button (player.ts): whether music is playing, and the play/pause key. */
+      musicActive?(): boolean;
+      mediaKey?(play: boolean): void;
       keepAwake(on: boolean): void;
       lightBars(light: boolean): void;
       /** Sync: Macs found over Bonjour, answered through songloftFound (syncClient.ts). */
@@ -33,18 +42,24 @@ declare global {
   }
 }
 
-/** Find a song in Apple Music. Its apps drop a search link's term: on Android it's asked directly, by title
- *  only (it opens its best match, and a writer's name, a hymn's often, can leave it none); on the Mac the
- *  song is looked up first (web.rs's apple_music_song) and its own page opened. */
+/** Find a song in Apple Music, by the artist named. Its apps drop a search link's term, so the song is
+ *  looked up first (web.rs's apple_music_song). On the Mac it's played in Music, from the library if it's
+ *  there (lib.rs's music_play); on Android Apple Music is started on it, given notification access
+ *  (MainActivity's playIn), or else its page opens there. Not found: Android's Apple Music is asked for the title (it opens its best match), the Mac searches. */
 export async function appleMusicSearch(title: string, artist: string) {
-  if (window.SongloftAndroid?.mediaSearch("com.apple.android.music", title)) return;
-  if (onMac()) {
-    // The store is the region's: en-ZA's is za.
-    const country = /-([A-Za-z]{2})\b/.exec(Intl.DateTimeFormat().resolvedOptions().locale)?.[1] ?? "us";
-    // Played in Music (lib.rs's music_play): from the library if it's there, else Apple Music's song.
+  const android = window.SongloftAndroid;
+  // The store is the region's: en-ZA's is za.
+  const country = /-([A-Za-z]{2})\b/.exec(Intl.DateTimeFormat().resolvedOptions().locale)?.[1] ?? "us";
+  const lookUp = () => invoke<{ url: string; name: string } | null>("apple_music_song", { title, artist, country }).catch(() => null);
+  if (android) {
+    const found = await lookUp();
+    if (found && android.playIn?.("com.apple.android.music", found.url)) return;
+    if (found && android.openIn?.("com.apple.android.music", found.url)) return;
+    if (android.mediaSearch("com.apple.android.music", title)) return;
+  } else if (onMac()) {
     const play = (url = "", name = "") => invoke<string>("music_play", { title, artist, url, name }).catch(() => "none");
     if ((await play()) !== "none") return;
-    const found = await invoke<{ url: string; name: string } | null>("apple_music_song", { title, artist, country }).catch(() => null);
+    const found = await lookUp();
     if (found && (await play(found.url, found.name)) !== "none") return;
     if (found) return openLink(found.url);
   }
@@ -60,3 +75,8 @@ export function openLink(url: string) {
   const out = isMac() ? url.replace(/^https:\/\/music\.apple\.com\//, "music://music.apple.com/") : url;
   void openUrl(out).catch(() => openUrl(url));
 }
+
+/** Android: whether Listen can start songs in Apple Music by itself (it needs notification access), and
+ *  the settings to give it. */
+export const canStartSongs = () => window.SongloftAndroid?.playAccess?.() ?? true;
+export const askToStartSongs = () => window.SongloftAndroid?.askPlayAccess?.();

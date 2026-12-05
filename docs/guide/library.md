@@ -46,7 +46,7 @@ It's shared in the key you play it in, with every section written out in play or
 
 ![The library menu](../images/library-menu.png)
 
-Press the three dots beside **Add a song**.
+Press **Library** (the heading above your songs) to open its menu. It also has **Tidy up the songs** and, when some songs have no tempo, **Find tempos**.
 
 - **Back up the library** saves every song, set and note to one dated `.songloft` file in Downloads. Keep it somewhere safe, like iCloud Drive.
 - **Restore from a backup…** reads a `.songloft` file and, once you say yes, replaces your library and sets. **Undo** (or ⌘Z) straight after brings yours back.
@@ -57,11 +57,11 @@ Songs and sets stay the same on your Mac and your tablets whenever they're on th
 
 To pair a tablet:
 
-1. On the Mac, press the three dots beside **Add a song** and choose **Tablets…**, then **Pair a tablet**. A six-digit code shows for 2 minutes.
-2. On the tablet, press the three dots and choose **Sync with your Mac…**, then **Find my Mac**.
+1. On the Mac, press **Pair a tablet** under **Add a song**, then **Pair a tablet** again in the box. A six-digit code shows for 2 minutes.
+2. On the tablet, press **Sync with your Mac** under **Add a song**, then **Find my Mac**.
 3. Enter the code. If the tablet doesn't find the Mac, type the address the Mac shows under the code.
 
-After that the tablet syncs on its own: when it opens, a few seconds after a change, and every five minutes. **Sync now** on the tablet syncs straight away.
+Once paired, the line under **Add a song** says how the last sync went (red if it failed); press it for the details. The tablet syncs on its own: when it opens, a few seconds after a change, and every five minutes. **Sync now** on the tablet syncs straight away.
 
 - When a song is changed on both, the later change wins. A deletion spreads to the other side.
 - The sample songs a new tablet starts with aren't added to the Mac twice.

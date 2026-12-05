@@ -88,6 +88,32 @@ export function withLine(song: Song, sectionId: string, lineIndex: number, line:
   };
 }
 
+/** A copy of the song with one section's line doubled: the copy, with its chords, goes just after it. */
+export function duplicateLine(song: Song, sectionId: string, lineIndex: number): Song {
+  return {
+    ...song,
+    sections: song.sections.map((s) => {
+      if (s.id !== sectionId || !s.lines[lineIndex]) return s;
+      const l = s.lines[lineIndex];
+      const copy: Line = { text: l.text, chords: l.chords.map((c) => ({ ...c, id: uid("c") })) };
+      return { ...s, lines: [...s.lines.slice(0, lineIndex + 1), copy, ...s.lines.slice(lineIndex + 1)] };
+    }),
+  };
+}
+
+/** A copy of the song with one of a section's lines moved to another place in it. */
+export function moveLine(song: Song, sectionId: string, from: number, to: number): Song {
+  return {
+    ...song,
+    sections: song.sections.map((s) => {
+      if (s.id !== sectionId || from === to || !s.lines[from] || to < 0 || to >= s.lines.length) return s;
+      const lines = s.lines.filter((_, i) => i !== from);
+      lines.splice(to, 0, s.lines[from]);
+      return { ...s, lines };
+    }),
+  };
+}
+
 /** A line with new words, its chords kept over the same syllables: a chord before the change stays put,
  *  one after it moves with the words, and one on words that were changed stays where the change starts. */
 export function retext(line: Line, text: string): Line {

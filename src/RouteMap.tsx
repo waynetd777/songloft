@@ -52,6 +52,8 @@ type Props = {
   onSong: (song: Song, label: string, announce?: boolean) => void;
   /** After a new, empty section is added: so its words can be typed. */
   onCreated?: () => void;
+  /** The add menu that addAt opened is done with: whether a section was added, or it was left. */
+  onAddDone?: (added: boolean) => void;
 };
 
 const HINT_KEY = "songloft.hint.route";
@@ -82,7 +84,20 @@ function path(points: { x: number; y: number }[], step: number): string[] {
   });
 }
 
-export function RouteMap({ song, current, pulse, compact, editing, progress, addAt, onSelect, onOrder, onSong, onCreated }: Props) {
+export function RouteMap({
+  song,
+  current,
+  pulse,
+  compact,
+  editing,
+  progress,
+  addAt,
+  onSelect,
+  onOrder,
+  onSong,
+  onCreated,
+  onAddDone,
+}: Props) {
   const [naming, setNaming] = useState<{ x: number; y: number; at: number | null } | null>(null);
   // A line under the map says the stops drag, until the first time one has been dragged.
   const [hint, setHint] = useState(() => localStorage.getItem(HINT_KEY) !== "done");
@@ -112,8 +127,20 @@ export function RouteMap({ song, current, pulse, compact, editing, progress, add
     return () => ro.disconnect();
   }, []);
 
+  // Adding from the Add a section button: open until a section is added, or the menu (or the new
+  // section's name box) is left, which is told once.
+  const adding = useRef(false);
+  const namingNew = useRef(false);
+  const finishAdd = (added: boolean) => {
+    namingNew.current = false;
+    if (!adding.current) return;
+    adding.current = false;
+    onAddDone?.(added);
+  };
   useEffect(() => {
-    if (addAt) setMenu({ x: addAt.x, y: addAt.y, at: null });
+    if (!addAt) return;
+    adding.current = true;
+    setMenu({ x: addAt.x, y: addAt.y, at: null });
   }, [addAt]);
 
   const byId = new Map(song.sections.map((s) => [s.id, s]));
@@ -204,10 +231,18 @@ export function RouteMap({ song, current, pulse, compact, editing, progress, add
       const order = [...song.order];
       order.splice(at === null ? order.length : at + 1, 0, id);
       onOrder(order, "Section added");
+      finishAdd(true);
     };
     const items: MenuItem[] = [{ heading: at === null ? "Play again at the end" : "Then play" }];
     for (const s of song.sections) items.push({ label: s.label, swatch: KIND_COLOUR[s.kind], onSelect: () => insert(s.id) });
-    items.push({ label: "New section…", onSelect: () => menu && setNaming({ x: menu.x, y: menu.y, at }) });
+    items.push({
+      label: "New section…",
+      onSelect: () => {
+        if (!menu) return;
+        namingNew.current = true;
+        setNaming({ x: menu.x, y: menu.y, at });
+      },
+    });
     if (at !== null) {
       items.push({ separator: true });
       if (at > 0) items.push({ label: "Move earlier", hint: "←", onSelect: () => swap(at, at - 1) });
@@ -307,7 +342,7 @@ export function RouteMap({ song, current, pulse, compact, editing, progress, add
               onPointerUp={up}
               onPointerCancel={cancel}
               onLostPointerCapture={() => dragRef.current && up()}
-              onClick={!editing && !compact ? () => onSelect(i) : undefined}
+              onClick={!editing ? () => onSelect(i) : undefined}
               onContextMenu={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -362,13 +397,17 @@ export function RouteMap({ song, current, pulse, compact, editing, progress, add
           x={naming.x}
           y={naming.y}
           suggest={song.sections.length ? "Bridge 2" : "Verse 1"}
-          onClose={() => setNaming(null)}
+          onClose={() => {
+            setNaming(null);
+            finishAdd(false);
+          }}
           onSave={(name) => {
             const next = addSection(song, name, naming.at);
             onSong(next, `${name} added`);
             onSelect(naming.at === null ? next.order.length - 1 : naming.at + 1);
             setNaming(null);
             onCreated?.();
+            finishAdd(true);
           }}
         />
       )}
@@ -378,7 +417,11 @@ export function RouteMap({ song, current, pulse, compact, editing, progress, add
           y={menu.y}
           label={menu.at === null ? "Add a section" : `${stops[menu.at]?.label ?? "Section"}`}
           items={menuItems(menu.at)}
-          onClose={() => setMenu(null)}
+          onClose={() => {
+            setMenu(null);
+            // a choice in the menu runs just after it closes: wait for it before calling the menu left
+            window.setTimeout(() => !namingNew.current && finishAdd(false), 0);
+          }}
         />
       )}
     </div>

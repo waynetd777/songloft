@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addSection, deleteSection, duplicateSection, nextLabel, retext, type Line, type Song } from "../src/song";
+import { addSection, deleteSection, duplicateLine, duplicateSection, moveLine, nextLabel, retext, type Line, type Song } from "../src/song";
 
 const line: Line = {
   text: "Amazing grace, how sweet the sound",
@@ -76,5 +76,33 @@ describe("addSection", () => {
     expect(end.order.at(-1)).toBe(b.id);
     const mid = addSection(song, "Tag", 0);
     expect(mid.order[1]).toBe(mid.sections.at(-1)!.id);
+  });
+});
+
+describe("duplicateLine", () => {
+  it("puts a copy of the line, chords and all, just after it", () => {
+    const song = {
+      sections: [{ id: "v1", kind: "verse", label: "Verse 1", lines: [line, { text: "next", chords: [] }] }],
+    } as unknown as Song;
+    const d = duplicateLine(song, "v1", 0);
+    const lines = d.sections[0].lines;
+    expect(lines.map((l) => l.text)).toEqual([line.text, line.text, "next"]);
+    expect(lines[1].chords.map((c) => c.chord)).toEqual(line.chords.map((c) => c.chord));
+    expect(lines[1].chords[0].id).not.toBe(line.chords[0].id);
+  });
+});
+
+describe("moveLine", () => {
+  const song = {
+    sections: [{ id: "v1", kind: "verse", label: "Verse 1", lines: ["a", "b", "c"].map((text) => ({ text, chords: [] })) }],
+  } as unknown as Song;
+  const texts = (s: Song) => s.sections[0].lines.map((l) => l.text);
+  it("moves a line down or up within its section", () => {
+    expect(texts(moveLine(song, "v1", 0, 2))).toEqual(["b", "c", "a"]);
+    expect(texts(moveLine(song, "v1", 2, 0))).toEqual(["c", "a", "b"]);
+  });
+  it("leaves the song as it was for a move to nowhere", () => {
+    expect(texts(moveLine(song, "v1", 1, 1))).toEqual(["a", "b", "c"]);
+    expect(texts(moveLine(song, "v1", 1, 5))).toEqual(["a", "b", "c"]);
   });
 });

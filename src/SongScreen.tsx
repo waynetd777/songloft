@@ -7,7 +7,8 @@ import { RouteMap } from "./RouteMap";
 import { Sheet, type Follow } from "./Sheet";
 import type { Song } from "./song";
 import { momentAt, startOf, timeline } from "./timeline";
-import { appleMusicSearch, openLink } from "./links";
+import { appleMusicSearch, askToStartSongs, canStartSongs, onMac, openLink } from "./links";
+import { listenedTo, usePlayer } from "./player";
 import { fullScreen, keepAwake } from "./device";
 import { below, EditableText, Menu } from "./ui";
 import { download, fileName, songAsChordPro, songAsText } from "./share";
@@ -41,8 +42,8 @@ type Props = {
   onClick: (on: boolean) => void;
   countIn: boolean;
   onCountIn: (on: boolean) => void;
-  /** How the sheet follows while playing: chord by chord (the chord lit, a line at a time) or line by line
-   *  (the line lit, gliding). The same for every song. */
+  /** How the sheet follows while playing: the chord lit or the line lit (a line at a time), or nothing lit
+   *  and the words gliding up at the song's pace. The same for every song. */
   follow: Follow;
   onFollow: (f: Follow) => void;
   /** The route map shown above the words, or hidden for more room: the same for every song, editing
@@ -103,6 +104,10 @@ export function SongScreen({
   const [editing, setEditing] = useState(() => song.sections.every((s) => !s.lines.length));
   const [taps, setTaps] = useState<number[]>([]);
   const [addAt, setAddAt] = useState<{ x: number; y: number; n: number } | null>(null);
+  // Adding a section shows the route while it's added; leaving edit mode hands it back to Route.
+  useEffect(() => {
+    if (!editing) setAddAt(null);
+  }, [editing]);
   const [more, setMore] = useState<{ x: number; y: number } | null>(null);
   const [noting, setNoting] = useState(false);
   const chordProFile = () => new File([songAsChordPro(song)], `${fileName(song.title)}.cho`, { type: "text/plain" });
@@ -119,9 +124,16 @@ export function SongScreen({
   };
   const shareFile = () => navigator.share({ title: song.title, files: [chordProFile()] }).catch(() => null);
   const [listen, setListen] = useState<{ x: number; y: number } | null>(null);
+  const [scrollOpts, setScrollOpts] = useState<{ x: number; y: number } | null>(null);
+  const player = usePlayer(song.id, (where) => listenTo(where));
+  // Android: Apple Music starts the song only once Songloft has notification access; until then, a way to it.
+  const startSongs = () => (canStartSongs() ? [] : [{ label: "Start songs in Apple Music…", onSelect: () => askToStartSongs() }]);
+  const playerLabel = player.state === "playing" ? "Pause the recording" : "Play the recording";
   // A recording to listen to: a search for the title and artist, opened outside Songloft.
   const listenTo = (where: "apple" | "youtube") => {
     const q = [song.title, song.artist].filter(Boolean).join(" ");
+    // The play/pause button follows what Listen started: Music on the Mac, any app on Android.
+    if (where === "apple" || !onMac()) listenedTo(song.id, where);
     if (where === "apple") void appleMusicSearch(song.title, song.artist);
     else openLink(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`);
   };
@@ -179,6 +191,14 @@ export function SongScreen({
   const playingRef = useRef(playing);
   playingRef.current = playing;
   const toggle = useCallback(() => (playingRef.current ? stop() : play()), [play, stop]);
+  // A station pressed while playing jumps there, keeping the beat: the bar under way becomes the
+  // section's first bar. Otherwise it only chooses the section.
+  const choose = (i: number) => {
+    if (!playing) return setCurrent(i);
+    const played = count - leadRef.current;
+    setStartBeat(startOf(moments, i) - (played < 0 ? 0 : played - (played % song.beats)));
+    setCurrent(i);
+  };
 
   // Leaving full screen (Esc) stops the song, and so does reaching its end.
   useEffect(() => {
@@ -410,6 +430,38 @@ export function SongScreen({
     (dx < 0 ? after : prev)?.();
   };
 
+  // Listen sits with the song's name: it finds a recording of this song, it isn't a way of reading it.
+  const listenButtons = (
+    <>
+      <button
+        className="icon-btn listen-btn"
+        aria-label="Listen"
+        aria-haspopup="menu"
+        onClick={(e) => setListen(below(e.currentTarget))}
+        data-tip="Find a recording to listen to"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true" className="ico">
+          <path d="M3 10V8a5 5 0 0 1 10 0v2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <rect x="2.2" y="9.2" width="3" height="4.6" rx="1.2" fill="currentColor" />
+          <rect x="10.8" y="9.2" width="3" height="4.6" rx="1.2" fill="currentColor" />
+        </svg>
+      </button>
+      {player.state && (
+        <button className="icon-btn listen-btn" onClick={() => void player.flip()} aria-label={playerLabel} data-tip={playerLabel}>
+          <svg viewBox="0 0 16 16" aria-hidden="true" className="ico">
+            {player.state === "playing" ? (
+              <>
+                <rect x="3.5" y="2.5" width="3" height="11" rx="0.8" fill="currentColor" />
+                <rect x="9.5" y="2.5" width="3" height="11" rx="0.8" fill="currentColor" />
+              </>
+            ) : (
+              <path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z" fill="currentColor" />
+            )}
+          </svg>
+        </button>
+      )}
+    </>
+  );
   return (
     <main
       ref={mainRef}
@@ -443,17 +495,21 @@ export function SongScreen({
                     tip="Who wrote or sings it"
                     onDone={(v) => onChange({ ...song, artist: v }, "Artist changed")}
                   />
+                  {listenButtons}
                 </div>
               </>
             ) : (
               <>
                 <h1>{song.title}</h1>
-                <div className="by">{song.artist || "Unknown artist"}</div>
+                <div className="by">
+                  <span>{song.artist || "Unknown artist"}</span>
+                  {!stage && listenButtons}
+                </div>
               </>
             )}
             {waiting && (
               <div className="ready-note">
-                Next in {setName ?? "the set"}. Press Play{coarse ? "" : " or Space"} when you're ready.
+                Next in {setName ?? "the set"}. Press Scroll{coarse ? "" : " or Space"} when you're ready.
               </div>
             )}
           </div>
@@ -513,6 +569,18 @@ export function SongScreen({
                   >
                     +
                   </button>
+                  <button className="tap-in" onClick={tap} aria-label="Tap the tempo" data-tip="Tap along in time to set the tempo">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <circle cx="8" cy="10" r="2.2" fill="currentColor" />
+                      <path
+                        d="M4.8 6.6a4.5 4.5 0 0 1 6.4 0M2.9 4.5a7.2 7.2 0 0 1 10.2 0"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </button>
                 </span>
               </div>
               <label className="fact time-fact">
@@ -541,51 +609,62 @@ export function SongScreen({
                   </svg>
                 </span>
               </label>
-              <button className="fact-btn tap-btn" onClick={tap} data-tip="Tap along in time to set the tempo">
-                <span>Set tempo</span>
-                Tap
-              </button>
             </>
           )}
-          <button
-            className={`btn play${playing ? " stop" : ""}`}
-            disabled={!song.bpm}
-            onClick={toggle}
-            data-tip={
-              song.bpm ? (playing ? "Stop, and leave full screen" : "Play along, full screen, from this section") : "Set a tempo to play"
-            }
-            data-key={song.bpm ? "Space" : undefined}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              {playing ? (
-                <rect x="3.5" y="3.5" width="9" height="9" rx="1.5" fill="currentColor" />
-              ) : (
-                <path d="M5 3.2v9.6L13 8z" fill="currentColor" />
-              )}
-            </svg>
-            {playing ? "Stop" : "Play"}
-          </button>
-          {!stage && (
+          <span className={`split${stage ? "" : " with-options"}`}>
             <button
-              className="btn ghost head-btn"
-              onClick={read}
-              data-tip="Just the words and chords, full screen, without playing"
-              data-key="F"
-              aria-label="Full screen"
+              className={`btn play${playing ? " stop" : ""}`}
+              disabled={!song.bpm}
+              onClick={toggle}
+              data-tip={
+                song.bpm
+                  ? playing
+                    ? "Stop, and leave full screen"
+                    : "Scroll along in time, full screen, from this section"
+                  : "Set a tempo to scroll"
+              }
+              data-key={song.bpm ? "Space" : undefined}
             >
-              <svg viewBox="0 0 16 16" aria-hidden="true" className="ico">
-                <path
-                  d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                {playing ? (
+                  <rect x="3.5" y="3.5" width="9" height="9" rx="1.5" fill="currentColor" />
+                ) : (
+                  <path
+                    d="M4 3.5l4 4 4-4M4 8.5l4 4 4-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                )}
               </svg>
-              <span className="head-label">Full screen</span>
+              {playing ? "Stop" : "Scroll"}
             </button>
-          )}
+            {!stage && (
+              <button
+                className="btn play options"
+                aria-label="Scroll options"
+                aria-haspopup="menu"
+                onClick={(e) => {
+                  const r = e.currentTarget.parentElement!.getBoundingClientRect();
+                  setScrollOpts({ x: r.left, y: r.bottom + 6 });
+                }}
+                data-tip="The beat's sound, the count-in, and how the words follow"
+              >
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path
+                    d="M3 4.5l3 3 3-3"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            )}
+          </span>
           {/* The beat dots only while playing or waiting to: stopped or just reading, the Time box already says the beats in a bar. */}
           {(playing || waiting) && (
             <div className={`beats${playing ? " live" : ""}`} aria-hidden="true">
@@ -629,68 +708,20 @@ export function SongScreen({
           compact={stage}
           editing={editing}
           progress={progress}
-          onSelect={setCurrent}
+          onSelect={choose}
           onOrder={(order, label, announce) => onChange({ ...song, order }, label, announce)}
           onSong={onChange}
           onCreated={() => setEditing(true)}
+          // Left without adding, the route goes back to how it was; once a section is added it stays in
+          // view, and Route (now on) hides it.
+          onAddDone={(added) => {
+            if (added) onRoute(true);
+            setAddAt(null);
+          }}
         />
       )}
       {!stage && (
         <div className="controls sheet-tools">
-          <div className="tool-group">
-            <button
-              className={`btn small${click ? "" : " ghost"}`}
-              onClick={() => onClick(!click)}
-              aria-pressed={click}
-              data-tip={click ? "Turn the beat's sound off" : "Hear a click on every beat as it plays"}
-            >
-              <svg viewBox="0 0 16 16" aria-hidden="true" className="ico">
-                <path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" fill="currentColor" />
-                {click ? (
-                  <path
-                    d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                  />
-                ) : (
-                  <path d="M11 6l3.5 4M14.5 6L11 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                )}
-              </svg>
-              <span className="tool-label">Sound</span>
-            </button>
-            <button
-              className={`btn small${countIn ? "" : " ghost"}`}
-              onClick={() => onCountIn(!countIn)}
-              aria-pressed={countIn}
-              data-tip={countIn ? "Start on the song's first beat, with no count-in" : "Count two bars in before the song starts"}
-            >
-              <svg viewBox="0 0 16 16" aria-hidden="true" className="ico">
-                <path d="M5.6 2.5h4.8L13 13.5H3z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-                <path d="M8 11L11.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>
-              <span className="tool-label">Count-in</span>
-            </button>
-            <span className="segmented follow" role="group" aria-label="Follow">
-              <button
-                className={follow === "chords" ? "on" : ""}
-                aria-pressed={follow === "chords"}
-                onClick={() => onFollow("chords")}
-                data-tip="While playing, light each chord and move a line at a time"
-              >
-                Chords
-              </button>
-              <button
-                className={follow === "lines" ? "on" : ""}
-                aria-pressed={follow === "lines"}
-                onClick={() => onFollow("lines")}
-                data-tip="While playing, light the line and glide the words smoothly"
-              >
-                Lines
-              </button>
-            </span>
-          </div>
           <div className="tool-group view-tools">
             <button
               className={`btn small${route ? "" : " ghost"}`}
@@ -729,34 +760,24 @@ export function SongScreen({
                 A+
               </button>
             </span>
-          </div>
-          <div className="tool-group listen-tools">
             <button
               className="btn ghost small"
-              aria-haspopup="menu"
-              onClick={(e) => setListen(below(e.currentTarget))}
-              data-tip="Find a recording to listen to"
+              onClick={read}
+              data-tip="Just the words and chords, full screen, without playing"
+              data-key="F"
             >
               <svg viewBox="0 0 16 16" aria-hidden="true" className="ico">
-                <path d="M3 10V8a5 5 0 0 1 10 0v2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                <rect x="2.2" y="9.2" width="3" height="4.6" rx="1.2" fill="currentColor" />
-                <rect x="10.8" y="9.2" width="3" height="4.6" rx="1.2" fill="currentColor" />
+                <path
+                  d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
-              <span className="tool-label">Listen</span>
+              <span className="tool-label">Full screen</span>
             </button>
-            {listen && (
-              <Menu
-                x={listen.x}
-                y={listen.y}
-                label="Listen"
-                onClose={() => setListen(null)}
-                items={[
-                  { heading: `Find “${song.title}” on` },
-                  { label: "Apple Music", onSelect: () => listenTo("apple") },
-                  { label: "YouTube", onSelect: () => listenTo("youtube") },
-                ]}
-              />
-            )}
           </div>
           <span style={{ flex: 1 }} />
           <div className="tool-group">
@@ -796,6 +817,38 @@ export function SongScreen({
               </svg>
             </button>
           </div>
+          {scrollOpts && (
+            <Menu
+              x={scrollOpts.x}
+              y={scrollOpts.y}
+              label="Scroll options"
+              onClose={() => setScrollOpts(null)}
+              items={[
+                { heading: "While scrolling" },
+                { label: "Click on every beat", checked: click, stay: true, onSelect: () => onClick(!click) },
+                { label: "Count two bars in", checked: countIn, stay: true, onSelect: () => onCountIn(!countIn) },
+                { separator: true },
+                { heading: "Light up" },
+                { label: "Chord by chord", checked: follow === "chords", stay: true, onSelect: () => onFollow("chords") },
+                { label: "Line by line", checked: follow === "lines", stay: true, onSelect: () => onFollow("lines") },
+                { label: "None: the words glide", checked: follow === "glide", stay: true, onSelect: () => onFollow("glide") },
+              ]}
+            />
+          )}
+          {listen && (
+            <Menu
+              x={listen.x}
+              y={listen.y}
+              label="Listen"
+              onClose={() => setListen(null)}
+              items={[
+                { heading: `Find “${song.title}” on` },
+                { label: "Apple Music", onSelect: () => listenTo("apple") },
+                { label: "YouTube", onSelect: () => listenTo("youtube") },
+                ...startSongs(),
+              ]}
+            />
+          )}
           {more && (
             <Menu
               x={more.x}
@@ -817,19 +870,6 @@ export function SongScreen({
                     ]
                   : []),
                 { label: song.note ? "Change the note" : "Add a note", onSelect: () => setNoting(true) },
-                // a phone's toolbar keeps to one row: the route, the words' size and Listen are here instead
-                ...(phone
-                  ? [
-                      { separator: true as const },
-                      { label: route ? "Hide the route" : "Show the route", onSelect: () => onRoute(!route) },
-                      { label: "Smaller words", stay: true, onSelect: () => setSize((x) => Math.max(MIN_SIZE, x - 2)) },
-                      { label: "Larger words", stay: true, onSelect: () => setSize((x) => Math.min(MAX_SIZE, x + 2)) },
-                      { separator: true as const },
-                      { heading: "Listen on" },
-                      { label: "Apple Music", onSelect: () => listenTo("apple") },
-                      { label: "YouTube", onSelect: () => listenTo("youtube") },
-                    ]
-                  : []),
                 { separator: true },
                 { heading: "Share the song" },
                 { label: "Copy as text", onSelect: () => void copyText() },
@@ -846,7 +886,8 @@ export function SongScreen({
         <p className="note edit-note">
           Drag a chord to move it, or <span className="fine">click</span>
           <span className="coarse">tap</span> it to change it. <span className="fine">Click</span>
-          <span className="coarse">Tap</span> a letter to add a chord. The pencil at the end of a line changes its words.
+          <span className="coarse">Tap</span> a letter to add a chord. The pencil at the end of a line changes its words; the copy beside it
+          doubles the line, and the dots drag it up or down.
         </p>
       )}
       {song.order.length ? (
@@ -858,7 +899,7 @@ export function SongScreen({
           size={size}
           oneColumn={stage}
           follow={follow}
-          glide={playing && !counting && follow === "lines"}
+          glide={playing && !counting && follow === "glide"}
           noting={noting}
           onNoting={setNoting}
           onChange={(s, label, announce) => onChange(s, label, announce)}

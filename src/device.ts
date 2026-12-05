@@ -5,11 +5,13 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { inApp, onMac } from "./links";
 
-/** Keep the screen (and the Mac) awake, or let it sleep again. */
+/** Keep the screen (and the Mac) awake, or let it sleep again. On Android the screen stays on the whole
+ *  time Songloft is in front (the window's flag lapses when another app is), so it never sleeps mid-use. */
 export function keepAwake(on: boolean) {
-  if (window.SongloftAndroid) window.SongloftAndroid.keepAwake(on);
+  if (window.SongloftAndroid) window.SongloftAndroid.keepAwake(true);
   else if (inApp()) void invoke("keep_awake", { on }).catch(() => {});
 }
+window.SongloftAndroid?.keepAwake(true);
 
 /** Dark icons in Android's status and navigation bars over the light theme, light ones over dark. */
 export function barsFor(theme: "light" | "dark") {
@@ -41,7 +43,8 @@ export function fullScreen(on: boolean) {
 
 // The Mac app has no title bar: the traffic lights sit over the rail, and the empty parts of the
 // headers move the window as a title bar would (a double click zooms it).
-const DRAG = ".rail-top, .brand, .song-head, .title-block, .title-block > div, .song-head h1, .song-head .by, .song-head .controls";
+const DRAG =
+  ".rail-top, .brand, .song-head, .title-block, .title-block > div, .song-head h1, .song-head .by, .song-head .by > span, .song-head .controls";
 if (onMac()) {
   document.documentElement.classList.add("mac");
   window.addEventListener("mousedown", (e) => {

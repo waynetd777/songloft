@@ -9,6 +9,8 @@ import { KIND_INK } from "./RouteMap";
 import {
   chordLengths,
   deleteSection,
+  duplicateLine,
+  moveLine,
   duplicateSection,
   kindOf,
   retext,
@@ -34,19 +36,21 @@ type Props = {
   oneColumn: boolean;
   onChange: (song: Song, label: string, announce?: boolean) => void;
   onCurrent: (i: number) => void;
-  /** How it follows while playing: the chord lit and a line at a time, or the line lit and gliding. */
+  /** How it follows while playing: the chord lit, or the line lit, a line at a time; or nothing lit and
+   *  the words gliding up at the song's pace. */
   follow: Follow;
-  /** Gliding now: playing, past the count-in, following line by line. */
+  /** Gliding now: playing, past the count-in, set to glide. */
   glide: boolean;
   /** The note being written or changed (from edit mode, or More's Add a note). */
   noting: boolean;
   onNoting: (on: boolean) => void;
 };
 
-export type Follow = "chords" | "lines";
+export type Follow = "chords" | "lines" | "glide";
 const GLIDE = { running: true, speed: 1 };
 
 const TAIL = 6; // spaces after the words, so a chord can go past the last syllable
+const SLOTS = 16; // a line of chords only: at least this many places to put one
 
 type Seg = { start: number; end: number; text: string; chords: Placed[] };
 
@@ -54,7 +58,8 @@ type Seg = { start: number; end: number; text: string; chords: Placed[] };
  *  so a chord always stays over its syllable and a word is never split across lines. */
 function words(line: Line): Seg[][] {
   const chords = [...line.chords].sort((a, b) => a.at - b.at);
-  const end = Math.max(line.text.length, ...chords.map((c) => c.at + 1)) + TAIL;
+  const room = Math.max(line.text.length, ...chords.map((c) => c.at + 1)) + TAIL;
+  const end = line.text.trim() ? room : Math.max(room, SLOTS);
   const text = line.text.padEnd(end, " ");
   const starts = new Set([0]);
   for (let i = 1; i < end; i++) if (text[i] !== " " && text[i - 1] === " ") starts.add(i);
@@ -106,6 +111,56 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
     startY: number;
   } | null>(null);
   const [target, setTarget] = useState<Spot | null>(null);
+  // A line being dragged by its grip to another place in its section: where it was, where it would
+  // go (its place once taken out), how far the finger has moved, and where to draw the drop rule.
+  const [lineDrag, setLineDrag] = useState<{
+    occ: number;
+    section: string;
+    from: number;
+    to: number;
+    startY: number;
+    dy: number;
+    rule: number;
+  } | null>(null);
+  const lineDown = (e: React.PointerEvent<HTMLElement>, occ: number, section: string, li: number) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setLineDrag({ occ, section, from: li, to: li, startY: e.clientY, dy: 0, rule: -1 });
+  };
+  const lineMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (!lineDrag) return;
+    const list = e.currentTarget.closest(".lines") as HTMLElement | null;
+    if (!list) return;
+    const top = list.getBoundingClientRect().top;
+    const others = [...list.querySelectorAll<HTMLElement>(":scope > .line")]
+      .filter((el) => Number(el.dataset.line) !== lineDrag.from)
+      .map((el) => el.getBoundingClientRect());
+    const to = others.filter((r) => r.top + r.height / 2 < e.clientY).length;
+    const rule = !others.length ? -1 : to < others.length ? others[to].top - top - 2 : others[others.length - 1].bottom - top + 2;
+    setLineDrag({ ...lineDrag, to, dy: e.clientY - lineDrag.startY, rule });
+  };
+  const dragging = (occ: number, section: string, li: number) =>
+    !!lineDrag && lineDrag.occ === occ && lineDrag.section === section && lineDrag.from === li;
+  const lineUp = () => {
+    const d = lineDrag;
+    setLineDrag(null);
+    if (d && d.to !== d.from) onChange(moveLine(song, d.section, d.from, d.to), "Line moved");
+  };
+  const lineKey = (e: React.KeyboardEvent, section: Section, li: number) => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault();
+    e.stopPropagation();
+    const to = li + (e.key === "ArrowUp" ? -1 : 1);
+    if (to < 0 || to >= section.lines.length) return;
+    onChange(moveLine(song, section.id, li, to), "Line moved");
+    // the grip keeps the focus, on the line's new place, so the arrows can go on moving it
+    const occ = (e.currentTarget as HTMLElement).closest("[data-occ]")?.getAttribute("data-occ");
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>(`[data-occ="${occ}"][data-section="${section.id}"][data-line="${to}"] .line-grip`)?.focus(),
+    );
+  };
   // The line whose words are being typed: which time through the song, which section, which line
   // (one past the last is a new line). Only while editing.
   const [wording, setWording] = useState<{ occ: number; section: string; line: number } | null>(null);
@@ -293,7 +348,7 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
   return (
     <div
       ref={box}
-      className={`sheet${editing ? " editing" : ""}${drag?.moved ? " dragging" : ""}${now ? " following" : ""}`}
+      className={`sheet${editing ? " editing" : ""}${drag?.moved ? " dragging" : ""}${now ? " following" : ""}${now && follow === "glide" ? " plain" : ""}`}
       style={{ ["--lyric-size" as string]: `${lyricSize}px` }}
     >
       {noting ? (
@@ -375,6 +430,9 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                 )}
               </div>
               <div className="lines">
+                {lineDrag && lineDrag.occ === i && lineDrag.section === s.id && lineDrag.to !== lineDrag.from && lineDrag.rule >= 0 && (
+                  <div className="line-drop" style={{ top: lineDrag.rule }} aria-hidden="true" />
+                )}
                 {s.lines.map((line, li) =>
                   typing && typing.occ === i && typing.section === s.id && typing.line === li ? (
                     <TextInput
@@ -388,7 +446,8 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                     />
                   ) : (
                     <div
-                      className={`line${now?.order === i && now.line === li ? " playing" : ""}${line.text.trim() ? "" : " bare"}`}
+                      className={`line${follow !== "glide" && now?.order === i && now.line === li ? " playing" : ""}${line.text.trim() ? "" : " bare"}${dragging(i, s.id, li) ? " dragged" : ""}`}
+                      style={dragging(i, s.id, li) ? { transform: `translateY(${lineDrag!.dy}px)` } : undefined}
                       key={li}
                       data-section={s.id}
                       data-line={li}
@@ -461,17 +520,44 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                         </span>
                       ))}
                       {editing && (
-                        <button
-                          className="line-edit"
-                          aria-label="Change the words"
-                          data-tip="Change the words"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setWording({ occ: i, section: s.id, line: li });
-                          }}
-                        >
-                          <Pencil />
-                        </button>
+                        // the line's tools stay together: on a narrow screen they wrap to the next row as one
+                        <span className="line-tools">
+                          <button
+                            className="line-edit"
+                            aria-label="Change the words"
+                            data-tip="Change the words"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setWording({ occ: i, section: s.id, line: li });
+                            }}
+                          >
+                            <Pencil />
+                          </button>
+                          <button
+                            className="line-edit"
+                            aria-label="Copy this line"
+                            data-tip="Copy this line, with its chords, just below it"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onChange(duplicateLine(song, s.id, li), "Line copied");
+                            }}
+                          >
+                            <Copy />
+                          </button>
+                          <button
+                            className="line-edit line-grip"
+                            aria-label="Move this line: the up and down arrows move it"
+                            data-tip={lineDrag ? undefined : "Drag to move this line up or down"}
+                            onPointerDown={(e) => lineDown(e, i, s.id, li)}
+                            onPointerMove={lineMove}
+                            onPointerUp={lineUp}
+                            onPointerCancel={() => setLineDrag(null)}
+                            onKeyDown={(e) => lineKey(e, s, li)}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Grip />
+                          </button>
+                        </span>
                       )}
                     </div>
                   ),
@@ -496,6 +582,21 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                     }}
                   >
                     Add a line
+                  </button>
+                )}
+                {editing && !(typing && typing.occ === i && typing.section === s.id) && (
+                  <button
+                    className="btn ghost small add-line"
+                    data-tip="A line with no words, for an intro, a turnaround or a solo: tap a place on it to put a chord"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      edit(
+                        (sections) => sections.map((x) => (x.id === s.id ? { ...x, lines: [...x.lines, { text: "", chords: [] }] } : x)),
+                        "Chord line added",
+                      );
+                    }}
+                  >
+                    Add chords only
                   </button>
                 )}
               </div>
@@ -668,6 +769,36 @@ function NoteIcon() {
     >
       <path d="M5 4h14v10l-6 6H5z" />
       <path d="M13 20v-6h6" />
+    </svg>
+  );
+}
+
+function Grip() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <circle cx="9" cy="6" r="1.6" />
+      <circle cx="15" cy="6" r="1.6" />
+      <circle cx="9" cy="12" r="1.6" />
+      <circle cx="15" cy="12" r="1.6" />
+      <circle cx="9" cy="18" r="1.6" />
+      <circle cx="15" cy="18" r="1.6" />
+    </svg>
+  );
+}
+
+function Copy() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" />
     </svg>
   );
 }

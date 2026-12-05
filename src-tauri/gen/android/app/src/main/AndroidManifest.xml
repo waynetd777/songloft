@@ -25,6 +25,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Listen: Apple Music's player, asked to play the song (MediaListener.kt). -->
+        <service
+            android:name=".MediaListener"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <provider
           android:name="androidx.core.content.FileProvider"
           android:authorities="${applicationId}.fileprovider"

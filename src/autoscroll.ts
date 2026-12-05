@@ -1,4 +1,4 @@
-// Gliding the sheet smoothly at the song's pace while it plays, when Play follows line by line. The pace
+// Gliding the sheet smoothly at the song's pace while it plays, when Scroll lights nothing (None). The pace
 // comes from the timeline Play uses (the tempo and each chord's length), and it's held to the beat Play
 // is on, so a line reaches the reading point as it's played. Between lines the sheet glides, not jumps.
 import { useEffect, useRef } from "react";

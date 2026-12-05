@@ -188,6 +188,38 @@ end run"#;
         Ok("catalog".into())
     }
 
+    /// A JXA script run off the main thread, and what it printed.
+    async fn jxa(script: &'static str) -> String {
+        tauri::async_runtime::spawn_blocking(move || {
+            std::process::Command::new("/usr/bin/osascript")
+                .args(["-l", "JavaScript", "-e", script])
+                .output()
+                .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+                .unwrap_or_default()
+        })
+        .await
+        .unwrap_or_default()
+    }
+
+    /// Music's player, for the song screen's play/pause button: "playing", "paused", "stopped", or "off"
+    /// when Music isn't open (it isn't opened to ask).
+    #[tauri::command]
+    pub async fn music_state() -> String {
+        jxa(r#"const m = Application("Music"); m.running() ? m.playerState() : "off""#).await
+    }
+
+    /// Music played or paused, if it's open.
+    #[tauri::command]
+    pub async fn music_toggle() {
+        jxa(r#"const m = Application("Music"); if (m.running()) m.playpause(); """#).await;
+    }
+
+    /// Music paused, if it's open (another song opened in Songloft).
+    #[tauri::command]
+    pub async fn music_pause() {
+        jxa(r#"const m = Application("Music"); if (m.running()) m.pause(); """#).await;
+    }
+
     /// Sync, from the Tablets dialog (src/SyncDialog.tsx): a pairing code with this Mac's name, the
     /// port and its address (for a tablet that doesn't find it); the devices paired; forgetting one.
     #[tauri::command]
@@ -290,6 +322,12 @@ pub fn run() {
             desktop::keep_awake,
             #[cfg(desktop)]
             desktop::music_play,
+            #[cfg(desktop)]
+            desktop::music_state,
+            #[cfg(desktop)]
+            desktop::music_toggle,
+            #[cfg(desktop)]
+            desktop::music_pause,
             #[cfg(desktop)]
             desktop::sync_pair_code,
             #[cfg(desktop)]

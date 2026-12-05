@@ -19,7 +19,7 @@ The line across the top is the song's order. Each stop is one time a section is 
 
 - The order changes only in edit mode (**Add a section** turns it on for you).
 - Drag a stop left or right to move it. Drag it down into the box below the line to take it out.
-- **Add a section** plays a section again, at the end. On a tablet it's under **⋯**.
+- **Add a section** plays a section again, at the end. On a tablet it's under **⋯**. The route shows while you choose; leave without adding and it hides again if it was hidden. Once a section is added, **Route** is on, so it can hide the route.
 - Right-click a stop (press and hold on a tablet) to add a section after it, move it or take it out.
 - **Route** hides the line for more room, for every song, until you turn it back on.
 
@@ -44,6 +44,9 @@ In edit mode each chord is outlined. Outside it, chords can't move, so a stray f
 - **Add a chord:** click a letter.
 - **Keyboard:** Tab to a chord; left and right move it, Enter changes it, Delete takes it out.
 - **Change words:** press the pencil at the end of a line. Chords stay over their syllables. Enter keeps it and goes to the next line; Esc cancels. Clear a line with no chords to take it out.
+- **Chords with no words:** press **Add chords only** under a section, for an intro, a turnaround or a solo. Press a place along its dashed line to put a chord there. Each chord lasts a bar, as on any line. Out of edit mode only the chords show.
+- **Move a line:** drag the dots at the end of a line up or down within its section. With the keyboard, the up and down arrows move it.
+- **Copy a line:** press the copy icon beside the pencil. The copy, chords and all, goes just below it. Undo takes it back.
 - **Add a line** adds words after a section's last line.
 - The title, artist and section names can be changed in place. Naming a section Verse, Chorus, Bridge and the like sets its colour.
 

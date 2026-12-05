@@ -26,6 +26,8 @@ export function SetsScreen({ sets, current, songs, onSave, onRemove, onChoose, o
   const [pick, setPick] = useState<string | null>(() => current?.id ?? coming[0]?.id ?? past[0]?.id ?? null);
   const chosen = sets.find((s) => s.id === pick) ?? coming[0] ?? past[0] ?? null;
   const [filter, setFilter] = useState("");
+  // A phone shows the list or one set, not both: a set pressed (or started) opens on its own, with a way back.
+  const [alone, setAlone] = useState(false);
 
   const start = () => {
     // A new set is for today, unless today has one already: then the same day next week.
@@ -33,6 +35,7 @@ export function SetsScreen({ sets, current, songs, onSave, onRemove, onChoose, o
     const s = newSet(date);
     onSave(s, "Set added");
     setPick(s.id);
+    setAlone(true);
   };
 
   const row = (s: Setlist) => {
@@ -42,7 +45,10 @@ export function SetsScreen({ sets, current, songs, onSave, onRemove, onChoose, o
         key={s.id}
         className={`set-row${chosen?.id === s.id ? " on" : ""}`}
         aria-current={chosen?.id === s.id ? "true" : undefined}
-        onClick={() => setPick(s.id)}
+        onClick={() => {
+          setPick(s.id);
+          setAlone(true);
+        }}
       >
         <span className="set-row-title">{setTitle(s, today)}</span>
         <small>
@@ -71,7 +77,7 @@ export function SetsScreen({ sets, current, songs, onSave, onRemove, onChoose, o
           <div className="top-actions">{actions}</div>
         </div>
       </header>
-      <div className="sets-body">
+      <div className={`sets-body${alone && chosen ? " alone" : ""}`}>
         <nav className={`sets-list${sets.length ? "" : " none"}`} aria-label="Your sets">
           {sets.length === 0 && <p className="note set-empty">No sets yet. New set starts one for today.</p>}
           {coming.length > 0 && (
@@ -100,7 +106,11 @@ export function SetsScreen({ sets, current, songs, onSave, onRemove, onChoose, o
             filter={filter}
             onFilter={setFilter}
             onSave={onSave}
-            onRemove={() => onRemove(chosen.id)}
+            onRemove={() => {
+              onRemove(chosen.id);
+              setAlone(false);
+            }}
+            onBack={() => setAlone(false)}
             onChoose={onChoose}
             onOpenSong={onOpenSong}
             onCopy={() => {
@@ -127,8 +137,10 @@ function SetDetail({
   onChoose,
   onOpenSong,
   onCopy,
+  onBack,
   today,
 }: {
+  onBack: () => void;
   set: Setlist;
   inUse: boolean;
   songs: Song[];
@@ -173,6 +185,12 @@ function SetDetail({
 
   return (
     <section className="set-detail" aria-label={setTitle(set, today)}>
+      <button className="link set-back" onClick={onBack}>
+        <svg viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M7.5 3l-3 3 3 3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        All sets
+      </button>
       <div className="set-facts">
         <label className="set-name">
           <span className="sr-only">Name</span>
