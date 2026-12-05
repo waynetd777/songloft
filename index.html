@@ -88,7 +88,8 @@
           transform: none;
         }
       }
-      @media (prefers-reduced-motion: reduce) {
+      /* on a phone the mark stands still */
+      @media (prefers-reduced-motion: reduce), (max-width: 600px) {
         #splash .line,
         #splash .stop {
           animation: none;

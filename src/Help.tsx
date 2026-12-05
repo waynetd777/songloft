@@ -154,7 +154,7 @@ export function HelpTray({ onClose }: { onClose: () => void }) {
       </div>
       <div className="help-find">
         <SearchInput
-          autoFocus
+          autoFocus={!matchMedia("(pointer: coarse)").matches}
           className="search"
           value={q}
           onChange={(v) => {

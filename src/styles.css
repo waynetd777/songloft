@@ -2705,6 +2705,10 @@ textarea.note-words:focus-visible {
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  /* the hidden label stays inside its button, so it can't widen the page past a scrolling toolbar */
+  .sheet-tools button:has(> .tool-label) {
+    position: relative;
+  }
   .sheet-tools .btn:has(.tool-label) {
     min-width: 44px;
     justify-content: center;
