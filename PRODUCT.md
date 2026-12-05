@@ -6,11 +6,11 @@
 
 web
 
-The desktop app is a Tauri webview app for macOS. The tablet app is the same Tauri app on Android tablets and phones (an iPad app may follow), sharing its front end with the desktop, as two-edged-sword (`/Users/wayned/Projects/two-edged-sword`) does. Both render web UI, so web is the design language on every device.
+The desktop app is a Tauri webview app for macOS. The tablet app is the same Tauri app on Android tablets and phones, iPads and iPhones, sharing its front end with the desktop, as two-edged-sword (`/Users/wayned/Projects/two-edged-sword`) does. Both render web UI, so web is the design language on every device.
 
 ## Stack
 
-Tauri 2, React, TypeScript and Vite, the same tooling and layout as two-edged-sword (one front end in `src/` and one crate in `src-tauri/` for the Mac and Android).
+Tauri 2, React, TypeScript and Vite, the same tooling and layout as two-edged-sword (one front end in `src/` and one crate in `src-tauri/` for the Mac, Android and iOS).
 
 ## Users
 

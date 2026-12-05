@@ -1,0 +1,14 @@
+[package]
+name = "tauri-plugin-songloft-native"
+version = "0.1.0"
+description = "What Songloft needs from iOS that the web view can't do: finding the Mac for sync, keeping the screen on"
+edition = "2021"
+links = "tauri-plugin-songloft-native"
+
+[dependencies]
+tauri = { version = "2" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

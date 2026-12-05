@@ -1,0 +1,474 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		089B29A896D443033C75BAB0 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2AFDBF5D440C6EF7D27F383D /* MetalKit.framework */; };
+		091AC631C06CDF8090E1B16F /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0AE0864BC5F9A7F76DD98FBD /* WebKit.framework */; };
+		14057F7323AB2BBE5C20F4BD /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 525B4D9E3C87D743954B35CE /* LaunchScreen.storyboard */; };
+		392A85C0C3B2E8048A9AC12D /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BAEB95234E33B417A3757223 /* Metal.framework */; };
+		7E50131D8E910F38F8407518 /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 953178142B907459EB29B8D0 /* libapp.a */; };
+		834718FF8A22D5E6ADE152FE /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 569AEF6A8071573BB0E261EE /* assets */; };
+		8FCBCC14A7D415662598FB4D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8F92814F3D6D128EEE621B44 /* Assets.xcassets */; };
+		AD79533435A23D5DD5FE5EF7 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A96ADC51B0C53497DE51D667 /* Security.framework */; };
+		C21C584E0146454179A8C32C /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 4299787CAF65B3746937A34D /* main.mm */; };
+		C57310F2AD2EC21C830C969E /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FC0EA09F2343A6AB7D1D0FFB /* UIKit.framework */; };
+		C9C68BDAB87C421EA8F4597D /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D610992AEE886134DBA20B10 /* QuartzCore.framework */; };
+		CD4254E7D586C41427846F22 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A0C63C4158A7ACFBD3C4AF05 /* CoreGraphics.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		01F72DB4D8144B96EA8C4AB6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		03774E7E85033E67C84AEFAA /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
+		09F6635BECF9374E1578D292 /* onsong.rs */ = {isa = PBXFileReference; path = onsong.rs; sourceTree = "<group>"; };
+		0AE0864BC5F9A7F76DD98FBD /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		146933D8FEE09D3EDE8C149C /* tidy.rs */ = {isa = PBXFileReference; path = tidy.rs; sourceTree = "<group>"; };
+		20B6FCF1D9E37243DD267008 /* songloft_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = songloft_iOS.entitlements; sourceTree = "<group>"; };
+		26ADA369C9EC34C61544A472 /* sync_crypto.rs */ = {isa = PBXFileReference; path = sync_crypto.rs; sourceTree = "<group>"; };
+		2AFDBF5D440C6EF7D27F383D /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
+		4299787CAF65B3746937A34D /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		525B4D9E3C87D743954B35CE /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		569AEF6A8071573BB0E261EE /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
+		61A1984BBB21BF8C4E94A836 /* web.rs */ = {isa = PBXFileReference; path = web.rs; sourceTree = "<group>"; };
+		76ED7921F4E5624C6B874A8C /* sync_client.rs */ = {isa = PBXFileReference; path = sync_client.rs; sourceTree = "<group>"; };
+		8F92814F3D6D128EEE621B44 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9242A63F18B1BE42EB1A3B51 /* sync.rs */ = {isa = PBXFileReference; path = sync.rs; sourceTree = "<group>"; };
+		953178142B907459EB29B8D0 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
+		A0C63C4158A7ACFBD3C4AF05 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		A51A32D5BCE2492A76747925 /* songloft_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = songloft_iOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A96ADC51B0C53497DE51D667 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		BAEB95234E33B417A3757223 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		C6EACF6493691A41B4D7F1AF /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
+		D610992AEE886134DBA20B10 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		DBCCD99F01326CB88B8D405F /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
+		F219B65BF1ED412C23D4411D /* store.rs */ = {isa = PBXFileReference; path = store.rs; sourceTree = "<group>"; };
+		FC0EA09F2343A6AB7D1D0FFB /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D1C6DC7FF5A92EA08064A3EC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E50131D8E910F38F8407518 /* libapp.a in Frameworks */,
+				CD4254E7D586C41427846F22 /* CoreGraphics.framework in Frameworks */,
+				392A85C0C3B2E8048A9AC12D /* Metal.framework in Frameworks */,
+				089B29A896D443033C75BAB0 /* MetalKit.framework in Frameworks */,
+				C9C68BDAB87C421EA8F4597D /* QuartzCore.framework in Frameworks */,
+				AD79533435A23D5DD5FE5EF7 /* Security.framework in Frameworks */,
+				C57310F2AD2EC21C830C969E /* UIKit.framework in Frameworks */,
+				091AC631C06CDF8090E1B16F /* WebKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		077B28CA41532125897DB3AC /* src */ = {
+			isa = PBXGroup;
+			children = (
+				C6EACF6493691A41B4D7F1AF /* lib.rs */,
+				DBCCD99F01326CB88B8D405F /* main.rs */,
+				09F6635BECF9374E1578D292 /* onsong.rs */,
+				F219B65BF1ED412C23D4411D /* store.rs */,
+				76ED7921F4E5624C6B874A8C /* sync_client.rs */,
+				26ADA369C9EC34C61544A472 /* sync_crypto.rs */,
+				9242A63F18B1BE42EB1A3B51 /* sync.rs */,
+				146933D8FEE09D3EDE8C149C /* tidy.rs */,
+				61A1984BBB21BF8C4E94A836 /* web.rs */,
+			);
+			name = src;
+			path = ../../src;
+			sourceTree = "<group>";
+		};
+		5374FF092F42C9F98FB8D4B0 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				A0C63C4158A7ACFBD3C4AF05 /* CoreGraphics.framework */,
+				953178142B907459EB29B8D0 /* libapp.a */,
+				BAEB95234E33B417A3757223 /* Metal.framework */,
+				2AFDBF5D440C6EF7D27F383D /* MetalKit.framework */,
+				D610992AEE886134DBA20B10 /* QuartzCore.framework */,
+				A96ADC51B0C53497DE51D667 /* Security.framework */,
+				FC0EA09F2343A6AB7D1D0FFB /* UIKit.framework */,
+				0AE0864BC5F9A7F76DD98FBD /* WebKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		7374D5D76354BC30379788BD /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				8938A68BAFB56AC9DA233107 /* songloft */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		744467A174FEE9A6D9F5A4B2 /* bindings */ = {
+			isa = PBXGroup;
+			children = (
+				03774E7E85033E67C84AEFAA /* bindings.h */,
+			);
+			path = bindings;
+			sourceTree = "<group>";
+		};
+		840185C6EC873F7A91656BDE = {
+			isa = PBXGroup;
+			children = (
+				569AEF6A8071573BB0E261EE /* assets */,
+				8F92814F3D6D128EEE621B44 /* Assets.xcassets */,
+				525B4D9E3C87D743954B35CE /* LaunchScreen.storyboard */,
+				F4875927D5801AA2A71C33DA /* Externals */,
+				8DDC3C35FC791E13F9B76D80 /* songloft_iOS */,
+				7374D5D76354BC30379788BD /* Sources */,
+				077B28CA41532125897DB3AC /* src */,
+				5374FF092F42C9F98FB8D4B0 /* Frameworks */,
+				C2AE7FE627098DEF9C3D5340 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8938A68BAFB56AC9DA233107 /* songloft */ = {
+			isa = PBXGroup;
+			children = (
+				4299787CAF65B3746937A34D /* main.mm */,
+				744467A174FEE9A6D9F5A4B2 /* bindings */,
+			);
+			path = songloft;
+			sourceTree = "<group>";
+		};
+		8DDC3C35FC791E13F9B76D80 /* songloft_iOS */ = {
+			isa = PBXGroup;
+			children = (
+				01F72DB4D8144B96EA8C4AB6 /* Info.plist */,
+				20B6FCF1D9E37243DD267008 /* songloft_iOS.entitlements */,
+			);
+			path = songloft_iOS;
+			sourceTree = "<group>";
+		};
+		C2AE7FE627098DEF9C3D5340 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A51A32D5BCE2492A76747925 /* songloft_iOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F4875927D5801AA2A71C33DA /* Externals */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Externals;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2E199FC23C19EE2EB66FF287 /* songloft_iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1B5E9077944A86499BF006A4 /* Build configuration list for PBXNativeTarget "songloft_iOS" */;
+			buildPhases = (
+				3290402A6F2877801A13A5D8 /* Build Rust Code */,
+				CEC266C6CD26B2525116BA0C /* Sources */,
+				9C81FC09223CC57890F6FCA7 /* Resources */,
+				D1C6DC7FF5A92EA08064A3EC /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = songloft_iOS;
+			packageProductDependencies = (
+			);
+			productName = songloft_iOS;
+			productReference = A51A32D5BCE2492A76747925 /* songloft_iOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		33F737350973E7EF168E7894 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 8A3BA6651B5EED310001D788 /* Build configuration list for PBXProject "songloft" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 840185C6EC873F7A91656BDE;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C2AE7FE627098DEF9C3D5340 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2E199FC23C19EE2EB66FF287 /* songloft_iOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9C81FC09223CC57890F6FCA7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8FCBCC14A7D415662598FB4D /* Assets.xcassets in Resources */,
+				14057F7323AB2BBE5C20F4BD /* LaunchScreen.storyboard in Resources */,
+				834718FF8A22D5E6ADE152FE /* assets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		3290402A6F2877801A13A5D8 /* Build Rust Code */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust Code";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/Externals/x86_64/${CONFIGURATION}/libapp.a",
+				"$(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "npm run -- tauri ios xcode-script -v --platform \"${PLATFORM_DISPLAY_NAME:?}\" --sdk-root \"${SDKROOT:?}\" --framework-search-paths \"${FRAMEWORK_SEARCH_PATHS:?}\" --header-search-paths \"${HEADER_SEARCH_PATHS:?}\" --gcc-preprocessor-definitions \"${GCC_PREPROCESSOR_DEFINITIONS:-}\" --configuration \"${CONFIGURATION:?}\" ${FORCE_COLOR} ${ARCHS:?}\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		CEC266C6CD26B2525116BA0C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C21C584E0146454179A8C32C /* main.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		629D9500B00C8BF316DFD8B8 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = songloft_iOS/songloft_iOS.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = songloft_iOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.wayned.songloft;
+				PRODUCT_NAME = "Songloft";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = release;
+		};
+		66D5F946300565161F913BA9 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = release;
+		};
+		7FC8DCB8506383515F581BCE /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = songloft_iOS/songloft_iOS.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = songloft_iOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.wayned.songloft;
+				PRODUCT_NAME = "Songloft";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = arm64;
+			};
+			name = debug;
+		};
+		95E2F3DC04134F26EBA9FF95 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1B5E9077944A86499BF006A4 /* Build configuration list for PBXNativeTarget "songloft_iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7FC8DCB8506383515F581BCE /* debug */,
+				629D9500B00C8BF316DFD8B8 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+		8A3BA6651B5EED310001D788 /* Build configuration list for PBXProject "songloft" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				95E2F3DC04134F26EBA9FF95 /* debug */,
+				66D5F946300565161F913BA9 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 33F737350973E7EF168E7894 /* Project object */;
+}

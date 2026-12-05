@@ -18,12 +18,14 @@ The plan, from `docs/prototype.md`: get the song screen right in the browser pro
 
 - A review of the whole codebase and the docs (2026-12-05), with its fixes: the app's keys stay with an open dialog or menu, a failed save is retried and stays said until it's written, the app doesn't start on an old copy when its files can't be read, the sync server gives each request its own thread, a debug build keeps its own pairings, and the guide matches the screens. Left as it is, on purpose: a sync never removes more than 10 songs or sets at once, so a bigger deliberate clear-out on one device comes back from the other.
 
+- The iOS app (2026-12-05), as two-edged-sword's: `src-tauri/gen/apple` (`make ios-init`), `src-tauri/Info.ios.plist` (the local network and Bonjour, an upright iPhone), and `plugins/songloft-native` (Swift): finding the Mac with NWBrowser (`discover`, which `syncClient.ts` calls on iOS) and the screen kept on (`keep_awake`, `isIdleTimerDisabled`). Back up and Save as ChordPro go through the share sheet there (Save to Files). `make ios-device TEAM=<team id>` builds and installs on every iPhone and iPad paired with the Mac; `make ios-register` adds a new device to a free team's profile, whose installs last 7 days. Its icon is full to the edges with no transparency (`make ios-icons`, `tools/ios_icon.py`): iOS fills a Mac icon's margin with white. The stage doesn't use the web view's full screen there (it says "localhost is in full screen" and lays a × over the title). Installed on an iPhone 16 Pro and an iPad (9th generation).
+
 ## Next, in order
 
 The song screen's brief has nothing unresolved (its last open item, edit-mode chord dragging, was settled in the build).
 
 1. **Signing and the version bump**, from two-edged-sword: `signing.local` is read but no identity is set up, and the version isn't bumped on a build. Only needed to share the app or stop macOS's warnings.
-2. **iPad discovery** (NWBrowser) for sync, if an iPad app comes.
+2. **The iOS app, tried through**: it's installed and opens, but pairing, a sync, Back up through the share sheet, Listen and the phone layout haven't been tried on an iPhone or iPad yet.
 
 Set lists were settled on 2026-12-04: named, dated sets; one in use shows in the rail; a song's key stays the song's, not the set's. Still undecided in PRODUCT.md: sharing songs with the rest of the worship team, and which web sources are searched.
 

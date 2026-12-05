@@ -9,6 +9,10 @@ export const inApp = () => "__TAURI_INTERNALS__" in window;
 /** Whether this is the app on a tablet (Android, or an iPad, which calls itself a Mac but has touch). */
 export const onTablet = () => inApp() && (/Android/.test(navigator.userAgent) || "ontouchend" in document);
 
+/** Whether this is the app on an iPhone or iPad (an iPad calls itself a Mac but has touch). */
+export const onIOS = () =>
+  inApp() && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && "ontouchend" in document));
+
 /** Tidying runs the Claude CLI, which only the Mac has. */
 export const canTidy = () => !onTablet();
 

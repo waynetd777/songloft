@@ -54,7 +54,7 @@ The **▾** beside **Scroll** sets how it scrolls:
 </tr>
 </table>
 
-- On Android the screen stays on the whole time Songloft is open in front. On a Mac it stays awake while a song plays, waits or is full screen.
+- On Android, an iPhone or an iPad the screen stays on the whole time Songloft is open in front. On a Mac it stays awake while a song plays, waits or is full screen.
 - On a phone the header keeps the key, tempo and **Scroll**. Under it, the route, word size and full screen (the square) are icons.
 - On a phone, scroll down and the controls tuck away; scroll up a little to bring them back.
 - A phone stays upright; a tablet turns.

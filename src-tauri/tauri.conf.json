@@ -45,6 +45,9 @@
     },
     "android": {
       "minSdkVersion": 28
+    },
+    "iOS": {
+      "minimumSystemVersion": "16.0"
     }
   }
 }

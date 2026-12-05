@@ -18,6 +18,8 @@ tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri-plugin-opener = "2"
+# What an iPhone or iPad needs natively (plugins/songloft-native): finding the Mac for sync, the screen kept on.
+tauri-plugin-songloft-native = { path = "../plugins/songloft-native" }
 # The prototype's dev-server routes, as commands: the web (pages, search, lyrics, tempo), OnSong
 # backups (a ZIP holding a SQLite database) and tidying with the Claude CLI.
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "gzip", "charset"] }

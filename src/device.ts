@@ -1,17 +1,20 @@
 // What the app asks of the device it runs on: keeping the screen on, the colour of Android's bars, and
-// Android's Back. On the Mac through Rust commands, on Android through MainActivity's bridge; in the
-// browser prototype these do nothing.
+// Android's Back. On the Mac through Rust commands, on Android through MainActivity's bridge, on an
+// iPhone or iPad through the songloft-native plugin; in the browser prototype these do nothing.
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { inApp, onMac } from "./links";
+import { inApp, onIOS, onMac } from "./links";
 
-/** Keep the screen (and the Mac) awake, or let it sleep again. On Android the screen stays on the whole
- *  time Songloft is in front (the window's flag lapses when another app is), so it never sleeps mid-use. */
+/** Keep the screen (and the Mac) awake, or let it sleep again. On Android and iOS the screen stays on
+ *  the whole time Songloft is in front (it lapses when another app is), so it never sleeps mid-use. */
+const awakeOnIOS = () => void invoke("plugin:songloft-native|keep_awake", { on: true }).catch(() => {});
 export function keepAwake(on: boolean) {
   if (window.SongloftAndroid) window.SongloftAndroid.keepAwake(true);
+  else if (onIOS()) awakeOnIOS();
   else if (inApp()) void invoke("keep_awake", { on }).catch(() => {});
 }
 window.SongloftAndroid?.keepAwake(true);
+if (onIOS()) awakeOnIOS();
 
 /** Dark icons in Android's status and navigation bars over the light theme, light ones over dark. */
 export function barsFor(theme: "light" | "dark") {
@@ -30,8 +33,10 @@ window.songloftBack = () => {
 };
 
 /** Full screen for the stage: the Mac window's own (which hides the traffic lights over the page),
- *  or the browser's. Android's app already fills the screen. */
+ *  or the browser's. Android's app already fills the screen, and so does an iPhone's or iPad's: the web
+ *  view's own full screen there says "localhost is in full screen" and lays its × over the title. */
 export function fullScreen(on: boolean) {
+  if (onIOS()) return;
   if (onMac()) {
     void getCurrentWindow()
       .setFullscreen(on)
@@ -56,8 +61,8 @@ if (onMac()) {
   });
 }
 
-/** A file input's accept list, except on Android: its picker filters by MIME type and knows none of
- *  .songloft, .onsong, .backup or .cho, so it greys those files out. The file is checked once read. */
+/** A file input's accept list, except on Android and iOS: their pickers filter by type and know none of
+ *  .songloft, .onsong, .backup or .cho, so they grey those files out. The file is checked once read. */
 export function accepts(list: string): string | undefined {
-  return window.SongloftAndroid || /Android/i.test(navigator.userAgent) ? undefined : list;
+  return window.SongloftAndroid || /Android/i.test(navigator.userAgent) || onIOS() ? undefined : list;
 }

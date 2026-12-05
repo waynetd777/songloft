@@ -4,7 +4,7 @@ import { transposeChord, transposeKey } from "./chords";
 import type { Setlist } from "./sets";
 import type { Line, Section, Song } from "./song";
 import { invoke } from "@tauri-apps/api/core";
-import { onMac } from "./links";
+import { onIOS, onMac } from "./links";
 
 /** The song as it's played: its chords and key moved to the key chosen, so the team plays it there. */
 export function asPlayed(song: Song): Song {
@@ -131,12 +131,23 @@ export function readBackup(text: string): Backup {
 }
 
 /** Saves a file: on the Mac, where the save dialog says (the folder's name, or null if cancelled); on an
- *  Android tablet, into its Downloads (MainActivity.kt); in the browser, as a download. */
+ *  Android tablet, into its Downloads (MainActivity.kt); on an iPhone or iPad, through the share sheet;
+ *  in the browser, as a download. */
 export async function saveFile(name: string, text: string, type: string, kind: string): Promise<string | null> {
   const android = window.SongloftAndroid;
   if (android?.saveDownload) {
     if (!android.saveDownload(name, type, text)) throw new Error("the tablet's Downloads couldn't be written");
     return "Downloads";
+  }
+  if (onIOS()) {
+    // An iPhone or iPad: the share sheet, where Save to Files keeps it (a web view there has no downloads).
+    try {
+      await navigator.share({ files: [new File([text], name, { type })] });
+      return "the place you chose";
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return null;
+      throw e;
+    }
   }
   if (!onMac()) {
     download(name, text, type);

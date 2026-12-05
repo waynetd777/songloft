@@ -1,8 +1,10 @@
 // A tablet's side of sync with Songloft on the Mac (src/sync.ts merges; the Mac's sync.rs and
-// syncHost.ts answer). The Mac is found over Bonjour (MainActivity's discover), paired once with the code
+// syncHost.ts answer). The Mac is found over Bonjour (MainActivity's discover, or on iOS the
+// songloft-native plugin's), paired once with the code
 // it shows, and synced with at start, on coming forward, every five minutes while open, a few seconds
 // after a change here, and from the Sync dialog. Two-edged-sword's mobile/src/phoneSync.ts, for songs.
 import { invoke } from "@tauri-apps/api/core";
+import { onIOS } from "./links";
 import { useSyncExternalStore } from "react";
 import { checkPayload, clientMerge, itemsOf, libraryFrom, payload, type Payload } from "./sync";
 import { library, noted, settled, whenChanged } from "./syncLocal";
@@ -98,6 +100,13 @@ export const deviceName = () => {
 
 let asks = 0;
 const discoverOnce = (): Promise<Found[]> =>
+  onIOS()
+    ? // An iPhone or iPad: the songloft-native plugin's NWBrowser.
+      invoke<Found[] | { list: Found[] }>("plugin:songloft-native|discover")
+        .then((r) => (Array.isArray(r) ? r : (r?.list ?? [])))
+        .catch(() => [] as Found[])
+    : fromAndroid();
+const fromAndroid = (): Promise<Found[]> =>
   new Promise((resolve) => {
     const bridge = window.SongloftAndroid;
     if (!bridge?.discover) return resolve([]);

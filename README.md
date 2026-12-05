@@ -2,7 +2,7 @@
 
 **Chords, words and time, kept together.**
 
-A songbook for lyrics and chord charts, made for playing live. Mac first, with Android tablets and phones running the same app.
+A songbook for lyrics and chord charts, made for playing live. Mac first, with Android and iOS tablets and phones running the same app.
 
 ![Songloft's song screen](docs/images/song-screen.png)
 
@@ -31,7 +31,7 @@ npm install
 make dev      # the browser prototype at http://localhost:5181
 ```
 
-The Mac app and Android builds need Rust and the Tauri prerequisites; Android also needs the SDK and `adb`.
+The Mac app and the Android and iOS builds need Rust and the Tauri prerequisites; Android also needs the SDK and `adb`, iOS needs Xcode and an Apple team (a free personal one works).
 
 ## Commands
 
@@ -42,6 +42,8 @@ The Mac app and Android builds need Rust and the Tauri prerequisites; Android al
 | `make app` | Build `Songloft.app` |
 | `make install-app` | Build and replace `/Applications/Songloft.app` |
 | `make android-tablet` | Build and install on every Android device on `adb` (`DEVICE=<serial>` for one) |
+| `make ios-device TEAM=<team id>` | Build and install on every iPhone and iPad paired with this Mac (`DEVICE=<udid>` for one) |
+| `make ios-register TEAM=<team id>` | Add a new iPhone or iPad to the team's profile, once each |
 | `make check` | TypeScript and the unit tests |
 | `make lint` | rustfmt, clippy, ktlint, Prettier and ESLint, no warnings; runs on every commit |
 
@@ -50,7 +52,8 @@ The Mac app and Android builds need Rust and the Tauri prerequisites; Android al
 | Path | What's there |
 | --- | --- |
 | `src/` | The React front end, shared by every platform |
-| `src-tauri/` | The Tauri app (Mac and Android) and its Rust commands |
+| `src-tauri/` | The Tauri app (Mac, Android and iOS) and its Rust commands |
+| `plugins/songloft-native/` | What iOS needs natively (Swift): finding the Mac for sync, the screen kept on |
 | `server/` | The dev server's fetch proxy for the browser prototype |
 | `tests/` | Vitest unit tests |
 | `tools/drive.mjs` | Drives the browser prototype in WebKit and takes screenshots |

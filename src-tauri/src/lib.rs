@@ -1,5 +1,5 @@
 //! Songloft's app shell: the front end in `src/` in a native window on the Mac, and full screen on an
-//! Android tablet. The prototype's dev-server routes (`server/`) are commands here: `src/api.ts` calls
+//! Android or iOS tablet or phone. The prototype's dev-server routes (`server/`) are commands here: `src/api.ts` calls
 //! them in the app and the dev server in the browser.
 
 mod onsong;
@@ -322,6 +322,7 @@ end run"#;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg_attr(mobile, allow(unused_mut))]
     let mut builder = tauri::Builder::default();
     #[cfg(desktop)]
     {
@@ -344,6 +345,7 @@ pub fn run() {
         // Links out (Listen's Apple Music and YouTube) open in their own app or the browser, never in the
         // app's web view: on Android a link there replaced Songloft with no way back.
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_songloft_native::init())
         .invoke_handler(tauri::generate_handler![
             web::fetch_page,
             web::search_lyrics,

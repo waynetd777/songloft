@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- iPhone: upright (the phone layout). iPad turns freely. -->
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<!-- Sync with the Mac (syncClient.ts): it's found on the home network over Bonjour. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>To find Songloft on your Mac and keep your songs and sets the same on both.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_songloft._tcp</string>
+	</array>
+	<!-- The Mac's sync server is plain HTTP on the home network; what it carries is encrypted by the app. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+</dict>
+</plist>

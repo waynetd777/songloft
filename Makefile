@@ -1,4 +1,5 @@
-# Songloft — the browser prototype (make dev) and the Tauri app: the Mac (make app) and an Android tablet (make android-tablet).
+# Songloft — the browser prototype (make dev) and the Tauri app: the Mac (make app), Android (make android-tablet)
+# and an iPhone or iPad (make ios-device).
 
 APP := src-tauri/target/release/bundle/macos/Songloft.app
 
@@ -24,7 +25,15 @@ KOTLIN := "src-tauri/gen/android/**/*.kt" "src-tauri/gen/android/**/*.kts" "!src
 ANDROID_BUILD_TOOLS = $(lastword $(wildcard $(ANDROID_HOME)/build-tools/*))
 ANDROID_RELEASE_APK = src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
 
-.PHONY: dev check lint fmt test help app-dev app install-app android-init android-tablet
+# Your own iPhone or iPad, with your Apple team (a free personal team works: the install lasts 7 days). The
+# team ID never goes in the repo: give TEAM=, or keep it in the keychain item songloft-apple-team-id
+# (security add-generic-password -a "$$USER" -s songloft-apple-team-id -w <team id>).
+TEAM ?= $(shell security find-generic-password -s songloft-apple-team-id -w 2>/dev/null)
+# Every iPhone and iPad plugged in or paired, unless DEVICE=<udid> says which.
+IOS_DEVICES = $(or $(DEVICE),$(shell xcrun devicectl list devices 2>/dev/null | awk '/physical/ && /available|connected/ {for (i=1;i<=NF;i++) if ($$i ~ /^[0-9A-F]{8}-[0-9A-F]{16}$$/) print $$i}'))
+IOS_PROJECT = src-tauri/gen/apple/songloft.xcodeproj
+
+.PHONY: dev check lint fmt test help app-dev app install-app android-init android-tablet ios-init ios-icons ios-device ios-register
 
 ## Run the prototype at http://localhost:5181 (with the dev server's fetch proxy).
 dev:
@@ -59,6 +68,41 @@ android-tablet:
 	  --out src-tauri/target/songloft-tablet.apk $(ANDROID_RELEASE_APK)
 	@for d in $(or $(DEVICE),$$(adb devices | awk 'NR>1 && $$2=="device" {print $$1}')); do \
 	  echo "installing on $$d"; adb -s $$d install -r src-tauri/target/songloft-tablet.apk; done
+
+## Make the iOS project (src-tauri/gen/apple) once, with Songloft's icons.
+ios-init:
+	npm run tauri ios init -- --ci </dev/null
+	cp src-tauri/icons/ios/* src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/
+
+## The iOS icons, from design/icon.png: full to the edges, as iOS rounds the corners itself (tools/ios_icon.py).
+ios-icons:
+	python3 tools/ios_icon.py
+	rm -rf src-tauri/target/ios-icons && npm run tauri icon design/icon-ios.png -- -o src-tauri/target/ios-icons
+	rm -rf src-tauri/icons/ios && mv src-tauri/target/ios-icons/ios src-tauri/icons/ios
+	python3 tools/ios_icon.py finish
+	cp src-tauri/icons/ios/* src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/
+
+## A release build on every iPhone and iPad paired with this Mac (TEAM=<team id>, DEVICE=<udid> for one).
+ios-device:
+	@test -n "$(TEAM)" || (echo "Give TEAM=<your Apple team id>, or keep it in the keychain item songloft-apple-team-id"; exit 1)
+	@test -n "$(IOS_DEVICES)" || (echo "No iPhone or iPad found: plug it in, or give DEVICE=<udid> (xcrun devicectl list devices)"; exit 1)
+	rm -rf src-tauri/gen/apple/assets
+	APPLE_DEVELOPMENT_TEAM=$(TEAM) npm run tauri ios build -- --export-method debugging; s=$$?; \
+	  git checkout -- $(IOS_PROJECT)/project.pbxproj 2>/dev/null; exit $$s
+	rm -rf src-tauri/target/ipa && mkdir -p src-tauri/target/ipa && cd src-tauri/target/ipa && unzip -q ../../gen/apple/build/arm64/Songloft.ipa
+	@for d in $(IOS_DEVICES); do echo "installing on $$d"; \
+	  xcrun devicectl device install app --device $$d src-tauri/target/ipa/Payload/Songloft.app || exit 1; done
+
+# A free personal team's provisioning profile lists only devices Xcode has registered, and Tauri's build (for
+# any iOS device) never registers one. This starts a build aimed at each device, which registers it and renews
+# the profile, then stops at Tauri's step (expected).
+## Add an iPhone or iPad to the team's profile, once for each new one (TEAM=<team id>, DEVICE=<udid>).
+ios-register:
+	@test -n "$(TEAM)" -a -n "$(IOS_DEVICES)" || (echo "Give TEAM=<team id> (or keep it in the keychain) and plug the device in, or give DEVICE=<udid>"; exit 1)
+	-@for d in $(IOS_DEVICES); do echo "registering $$d"; \
+	  xcodebuild -project $(IOS_PROJECT) -scheme songloft_iOS -destination "id=$$d" \
+	    -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM=$(TEAM) CODE_SIGN_STYLE=Automatic build >/dev/null 2>&1; done
+	-@git checkout -- $(IOS_PROJECT)/project.pbxproj 2>/dev/null
 
 ## TypeScript type-check and the unit tests (tests/).
 check:
