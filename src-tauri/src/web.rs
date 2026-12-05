@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 //! Reaching the web for the front end, as the prototype's dev server did (`server/proxy.ts`,
 //! `server/search.ts`): the page at a pasted link, lyrics from LRCLIB, a song's tempo, and chord pages
 //! found by a search. A web page can't read other sites; the app can.

@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // Turning what was downloaded or pasted into a song: ChordPro, chords written over the words (as most
 // chord sites and Ultimate Guitar show them), Ultimate Guitar's page data, other web pages, and plain lyrics.
 import { estimateKey, isChord } from "./chords";

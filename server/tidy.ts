@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // Tidying an imported song with the Claude CLI (`claude -p`). Code reads the sheet and places the chords
 // (exactly, from the columns they were written in); Claude then takes out what isn't the song, names the
 // sections, folds repeats and fills in what the page said about key and tempo, and hands back ChordPro.

@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // One song: its key and tempo, the route of its arrangement, and the sheet.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -7,7 +10,7 @@ import { RouteMap } from "./RouteMap";
 import { Sheet, type Follow } from "./Sheet";
 import type { Song } from "./song";
 import { momentAt, startOf, timeline } from "./timeline";
-import { appleMusicSearch, askToStartSongs, canStartSongs, onMac, openLink } from "./links";
+import { appleMusicSearch, askToStartSongs, canStartSongs, onMac, openLink, shortcut } from "./links";
 import { listenedTo, usePlayer } from "./player";
 import { fullScreen, keepAwake } from "./device";
 import { below, EditableText, Menu, overlayOpen } from "./ui";
@@ -809,7 +812,7 @@ export function SongScreen({
                 onClick={() => setSize((x) => Math.max(MIN_SIZE, x - 2))}
                 aria-label="Smaller words"
                 data-tip="Smaller words"
-                data-key="⌘−"
+                data-key={shortcut("⌘−")}
               >
                 A−
               </button>
@@ -817,7 +820,7 @@ export function SongScreen({
                 onClick={() => setSize((x) => Math.min(MAX_SIZE, x + 2))}
                 aria-label="Larger words"
                 data-tip="Larger words"
-                data-key="⌘+"
+                data-key={shortcut("⌘+")}
               >
                 A+
               </button>

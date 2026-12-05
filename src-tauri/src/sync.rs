@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 //! Sync with the tablets, on the Mac: a small HTTP server on the home network, announced over Bonjour
 //! as `_songloft._tcp`, that the tablets paired with this Mac sync through. The songs and sets are
 //! merged by the page (src/sync.ts, src/syncHost.ts), which owns them: a request is passed to it as an
@@ -139,8 +142,16 @@ pub fn local_ip() -> String {
         .unwrap_or_default()
 }
 
-/// This Mac's name as people know it ("Wayne's MacBook Air").
+/// This computer's name as people know it ("Anna's MacBook Air"; on Windows, the PC's name).
 pub fn computer_name() -> String {
+    #[cfg(windows)]
+    if let Some(s) = std::env::var("COMPUTERNAME")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+    {
+        return s.trim().to_string();
+    }
+    #[cfg(not(windows))]
     if let Ok(o) = std::process::Command::new("scutil")
         .args(["--get", "ComputerName"])
         .output()

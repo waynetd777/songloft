@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cleanUp } from "./cleanup";
 import { HelpTray } from "./Help";
@@ -14,8 +17,9 @@ import { makeBackup, readBackup, saveFile } from "./share";
 import type { Song } from "./song";
 import { accepts, barsFor } from "./device";
 import type { Follow } from "./Sheet";
-import { canTidy, onMac } from "./links";
+import { canTidy, onDesktop, shortcut } from "./links";
 import { SyncButton, SyncDialog, TabletsDialog } from "./SyncDialog";
+import { UpdateDialog } from "./Update";
 import { inFiles, storage } from "./storage";
 
 type Theme = "dark" | "light";
@@ -67,7 +71,7 @@ export function App() {
   const set = useMemo(() => current?.songs ?? [], [current]);
   const tempos = useTempoFinder(setTempos);
   const confirm = useConfirm();
-  // Sync's dialog: Tablets on the Mac, Sync with your Mac on a tablet (SyncDialog.tsx).
+  // Sync's dialog: Tablets on a computer, Sync with your computer on a tablet (SyncDialog.tsx).
   const [syncing, setSyncing] = useState(false);
   const [libMenu, setLibMenu] = useState<{ x: number; y: number } | null>(null);
   const [sortMenu, setSortMenu] = useState<{ x: number; y: number } | null>(null);
@@ -567,15 +571,16 @@ export function App() {
           <div className="top-actions empty-actions">{actions}</div>
         </main>
       )}
-      {syncing && (onMac() ? <TabletsDialog onClose={() => setSyncing(false)} /> : <SyncDialog onClose={() => setSyncing(false)} />)}
+      {syncing && (onDesktop() ? <TabletsDialog onClose={() => setSyncing(false)} /> : <SyncDialog onClose={() => setSyncing(false)} />)}
       {help && <HelpTray onClose={() => setHelp(false)} />}
+      <UpdateDialog />
       {said && !notice && <Toast key={said.n} n={said.n} text={said.text} onDone={() => setSaid(null)} />}
       {saveFailed && (
         <div className="save-failed" role="alert">
           <strong>Your changes aren't saved.</strong>{" "}
           {inFiles()
             ? "Songloft couldn't write its files (is the disk full?). Your next change tries again."
-            : "This browser's storage is full. Undo the last change (⌘Z), or delete songs you don't need, and they'll save again. The app has no such limit."}
+            : `This browser's storage is full. Undo the last change (${shortcut("⌘Z")}), or delete songs you don't need, and they'll save again. The app has no such limit.`}
         </div>
       )}
       {notice && <Toast key={notice.n} n={notice.n} text={notice.label} onUndo={() => undo()} onDone={clearNotice} />}

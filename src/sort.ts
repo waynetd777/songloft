@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // The orders the song list can be in: by name, newest first, or by the key each song is played in.
 import { parseKey, transposeKey } from "./chords";
 import type { Song } from "./song";

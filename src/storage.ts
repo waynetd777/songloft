@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // Where Songloft keeps its things (the library, the sets, the settings). In the app, files in its data
 // folder through Rust (src-tauri/src/store.rs), read once before the first screen and written as they
 // change; in the browser prototype, localStorage. Callers use it as they used localStorage: getItem and
@@ -42,6 +45,11 @@ async function drain() {
     report(failed.size > 0);
   }
   writing = false;
+}
+
+/** Every waiting write written (or failed): before the app starts again for an update. */
+export async function settled(): Promise<void> {
+  while (writing || pending.size) await new Promise((r) => setTimeout(r, 20));
 }
 
 function write(key: string, value: string | null) {

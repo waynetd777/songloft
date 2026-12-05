@@ -4,5 +4,12 @@
 <dict>
   <key>NSAppleEventsUsageDescription</key>
   <string>Songloft starts the song you chose to listen to in Music.</string>
+  <!-- Without these the Mac's Bonjour announcement never leaves it, and a tablet finds no computer. -->
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Songloft lets your tablets and phones on the same Wi-Fi find it, to keep your songs and sets the same on all of them.</string>
+  <key>NSBonjourServices</key>
+  <array>
+    <string>_songloft._tcp</string>
+  </array>
 </dict>
 </plist>

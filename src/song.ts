@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // A song: its sections (each kept once), the order they're played in, its key and its tempo.
 
 export type SectionKind = "verse" | "chorus" | "bridge" | "pre" | "intro" | "outro" | "tag" | "other";

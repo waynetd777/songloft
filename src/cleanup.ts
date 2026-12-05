@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // Cleaning up a song as chord sheets write it: cues in the words that are really the arrangement.
 // "(Chorus)" or "(Repeat chorus 1)" is that section played again; "(x2)" at the end of a section is the
 // section played twice; a section that's only such a cue is the section it names. These go into the

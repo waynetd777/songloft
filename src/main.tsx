@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // The first thing run: the app's files are read (storage.ts) before any module that keeps settings or
 // the library is loaded, so none of them reads a stale copy; then the app starts (boot.tsx).
 import { openStorage } from "./storage";

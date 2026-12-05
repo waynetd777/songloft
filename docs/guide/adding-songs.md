@@ -41,11 +41,11 @@ With **Tidy with Claude** ticked, Claude cleans up what was read:
 - It names the sections and folds repeats.
 - The chords stay where the page had them. If Claude's version has noticeably fewer, a note says so.
 
-It takes up to half a minute and needs Claude Code on this Mac. **Add without tidying** skips the wait. Untick **Tidy with Claude** before reading a song to keep it exactly as read. On a tablet it's off: tidying needs the Mac.
+It takes up to half a minute and needs Claude Code on this Mac or PC. **Add without tidying** skips the wait. Untick **Tidy with Claude** before reading a song to keep it exactly as read. On a tablet it's off: tidying needs a computer.
 
 ## Bring in an OnSong library
 
-1. In OnSong, make a backup (Utilities, then Backup) and copy the `.backup` file to this Mac.
+1. In OnSong, make a backup (Utilities, then Backup) and copy the `.backup` file to this device.
 2. Press **Add a song**, choose **File**, and choose or drop the backup.
 3. Check the count of songs and sets. **Show the songs** lists them.
 
@@ -66,7 +66,7 @@ Press **Undo** (or ⌘Z) straight after to take the whole lot out again.
 
 ## Tidy up the songs
 
-This is Songloft's own tidying; it doesn't need Claude. On the Mac, when some songs could be tidied, a link under **Library** says how many ("Tidy 5 songs"); press it. On every device it's in the **Library** menu as **Tidy up the songs**. **Undo** (or ⌘Z) straight after puts them back.
+This is Songloft's own tidying; it doesn't need Claude. On a Mac or PC, when some songs could be tidied, a link under **Library** says how many ("Tidy 5 songs"); press it. On every device it's in the **Library** menu as **Tidy up the songs**. **Undo** (or ⌘Z) straight after puts them back.
 
 - A cue like "(Chorus)" or "(x2)" at the end of a section goes into the order, and the cue line comes out.
 - A heading left in the words, like "Verse 1 (2x):", becomes the section's name.

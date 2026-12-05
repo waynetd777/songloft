@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // The dev server's fetch proxy. A browser page can't read other sites (they don't send CORS headers),
 // so the prototype asks the dev server, which fetches for it. In the Tauri app the Rust side does this.
 //

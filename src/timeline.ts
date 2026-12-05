@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // Where the song is while it plays. Each chord lasts a bar unless it's been given another length, and a
 // line of words with no chords lasts two bars, so the sheet can follow the beat.
 import type { Song } from "./song";

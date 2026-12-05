@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // The metronome: how many beats have gone since Play (−1 before the first), redrawn every frame, with an
 // optional click. The song screen counts the first bars as a count-in.
 import { useEffect, useRef, useState } from "react";

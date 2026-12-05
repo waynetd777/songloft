@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // ESLint for the TypeScript front end (`make lint`). Formatting is Prettier's job, so its rules are off here.
 import js from "@eslint/js";
 import prettier from "eslint-config-prettier";

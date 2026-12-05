@@ -1,15 +1,16 @@
 # Songloft
 
-A songbook for lyrics and chord charts: Mac first, tablets synced from it. Product facts are in `PRODUCT.md`; the song screen's design direction is in `.impeccable/surfaces/src-songscreen-tsx.md` (Midnight Line: Graphite dark, Porcelain light).
+A songbook for lyrics and chord charts: a Mac or Windows PC first, tablets and phones synced from it. Product facts are in `PRODUCT.md`; the song screen's design direction is in `.impeccable/surfaces/src-songscreen-tsx.md` (Midnight Line: Graphite dark, Porcelain light).
 
-The app (Tauri: Mac, Android and iOS) is the product. The browser prototype (`make dev`) stays for quick UI work; `docs/prototype.md` lists what the app does differently from it (storage, saving files, full screen). Keep it current when adding anything browser-only.
+The app (Tauri: Mac, Windows, Android and iOS) is the product. The product page is `site/` (plain HTML, CSS and JS, published to GitHub Pages by `.github/workflows/pages.yml`; its brief is `.impeccable/surfaces/site-index-html.md`). The browser prototype (`make dev`) stays for quick UI work; `docs/prototype.md` lists what the app does differently from it (storage, saving files, full screen). Keep it current when adding anything browser-only.
 
 `docs/next.md` says where things stand and what's next; read it first in a new session, and update it when an item is done or the plan changes.
 
 ## Commands
 
 - `make dev`: the prototype at http://localhost:5181 (the dev server also runs the fetch proxy in `server/proxy.ts`).
-- `make app-dev`: the Mac app on the dev server. `make app`: build `Songloft.app`; `make install-app` puts it in /Applications. `make android-tablet`: build and install on every Android device connected to adb (the tablet, a phone) (`make android-init` made `src-tauri/gen/android` once). `make ios-device TEAM=<team id>`: build and install on every iPhone and iPad paired with this Mac (`make ios-init` made `src-tauri/gen/apple` once; `make ios-register` adds a new device to the team's profile). The team id is never committed: give `TEAM=`, or keep it in the keychain item `songloft-apple-team-id`. A free personal team's install lasts 7 days.
+- `make app-dev`: the Mac app on the dev server. `make app`: build `Songloft.app`, bumping the version first if the current one has a release (`tools/bump_version.py`); `make release NOTES="…"` publishes one with the signed update package and `latest.json` (`tools/release.py`, `tools/update_files.py`), and `windows-release.yml` adds the signed Windows installer (installed copies update themselves from the latest release: `src/Update.tsx`); `make install-app` puts it in /Applications. `make android-tablet`: build and install on every Android device connected to adb (the tablet, a phone) (`make android-init` made `src-tauri/gen/android` once). `make ios-device TEAM=<team id>`: build and install on every iPhone and iPad paired with this Mac (`make ios-init` made `src-tauri/gen/apple` once; `make ios-register` adds a new device to the team's profile). The team id is never committed: give `TEAM=`, or keep it in the keychain item `songloft-apple-team-id`. A free personal team's install lasts 7 days.
+- Windows: `npx tauri build` on a Windows PC makes the NSIS installer (`src-tauri/tauri.windows.conf.json`). In the front end, `onDesktop()` is a Mac or a PC, `onMac()` and `onWindows()` one of them (`src/links.ts`); write a shortcut as the Mac has it and pass it through `shortcut()`, which reads Ctrl on Windows.
 - `make check`: TypeScript and the unit tests (`tests/`, Vitest). `make lint`: rustfmt, clippy, ktlint (the Android Kotlin), Prettier and ESLint, no warnings allowed. The pre-commit hook (`.githooks/pre-commit.local`) runs `make lint`; run `make check` too before committing.
 
 ## Seeing the app

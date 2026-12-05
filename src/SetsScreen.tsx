@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // The Sets screen: every set, coming up and past, and the one chosen: its name, its date and its songs
 // in order, with the library beside it to add from.
 import { useState, type ReactNode } from "react";

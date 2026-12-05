@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // This device's side of sync, on the Mac and a tablet alike: the ledger (when each song and set last
 // changed here), and the library it's kept for (store.ts binds it). syncHost.ts and syncClient.ts use it.
 import type { Setlist } from "./sets";

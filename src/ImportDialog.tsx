@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // Getting songs in: search for a song and pick a chord page, a link, a lyrics search, a file, or pasted text.
 // Whatever comes in is read by code (which places the chords exactly), then tidied by Claude (junk out,
 // sections named, repeats folded), and shown before it's added, with the tempo looked up if none was given.
@@ -464,7 +467,7 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
             <input type="checkbox" checked={tidyOn} disabled={!canTidy()} onChange={(e) => setTidyOn(e.target.checked)} />
             <span>
               Tidy with Claude: take out ads and notes, name the sections, and mark the repeats
-              {!canTidy() && " (on the Mac only)"}
+              {!canTidy() && " (on a Mac or PC only)"}
             </span>
           </label>
         )}

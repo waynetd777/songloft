@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // Finding chord pages for a song: a DuckDuckGo search (its plain HTML page), keeping the results from
 // chord sites, best first. The user picks one; the page is then fetched like a pasted link.
 import https from "node:https";

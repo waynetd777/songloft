@@ -2,17 +2,21 @@
 
 **Chords, words and time, kept together.**
 
-A songbook for lyrics and chord charts, made for playing live. Mac first, with Android and iOS tablets and phones running the same app.
+A songbook for lyrics and chord charts, made for playing live. Free for Mac and Windows, with Android and iOS tablets and phones running the same app and syncing with it.
+
+**[songloft: the website](https://songloft.davies.co.za/)** · **[Download for Mac](https://github.com/waynetd777/songloft/releases/latest/download/Songloft.dmg)** · **[Download for Windows](https://github.com/waynetd777/songloft/releases/latest/download/Songloft_x64-setup.exe)**
 
 ![Songloft's song screen](docs/images/song-screen.png)
 
 ## Contents
 
 - [What it does](#what-it-does)
+- [Install](#install)
 - [Getting started](#getting-started)
 - [Commands](#commands)
 - [Project layout](#project-layout)
 - [Docs](#docs)
+- [Licence](#licence)
 
 ## What it does
 
@@ -22,7 +26,13 @@ A songbook for lyrics and chord charts, made for playing live. Mac first, with A
 - **Rearrange a song** by dragging sections along the route map, and edit chords and words in place. → [Editing a song](docs/guide/editing.md)
 - **Plan sets** for services and rehearsals, and play straight through them. → [Sets](docs/guide/sets.md)
 - **Share and back up** songs as text, ChordPro or a `.songloft` backup. → [Your library](docs/guide/library.md)
-- **Sync** the library between the Mac and your tablets over Wi-Fi. → [Your library](docs/guide/library.md#sync-with-a-tablet)
+- **Sync** the library between your Mac or PC and your tablets and phones over Wi-Fi, with no account or server. → [Your library](docs/guide/library.md#sync-with-a-tablet)
+
+## Install
+
+- **Mac** (Apple silicon, macOS 13 or later): open `Songloft.dmg` and drag the app to Applications. The app isn't notarised, so the first time macOS says it can't check it: click **Done**, then **Open Anyway** in System Settings › Privacy & Security.
+- **Windows** (10 or 11, 64-bit): run `Songloft_x64-setup.exe`. The installer isn't code-signed: if Windows says it protected your PC, click **More info**, then **Run anyway**. To sync tablets, allow Songloft on private networks when Windows asks.
+- **Android, iPhone and iPad**: built from the source for now (below).
 
 ## Getting started
 
@@ -31,7 +41,7 @@ npm install
 make dev      # the browser prototype at http://localhost:5181
 ```
 
-The Mac app and the Android and iOS builds need Rust and the Tauri prerequisites; Android also needs the SDK and `adb`, iOS needs Xcode and an Apple team (a free personal one works).
+The Mac and Windows apps and the Android and iOS builds need Rust and the [Tauri prerequisites](https://tauri.app/start/prerequisites/); Android also needs the SDK and `adb`, iOS needs Xcode and an Apple team (a free personal one works). On Windows, `npx tauri build` makes the installer.
 
 ## Commands
 
@@ -39,11 +49,12 @@ The Mac app and the Android and iOS builds need Rust and the Tauri prerequisites
 | --- | --- |
 | `make dev` | Browser prototype, with the dev server's fetch proxy |
 | `make app-dev` | Mac app on the dev server |
-| `make app` | Build `Songloft.app` |
+| `make app` | Bump the version (once the current one is released) and build `Songloft.app` |
 | `make install-app` | Build and replace `/Applications/Songloft.app` |
 | `make android-tablet` | Build and install on every Android device on `adb` (`DEVICE=<serial>` for one) |
 | `make ios-device TEAM=<team id>` | Build and install on every iPhone and iPad paired with this Mac (`DEVICE=<udid>` for one) |
 | `make ios-register TEAM=<team id>` | Add a new iPhone or iPad to the team's profile, once each |
+| `make release NOTES="…"` | Build, tag and publish a release; the Windows installer is added by a workflow |
 | `make check` | TypeScript and the unit tests |
 | `make lint` | rustfmt, clippy, ktlint, Prettier and ESLint, no warnings; runs on every commit |
 
@@ -52,14 +63,19 @@ The Mac app and the Android and iOS builds need Rust and the Tauri prerequisites
 | Path | What's there |
 | --- | --- |
 | `src/` | The React front end, shared by every platform |
-| `src-tauri/` | The Tauri app (Mac, Android and iOS) and its Rust commands |
-| `plugins/songloft-native/` | What iOS needs natively (Swift): finding the Mac for sync, the screen kept on |
+| `src-tauri/` | The Tauri app (Mac, Windows, Android and iOS) and its Rust commands |
+| `plugins/songloft-native/` | What iOS needs natively (Swift): finding the computer for sync, the screen kept on |
 | `server/` | The dev server's fetch proxy for the browser prototype |
 | `tests/` | Vitest unit tests |
 | `tools/drive.mjs` | Drives the browser prototype in WebKit and takes screenshots |
+| `site/` | The product page, published to GitHub Pages |
 | `docs/` | User guide (also the in-app help) and project notes |
 | `PRODUCT.md`, `DESIGN.md` | Product facts and the design system |
 
 ## Docs
 
 Start at the [docs index](docs/README.md).
+
+## Licence
+
+Songloft is free software under the [GNU General Public License, version 3 or later](LICENSE). The sample songs are public-domain hymns.

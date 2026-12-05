@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // The splash index.html paints before the app starts, faded out once the first screen is there. In
 // the apps only: the browser prototype goes straight to the app.
 import { inApp } from "./links";

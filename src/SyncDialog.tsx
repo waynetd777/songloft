@@ -1,15 +1,18 @@
-// Sync's dialog, from the sync button in the song list's foot. On the Mac, Tablets: a pairing code, and the tablets paired
-// with how each last synced (sync.rs). On a tablet, Sync with your Mac: finding and pairing with it, and
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
+// Sync's dialog, from the sync button in the song list's foot. On a computer, Tablets: a pairing code, and the tablets paired
+// with how each last synced (sync.rs). On a tablet, Sync with your computer: finding and pairing with it, and
 // how syncing is going (syncClient.ts).
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { Dialog } from "./ui";
 import { ago, deviceLine, failing, type Device } from "./syncStatus";
-import { onMac, onTablet } from "./links";
+import { MACHINE, onDesktop, onTablet } from "./links";
 import { DEFAULT_PORT, discover, pair, syncLine, syncNow, unpair, useSync, type Found } from "./syncClient";
 
-/** The Mac's Tablets dialog. */
+/** The computer's Tablets dialog. */
 export function TabletsDialog({ onClose }: { onClose: () => void }) {
   const [devices, setDevices] = useState<Device[]>([]);
   const [now, setNow] = useState(Date.now());
@@ -62,7 +65,9 @@ export function TabletsDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title="Tablets" className="sync" onClose={onClose}>
       <div className="dialog-body">
-        <p className="note">Songs and sets stay the same on this Mac and the tablets paired with it, whenever they're on the same Wi-Fi.</p>
+        <p className="note">
+          Songs and sets stay the same on this {MACHINE} and the tablets paired with it, whenever they're on the same Wi-Fi.
+        </p>
         {devices.length > 0 && (
           <ul className="sync-devices">
             {devices.map((d) => (
@@ -88,14 +93,14 @@ export function TabletsDialog({ onClose }: { onClose: () => void }) {
         {code ? (
           <div className="sync-code">
             <p>
-              In Songloft on the tablet, press <b>Sync with your Mac</b> under Add a song and enter
+              In Songloft on the tablet, press <b>Sync with your computer</b> under Add a song and enter
             </p>
             <p className="sync-digits" aria-label={`Pairing code ${code.code.split("").join(" ")}`}>
               {code.code}
             </p>
             <p className="note">
               For “{code.name}”. It works for 2 minutes, while this is open.
-              {code.at && ` If the tablet doesn't find this Mac, enter its address: ${code.at}`}
+              {code.at && ` If the tablet doesn't find this ${MACHINE}, enter its address: ${code.at}`}
             </p>
           </div>
         ) : (
@@ -111,7 +116,7 @@ export function TabletsDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** A tablet's Sync with your Mac dialog. */
+/** A tablet's Sync with your computer dialog. */
 export function SyncDialog({ onClose }: { onClose: () => void }) {
   const s = useSync();
   const [step, setStep] = useState<"idle" | "looking" | "pick" | "code">("idle");
@@ -153,7 +158,7 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Dialog title="Sync with your Mac" className="sync" onClose={onClose}>
+    <Dialog title="Sync with your computer" className="sync" onClose={onClose}>
       <div className="dialog-body">
         {s.paired ? (
           <>
@@ -184,11 +189,11 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
           </>
         ) : (
           <>
-            <p className="note">Keep songs and sets the same as Songloft on your Mac, whenever this tablet is on the same Wi-Fi.</p>
+            <p className="note">Keep songs and sets the same as Songloft on your computer, whenever this tablet is on the same Wi-Fi.</p>
             {step === "idle" && (
               <div>
                 <button className="btn" onClick={() => void look()}>
-                  Find my Mac
+                  Find my computer
                 </button>
               </div>
             )}
@@ -213,14 +218,14 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
                     ))}
                   </ul>
                 ) : (
-                  <p className="note">No Mac found. Open Songloft on your Mac, on the same Wi-Fi, then try again.</p>
+                  <p className="note">No computer found. Open Songloft on your Mac or PC, on the same Wi-Fi, then try again.</p>
                 )}
                 <div>
                   <button className="btn ghost" onClick={() => void look()}>
                     Look again
                   </button>
                 </div>
-                <p className="note">Or enter the address the Mac shows with its pairing code:</p>
+                <p className="note">Or enter the address the computer shows with its pairing code:</p>
                 <form
                   className="field"
                   onSubmit={(e) => {
@@ -231,7 +236,7 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
                   <input
                     inputMode="decimal"
                     placeholder="192.168.1.20"
-                    aria-label="The Mac's address"
+                    aria-label="The computer's address"
                     value={addr}
                     // The keypad's decimal key is a comma in some regions.
                     onChange={(e) => setAddr(e.target.value.replace(/,/g, ".").replace(/[^0-9.:]/g, ""))}
@@ -283,9 +288,9 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
 }
 
 /** Sync in the song list's foot, where it's seen: how the last sync went, in a few words, and a press
- *  opens Tablets (the Mac) or Sync with your Mac (a tablet). Nothing in the browser prototype. */
+ *  opens Tablets (a computer) or Sync with your computer (a tablet). Nothing in the browser prototype. */
 export function SyncButton({ onOpen }: { onOpen: () => void }) {
-  const mac = onMac();
+  const mac = onDesktop();
   const tablet = !mac && onTablet();
   const [devices, setDevices] = useState<Device[] | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -321,7 +326,7 @@ export function SyncButton({ onOpen }: { onOpen: () => void }) {
       const when = latest.ok ? `synced ${ago(latest.ok, now)}` : "not synced yet";
       text = devices.length === 1 ? `${latest.name} · ${when}` : `${devices.length} tablets · ${when}`;
     }
-  } else if (!sync.paired) text = "Sync with your Mac";
+  } else if (!sync.paired) text = "Sync with your computer";
   else {
     trouble = !!sync.error && sync.errAt >= sync.last;
     text = sync.busy
@@ -336,7 +341,7 @@ export function SyncButton({ onOpen }: { onOpen: () => void }) {
     <button
       className={`sync-btn${trouble ? " trouble" : ""}`}
       onClick={onOpen}
-      data-tip={mac ? "Tablets: pair one, and how each last synced" : "Sync with your Mac"}
+      data-tip={mac ? "Tablets: pair one, and how each last synced" : "Sync with your computer"}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <rect x="3" y="1.5" width="10" height="13" rx="1.8" fill="none" stroke="currentColor" strokeWidth="1.4" />

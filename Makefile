@@ -1,7 +1,11 @@
+# Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+# SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 # Songloft — the browser prototype (make dev) and the Tauri app: the Mac (make app), Android (make android-tablet)
 # and an iPhone or iPad (make ios-device).
 
 APP := src-tauri/target/release/bundle/macos/Songloft.app
+DMG_DIR := src-tauri/target/release/bundle/dmg
 
 # Signed with the identity named in signing.local (untracked: APPLE_SIGNING_IDENTITY := <name>), else ad hoc.
 -include signing.local
@@ -33,7 +37,7 @@ TEAM ?= $(shell security find-generic-password -s songloft-apple-team-id -w 2>/d
 IOS_DEVICES = $(or $(DEVICE),$(shell xcrun devicectl list devices 2>/dev/null | awk '/physical/ && /available|connected/ {for (i=1;i<=NF;i++) if ($$i ~ /^[0-9A-F]{8}-[0-9A-F]{16}$$/) print $$i}'))
 IOS_PROJECT = src-tauri/gen/apple/songloft.xcodeproj
 
-.PHONY: dev check lint fmt test help app-dev app install-app android-init android-tablet ios-init ios-icons ios-device ios-register
+.PHONY: dev check lint fmt test help app-dev app dmg release install-app android-init android-tablet ios-init ios-icons ios-device ios-register
 
 ## Run the prototype at http://localhost:5181 (with the dev server's fetch proxy).
 dev:
@@ -43,9 +47,26 @@ dev:
 app-dev:
 	npm run tauri dev
 
-## Build the Mac app (src-tauri/target/release/bundle/macos/Songloft.app).
+# Each release build bumps the version once the current one has a release (tools/bump_version.py:
+# 1.0.4 → 1.0.5), so a released version is never built twice. The help tray's foot shows it.
+## Bump the version (once the current one has a release) and build the Mac app (src-tauri/target/release/bundle/macos/Songloft.app).
 app:
+	@echo "version $$(python3 tools/bump_version.py)"
 	$(RELEASE_ENV) RUSTFLAGS="$(RELEASE_RUSTFLAGS)" npm run tauri build
+
+## Pack the built app into the release's disk image (src-tauri/target/release/bundle/dmg/Songloft.dmg): the app beside Applications,
+## with the signed update package and latest.json the app's updater reads (tools/update_files.py; NOTES="…" is what's new).
+dmg:
+	@rm -rf $(DMG_DIR) && mkdir -p $(DMG_DIR)/pack
+	@ditto "$(APP)" $(DMG_DIR)/pack/Songloft.app && ln -s /Applications $(DMG_DIR)/pack/Applications
+	@hdiutil create -quiet -volname Songloft -srcfolder $(DMG_DIR)/pack -ov -format UDZO $(DMG_DIR)/Songloft.dmg
+	@rm -rf $(DMG_DIR)/pack && echo "made $(DMG_DIR)/Songloft.dmg"
+	@python3 tools/update_files.py --notes "$$NOTES"
+
+## Publish a release: make release NOTES="What's new" bumps the version, builds the app and the disk image, commits the bump,
+## pushes, creates the GitHub release and installs the app (not with INSTALL=0). DRY_RUN=1 prints the steps (tools/release.py).
+release:
+	@python3 tools/release.py
 
 ## Build and replace /Applications/Songloft.app.
 install-app: app

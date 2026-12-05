@@ -1,3 +1,6 @@
+/* Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later. */
+/* SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root. */
+
 /* Songloft · Midnight Line. Graphite (dark, for the stage) and Porcelain (light, for daytime). */
 @import "@fontsource-variable/overpass";
 
@@ -2095,6 +2098,83 @@ mark.hit.now {
 }
 .help-sec {
   border-bottom: 1px solid var(--hair);
+}
+.help-version {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 0;
+  font-size: 12px;
+  color: var(--mute);
+}
+.help-version button {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: var(--on);
+  cursor: pointer;
+}
+.help-version button:hover {
+  text-decoration: underline;
+}
+/* the update prompt (Update.tsx): a confirm with the release's notes and, once started, its progress */
+.dialog.update {
+  width: min(500px, calc(100vw - 40px));
+}
+.update-have {
+  margin: 0;
+  color: var(--mute);
+}
+.update-notes {
+  margin-top: 14px;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--raised);
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.update-skip {
+  margin-right: auto;
+}
+.update-progress {
+  margin-top: 16px;
+  display: grid;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.update-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--raised);
+  overflow: hidden;
+}
+.update-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 3px;
+  background: var(--on);
+  transition: width 200ms linear;
+}
+.update-bar.busy i {
+  width: 30%;
+  animation: update-busy 1.2s ease-in-out infinite alternate;
+}
+@keyframes update-busy {
+  to {
+    transform: translateX(233%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .update-bar.busy i {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
 }
 .help-sec summary {
   display: flex;

@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // Reading an OnSong backup: a ZIP of OnSong's library folder (named .backup), holding the OnSong.sqlite3
 // database and, from older versions, song files. Songs are rows of the Song table (title, byline, key,
 // and the song's text in content); sets are SongSet rows, their songs in SongSetItem by orderIndex.

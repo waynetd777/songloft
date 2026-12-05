@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // The song's words with their chords, in playing order. With Edit on, drag a chord to another syllable
 // (on any line) and click a letter to add one. Click a chord to change or remove it; with the keyboard,
 // Tab to a chord, then the arrow keys move it, Enter changes it and Delete takes it out.

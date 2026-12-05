@@ -3,6 +3,7 @@
 <!-- toc -->
 
 - [Get help](#get-help)
+- [Update Songloft](#update-songloft)
 - [Keyboard shortcuts](#keyboard-shortcuts)
 
 <!-- /toc -->
@@ -18,7 +19,16 @@
 
 ![The light theme](../images/song-screen-light.png)
 
+## Update Songloft
+
+- On a Mac or PC, Songloft looks for a new version shortly after it opens and once a day. It never asks while a song is playing.
+- When there's one, it shows what's new. **Install and restart** downloads it, saves your songs and opens the new version. **Later** asks again next time; **Skip this version** waits for the one after.
+- To look now, open the help and click **Check for updates** at the bottom, beside the version you have.
+- On a tablet or phone, install the new build over the old one. Your songs stay.
+
 ## Keyboard shortcuts
+
+On Windows, Ctrl takes the place of ⌘ (the help in the app shows them that way).
 
 - `Space`: scroll; while scrolling, pause and resume. A button reached with Tab takes Space for itself.
 - `F`: full screen to read; again to leave.

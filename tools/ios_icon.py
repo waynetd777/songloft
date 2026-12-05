@@ -1,3 +1,6 @@
+# Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+# SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 """The iOS app icon, from design/icon.png (a macOS icon: a rounded square inside a transparent margin).
 iOS draws its own rounded corners, and fills an icon's margin or transparency with white, so its icon is
 the square's contents to the edges, with no alpha channel. Writes design/icon-ios.png; `make ios-icons`

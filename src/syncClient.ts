@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // A tablet's side of sync with Songloft on the Mac (src/sync.ts merges; the Mac's sync.rs and
 // syncHost.ts answer). The Mac is found over Bonjour (MainActivity's discover, or on iOS the
 // songloft-native plugin's), paired once with the code
@@ -134,11 +137,11 @@ const url = (f: { host: string; port: number }) => `http://${f.host.includes(":"
 export function plain(e: unknown, f: { host: string }): string {
   const m = String(e).replace(/^Error: /, "");
   if (/os error|Connection|connect|timed out|Network|dns|resolve|error sending request/i.test(m))
-    return `Couldn't reach the Mac at ${f.host}. Check that Songloft is open on it and that both are on the same Wi-Fi.`;
+    return `Couldn't reach the computer at ${f.host}. Check that Songloft is open on it and that both are on the same Wi-Fi.`;
   return m;
 }
 
-const FORGOTTEN = "The Mac no longer knows this tablet. Tap Pair again.";
+const FORGOTTEN = "The computer no longer knows this tablet. Tap Pair again.";
 
 /** Pairs with a Mac found, with the code it shows: a key is agreed with it, and kept. */
 export async function pair(f: Found, code: string) {
@@ -251,7 +254,7 @@ async function run() {
       set({ paired: moved });
     }
     const checked = checkPayload(reply);
-    if (!checked) throw new Error("The Mac's answer couldn't be read.");
+    if (!checked) throw new Error("The computer's answer couldn't be read.");
     apply(lib, mine, checked.payload, sentAt);
     const last = Date.now();
     // The Mac counts from its side: what it sent is what this tablet received.

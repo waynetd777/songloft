@@ -1,9 +1,12 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // What the app asks of the device it runs on: keeping the screen on, the colour of Android's bars, and
 // Android's Back. On the Mac through Rust commands, on Android through MainActivity's bridge, on an
 // iPhone or iPad through the songloft-native plugin; in the browser prototype these do nothing.
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { inApp, onIOS, onMac } from "./links";
+import { inApp, onDesktop, onIOS, onMac, onWindows } from "./links";
 
 /** Keep the screen (and the Mac) awake, or let it sleep again. On Android and iOS the screen stays on
  *  the whole time Songloft is in front (it lapses when another app is), so it never sleeps mid-use. */
@@ -16,9 +19,14 @@ export function keepAwake(on: boolean) {
 window.SongloftAndroid?.keepAwake(true);
 if (onIOS()) awakeOnIOS();
 
-/** Dark icons in Android's status and navigation bars over the light theme, light ones over dark. */
+/** Dark icons in Android's status and navigation bars over the light theme, light ones over dark; on
+ *  Windows, the window's title bar in the theme's colours. */
 export function barsFor(theme: "light" | "dark") {
   window.SongloftAndroid?.lightBars(theme === "light");
+  if (onWindows())
+    void getCurrentWindow()
+      .setTheme(theme)
+      .catch(() => {});
 }
 
 // Things Back closes, as Esc does: the song list's drawer, a menu, a dialog or popover, help, full screen.
@@ -32,12 +40,12 @@ window.songloftBack = () => {
   return true;
 };
 
-/** Full screen for the stage: the Mac window's own (which hides the traffic lights over the page),
+/** Full screen for the stage: the Mac or Windows window's own (which hides the traffic lights or the title bar),
  *  or the browser's. Android's app already fills the screen, and so does an iPhone's or iPad's: the web
  *  view's own full screen there says "localhost is in full screen" and lays its × over the title. */
 export function fullScreen(on: boolean) {
   if (onIOS()) return;
-  if (onMac()) {
+  if (onDesktop()) {
     void getCurrentWindow()
       .setFullscreen(on)
       .catch(() => {});

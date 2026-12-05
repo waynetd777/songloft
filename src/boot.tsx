@@ -1,10 +1,13 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./styles.css";
 import "./device";
 import { hideSplash } from "./splash";
-import { inApp, onMac, onTablet } from "./links";
+import { inApp, onDesktop, onTablet } from "./links";
 import { hostSync } from "./syncHost";
 import { startSync } from "./syncClient";
 import { DialogHost, Tips } from "./ui";
@@ -29,8 +32,8 @@ new MutationObserver((changes) => {
     c.addedNodes.forEach((n) => n instanceof Element && (n.matches(TABBABLE) ? n.setAttribute("tabindex", "0") : tabbable(n)));
 }).observe(document.body, { childList: true, subtree: true });
 
-// Sync: the Mac answers its tablets; a tablet syncs with its Mac.
-if (onMac()) hostSync();
+// Sync: the computer answers its tablets; a tablet syncs with its computer.
+if (onDesktop()) hostSync();
 else if (onTablet()) startSync();
 
 createRoot(document.getElementById("root")!).render(

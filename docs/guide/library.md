@@ -37,7 +37,7 @@ The list stays sorted that way until you change it. Swiping between songs on a t
 Press **More** (the three dots) on the song. Under **Share the song**:
 
 - **Copy as text:** chords over the words, ready for a message or email.
-- **Save as ChordPro file:** a `.cho` file that OnSong and most chord apps open. On the Mac you choose where; on an Android tablet it goes in Downloads; on an iPhone or iPad the share sheet opens (choose **Save to Files**).
+- **Save as ChordPro file:** a `.cho` file that OnSong and most chord apps open. On a Mac or PC you choose where; on an Android tablet it goes in Downloads; on an iPhone or iPad the share sheet opens (choose **Save to Files**).
 - **Share…:** the device's share sheet (Messages, Mail, AirDrop). It shows only where the device can share files.
 
 It's shared in the key you play it in, with every section written out in play order and the note at the top.
@@ -48,28 +48,28 @@ It's shared in the key you play it in, with every section written out in play or
 
 Press **Library** (the heading above your songs) to open its menu. It also has **Tidy up the songs** and, when some songs have no tempo, **Find tempos**.
 
-- **Back up the library** saves every song, set and note to one dated `.songloft` file. On the Mac you choose where (Downloads to start); keep it somewhere safe, like iCloud Drive. On an Android tablet it goes in Downloads; on an iPhone or iPad the share sheet opens (choose **Save to Files**).
+- **Back up the library** saves every song, set and note to one dated `.songloft` file. On a Mac or PC you choose where (Downloads to start); keep it somewhere safe, like iCloud Drive or OneDrive. On an Android tablet it goes in Downloads; on an iPhone or iPad the share sheet opens (choose **Save to Files**).
 - **Restore from a backup…** reads a `.songloft` file and, once you say yes, replaces your library and sets. **Undo** (or ⌘Z) straight after brings yours back.
-- **Daily backups, on the Mac:** the Mac app also saves a backup by itself once a day, the first time it's open that day (and before a sync changes anything). The last 14 are kept, in `~/Library/Application Support/com.wayned.songloft/backups/`. To use one, choose **Restore from a backup…**, press ⌘⇧G in the dialog and paste that folder.
+- **Daily backups, on a Mac or PC:** the app also saves a backup by itself once a day, the first time it's open that day (and before a sync changes anything). The last 14 are kept, in `~/Library/Application Support/com.wayned.songloft/backups/` on a Mac and `%APPDATA%\com.wayned.songloft\backups\` on Windows. To use one, choose **Restore from a backup…** and paste that folder into the dialog (on a Mac, press ⇧⌘G first).
 
 ## Sync with a tablet
 
-Songs and sets stay the same on your Mac and your tablets whenever they're on the same Wi-Fi and Songloft is open on the Mac. Each device keeps its own set in use.
+Songs and sets stay the same on your computer (a Mac or a Windows PC) and your tablets and phones whenever they're on the same Wi-Fi and Songloft is open on the computer. Each device keeps its own set in use.
 
 To pair a tablet:
 
-1. On the Mac, press **Pair a tablet** under **Add a song**, then **Pair a tablet** again in the box. A six-digit code shows for 2 minutes.
-2. On the tablet, press **Sync with your Mac** under **Add a song**, then **Find my Mac**.
-3. Enter the code. If the tablet doesn't find the Mac, type the address the Mac shows under the code.
+1. On the computer, press **Pair a tablet** under **Add a song**, then **Pair a tablet** again in the box. A six-digit code shows for 2 minutes.
+2. On the tablet, press **Sync with your computer** under **Add a song**, then **Find my computer**.
+3. Enter the code. If the tablet doesn't find the computer, type the address it shows under the code. On Windows, the first time, allow Songloft through the firewall on private networks when Windows asks.
 
 Once paired, the line under **Add a song** says how the last sync went (red if it failed); press it for the details. The tablet syncs on its own: when it opens, a few seconds after a change, and every five minutes. **Sync now** on the tablet syncs straight away.
 
 - When a song is changed on both, the later change wins. A deletion spreads to the other side.
-- The sample songs a new tablet starts with aren't added to the Mac twice.
+- The sample songs a new tablet starts with aren't added to the computer twice.
 - A sync never deletes more than 10 songs or sets at once: they're kept and sent back.
-- The Mac saves its daily backup before a sync changes anything (see Back up and restore your library).
+- The computer saves its daily backup before a sync changes anything (see Back up and restore your library).
 - A sync that changes something clears Undo on that device.
-- **Forget** in the Mac's **Tablets** list unpairs a tablet. **Stop syncing** on the tablet does the same from its side.
+- **Forget** in the computer's **Tablets** list unpairs a tablet. **Stop syncing** on the tablet does the same from its side.
 
 ## Delete a song
 

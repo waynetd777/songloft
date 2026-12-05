@@ -1,10 +1,13 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // Getting songs out: one song shared with someone (as text, or as ChordPro that OnSong and other chord
 // apps read), and the whole library backed up to one file and restored from it.
 import { transposeChord, transposeKey } from "./chords";
 import type { Setlist } from "./sets";
 import type { Line, Section, Song } from "./song";
 import { invoke } from "@tauri-apps/api/core";
-import { onIOS, onMac } from "./links";
+import { onDesktop, onIOS } from "./links";
 
 /** The song as it's played: its chords and key moved to the key chosen, so the team plays it there. */
 export function asPlayed(song: Song): Song {
@@ -102,10 +105,10 @@ export function makeBackup(songs: Song[], sets: Setlist[], current: string | nul
   return { songloft: 1, saved: now.toISOString(), songs, sets, current };
 }
 
-/** The Mac's daily backup (sync.rs `daily_backup`): a `.songloft` file in the app's data folder, written
+/** The computer's daily backup (sync.rs `daily_backup`): a `.songloft` file in the app's data folder, written
  *  once a day, when the app is open that day and before a sync changes the library. Elsewhere, nothing. */
 export async function dailyBackup(songs: Song[], sets: Setlist[], current: string | null): Promise<void> {
-  if (!onMac()) return;
+  if (!onDesktop()) return;
   await invoke("daily_backup", { text: JSON.stringify(makeBackup(songs, sets, current)) });
 }
 
@@ -130,7 +133,7 @@ export function readBackup(text: string): Backup {
   return { songloft: 1, saved: typeof b.saved === "string" ? b.saved : "", songs: b.songs, sets, current };
 }
 
-/** Saves a file: on the Mac, where the save dialog says (the folder's name, or null if cancelled); on an
+/** Saves a file: on a Mac or PC, where the save dialog says (the folder's name, or null if cancelled); on an
  *  Android tablet, into its Downloads (MainActivity.kt); on an iPhone or iPad, through the share sheet;
  *  in the browser, as a download. */
 export async function saveFile(name: string, text: string, type: string, kind: string): Promise<string | null> {
@@ -149,12 +152,12 @@ export async function saveFile(name: string, text: string, type: string, kind: s
       throw e;
     }
   }
-  if (!onMac()) {
+  if (!onDesktop()) {
     download(name, text, type);
     return "Downloads";
   }
   const path = await invoke<string | null>("save_file", { name, text, kind });
-  return path ? (path.split("/").slice(-2, -1)[0] ?? path) : null;
+  return path ? (path.split(/[\\/]/).slice(-2, -1)[0] ?? path) : null;
 }
 
 export function download(name: string, text: string, type: string) {

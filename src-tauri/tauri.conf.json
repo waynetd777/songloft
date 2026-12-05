@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Songloft",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "identifier": "com.wayned.songloft",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -33,6 +33,12 @@
       "devCsp": null
     },
     "withGlobalTauri": false
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE5OEEwNkNDMTJFNTI5RDcKUldUWEtlVVN6QWFLR1hRL2VXRVcrNnRVZEZhT05EM0xQNERhTHE5YjRQOHZZMTU2VjJXVGdWVEQK",
+      "endpoints": ["https://github.com/waynetd777/songloft/releases/latest/download/latest.json"]
+    }
   },
   "bundle": {
     "active": true,

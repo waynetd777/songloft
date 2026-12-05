@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // The song screen's play/pause button, for the recording Listen started: Music on the Mac (lib.rs's
 // music_state, music_toggle and music_pause), whatever plays on Android (MainActivity's musicActive and
 // mediaKey). It shows once Listen has been used, while the recording plays or is paused. Another song

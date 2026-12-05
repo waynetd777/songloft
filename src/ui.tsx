@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // Shared pieces: the dialog shell every dialog uses, a confirm dialog in place of the browser's, and
 // tooltips. A tooltip is any element's data-tip (with data-key for its shortcut); one <Tips /> shows them.
 import {
@@ -13,6 +16,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { shortcut } from "./links";
 
 // --- Dialogs -----------------------------------------------------------------------------------
 
@@ -303,7 +307,7 @@ export function Toast({ text, n, onUndo, onDone }: { text: string; n: number; on
     <div className="toast" role="status">
       <span>{text}</span>
       {onUndo && (
-        <button className="btn small ghost" onClick={onUndo} data-tip="Put it back" data-key="⌘Z">
+        <button className="btn small ghost" onClick={onUndo} data-tip="Put it back" data-key={shortcut("⌘Z")}>
           Undo
         </button>
       )}

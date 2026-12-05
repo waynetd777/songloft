@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // Drives the prototype in WebKit (the engine the Tauri app uses on the Mac) and saves screenshots.
 // node tools/drive.mjs <script.mjs> [--out dir]: the script exports default async ({ page, shot }) => {}.
 // W, H and THEME=light set the window and theme; TOUCH=1 makes it a touch screen. The dev server must be running (make dev). Each run starts from a fresh library (the samples).
@@ -15,7 +18,7 @@ mkdirSync(out, { recursive: true });
 const browser = await webkit.launch();
 const page = await browser.newPage({
   viewport: { width, height },
-  deviceScaleFactor: 1,
+  deviceScaleFactor: Number(process.env.DPR ?? 1),
   colorScheme: process.env.THEME === "light" ? "light" : "dark",
   // TOUCH=1: a touch screen (pointer: coarse), as on a tablet or phone, where some controls move into menus.
   ...(process.env.TOUCH ? { hasTouch: true, isMobile: true } : {}),

@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // An OnSong backup's songs and sets, as Songloft songs and sets. The backup itself is read on the dev
 // server (server/onsong.ts); here each song's OnSong text is read, songs already in the library are
 // left out (sets use the one already there), and no more is taken than the prototype's storage holds.

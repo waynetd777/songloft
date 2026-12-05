@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // Opening a link out of Songloft: in the app, through the opener plugin, so it opens in its own app (YouTube,
 // Music) or the browser, not in Songloft's web view; in the browser prototype, in a new tab.
 import { invoke } from "@tauri-apps/api/core";
@@ -13,11 +16,37 @@ export const onTablet = () => inApp() && (/Android/.test(navigator.userAgent) ||
 export const onIOS = () =>
   inApp() && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && "ontouchend" in document));
 
-/** Tidying runs the Claude CLI, which only the Mac has. */
+/** Tidying runs the Claude CLI, which only a computer has. */
 export const canTidy = () => !onTablet();
 
 /** Whether this is the Mac app. */
 export const onMac = () => inApp() && isMac();
+
+/** Whether this is the Windows app. */
+export const onWindows = () => inApp() && isWindows();
+
+/** Whether this is the app on a computer (a Mac or a Windows PC): it keeps the daily backups, saves
+ *  files where the save dialog says, and is what tablets and phones sync with. */
+export const onDesktop = () => onMac() || onWindows();
+
+const isWindows = () => /Windows/.test(navigator.userAgent);
+
+/** What the app's words call the computer it's on. */
+export const MACHINE = isWindows() ? "PC" : "Mac";
+
+const MODS: Record<string, string> = { "⌃": "Ctrl", "⌘": "Ctrl", "⌥": "Alt", "⇧": "Shift" };
+const ORDER = ["Ctrl", "Alt", "Shift"];
+const NAMES: Record<string, string> = { "+": "Plus", "−": "Minus", "↩": "Enter" };
+
+/** A shortcut as it's written for the Mac ("⇧⌘Z", "⌘+", "⌘Enter"), in Windows' words there
+ *  ("Ctrl+Shift+Z", "Ctrl+Plus", "Ctrl+Enter"); unchanged anywhere else. Text around it is left alone. */
+export function shortcut(s: string): string {
+  if (!isWindows()) return s;
+  return s.replace(/([⌃⌥⇧⌘]+)(Enter|[^\s)·,.;:⌃⌥⇧⌘-])?/g, (_, mods: string, key?: string) => {
+    const names = ORDER.filter((n) => [...mods].some((m) => MODS[m] === n));
+    return [...names, ...(key ? [NAMES[key] ?? (key.length === 1 ? key.toUpperCase() : key)] : [])].join("+");
+  });
+}
 
 /** On the Mac, the Music app opens Apple Music's links given as music://. */
 const isMac = () => /Macintosh/.test(navigator.userAgent) && !("ontouchend" in document);

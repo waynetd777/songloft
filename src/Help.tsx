@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // The user guide (docs/guide/*.md) in a tray on the right: the same text, so the two never drift apart.
 // Each ## section folds; one is open at a time. Typing searches every section. ? or the top-right
 // button opens and closes it; Esc or × closes it. It stays open while you use the song beside it.
@@ -10,6 +13,8 @@ import sets from "../docs/guide/sets.md?raw";
 import editing from "../docs/guide/editing.md?raw";
 import helpPage from "../docs/guide/help-and-shortcuts.md?raw";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { canUpdate, checkForUpdates } from "./Update";
+import { shortcut } from "./links";
 import { SearchInput } from "./ui";
 
 type Section = { title: string; body: string[] };
@@ -34,8 +39,9 @@ function sections(md: string): Section[] {
       /^\[.*\]\(.*\)$/.test(line)
     )
       continue;
+    // The guide writes shortcuts as the Mac has them; on Windows they read as Ctrl.
     if (line.startsWith("## ")) out.push({ title: line.slice(3), body: [] });
-    else if (out.length) out[out.length - 1].body.push(line);
+    else if (out.length) out[out.length - 1].body.push(shortcut(line));
   }
   return out;
 }
@@ -205,6 +211,16 @@ export function HelpTray({ onClose }: { onClose: () => void }) {
           />
         ))}
         {hits.length === 0 && <p className="note">Nothing in the help matches “{q}”.</p>}
+        {!query && (
+          <p className="help-version">
+            Songloft {__APP_VERSION__}
+            {canUpdate() && (
+              <button type="button" onClick={checkForUpdates}>
+                Check for updates
+              </button>
+            )}
+          </p>
+        )}
       </div>
     </aside>
   );

@@ -1,8 +1,13 @@
-//! Songloft's app shell: the front end in `src/` in a native window on the Mac, and full screen on an
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
+//! Songloft's app shell: the front end in `src/` in a native window on a Mac or a Windows PC, and full screen on an
 //! Android or iOS tablet or phone. The prototype's dev-server routes (`server/`) are commands here: `src/api.ts` calls
 //! them in the app and the dev server in the browser.
 
 mod onsong;
+#[cfg(windows)]
+mod single_instance_win;
 mod store;
 // Sync between the Mac and the tablets: the Mac's server (sync.rs), a tablet's requests (sync_client.rs).
 #[cfg(desktop)]
@@ -44,7 +49,10 @@ mod desktop {
         let screen = m.size().to_logical::<f64>(scale);
         let Ok(size) = w.outer_size() else { return };
         let size = size.to_logical::<f64>(w.scale_factor().unwrap_or(scale));
-        if size.width <= screen.width + 1.0 && size.height <= screen.height + 1.0 {
+        // Windows counts the invisible resize border in a window's size, so one that fills the screen
+        // measures a little more than it.
+        let slack = if cfg!(windows) { 32.0 } else { 1.0 };
+        if size.width <= screen.width + slack && size.height <= screen.height + slack {
             return;
         }
         let fit = tauri::LogicalSize::new(FIRST.0.min(screen.width), FIRST.1.min(screen.height));
@@ -66,9 +74,27 @@ mod desktop {
 
     /// caffeinate, while the screen is kept on: it ends with this app (-w), so a crash can't leave the
     /// Mac awake.
+    #[cfg(not(windows))]
     static AWAKE: std::sync::Mutex<Option<std::process::Child>> = std::sync::Mutex::new(None);
 
+    /// Keep the display and the PC awake while a song plays or is full screen, or let them sleep. The
+    /// request is the calling thread's and ends with it: commands that aren't async run on the main one.
+    #[cfg(windows)]
+    #[tauri::command]
+    pub fn keep_awake(on: bool) {
+        use windows_sys::Win32::System::Power::{
+            SetThreadExecutionState, ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED,
+        };
+        let state = if on {
+            ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED
+        } else {
+            ES_CONTINUOUS
+        };
+        unsafe { SetThreadExecutionState(state) };
+    }
+
     /// Keep the display and the Mac awake while a song plays or is full screen, or let them sleep.
+    #[cfg(not(windows))]
     #[tauri::command]
     pub fn keep_awake(on: bool) {
         let mut held = AWAKE.lock().unwrap_or_else(|e| e.into_inner());
@@ -297,9 +323,38 @@ end run"#;
         let _ = app.save_window_state(STATE_FLAGS);
     }
 
+    /// Before an update installs (src/Update.tsx): on Windows the installer ends the app without
+    /// the usual goodbye, so the window's place is kept now.
+    #[tauri::command]
+    pub fn before_update(app: AppHandle) {
+        save(&app);
+    }
+
+    /// On Windows the updater downloads each update's installer to a folder in Temp
+    /// ("Songloft-1.0.1-updater-Zu7DmM") and leaves it there. By the time the app starts again that
+    /// installer has done its work, so the folders go.
+    #[cfg(windows)]
+    fn remove_old_installers(name: &str) {
+        let Ok(dir) = std::fs::read_dir(std::env::temp_dir()) else {
+            return;
+        };
+        let prefix = format!("{name}-");
+        for e in dir.flatten() {
+            let n = e.file_name().to_string_lossy().into_owned();
+            if n.starts_with(&prefix) && n.contains("-updater-") && e.path().is_dir() {
+                let _ = std::fs::remove_dir_all(e.path());
+            }
+        }
+    }
+
     pub fn setup(app: &tauri::App) {
         app.manage(Arc::new(sync::Sync::default()));
         sync::start(app.handle());
+        #[cfg(windows)]
+        {
+            let name = app.package_info().name.clone();
+            std::thread::spawn(move || remove_old_installers(&name));
+        }
         let Some(w) = app.get_webview_window("main") else {
             return;
         };
@@ -322,6 +377,40 @@ end run"#;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let context = tauri::generate_context!();
+    #[cfg(windows)]
+    {
+        // One copy per session, settled before anything else: a second copy hands over to the first
+        // and exits here (single_instance_win.rs). The single-instance plugin below is the channel
+        // it hands over through. Release builds only, as the plugin is.
+        if !cfg!(debug_assertions) {
+            single_instance_win::claim(&context.config().identifier);
+        }
+        // The app has no console for a panic's message: it goes to crash.log in the data folder.
+        if let Some(data) = std::env::var_os("APPDATA") {
+            let log = std::path::PathBuf::from(data)
+                .join(&context.config().identifier)
+                .join("crash.log");
+            std::panic::set_hook(Box::new(move |p| {
+                use std::io::Write;
+                let bt = std::backtrace::Backtrace::force_capture();
+                if let Some(dir) = log.parent() {
+                    let _ = std::fs::create_dir_all(dir);
+                }
+                let _ = std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(&log)
+                    .and_then(|mut f| {
+                        writeln!(
+                            f,
+                            "{}: {p}\n{bt}\n",
+                            chrono::Local::now().format("%Y-%m-%d %H:%M:%S")
+                        )
+                    });
+            }));
+        }
+    }
     #[cfg_attr(mobile, allow(unused_mut))]
     let mut builder = tauri::Builder::default();
     #[cfg(desktop)]
@@ -340,6 +429,10 @@ pub fn run() {
                 .build(),
         );
         builder = builder.plugin(tauri_plugin_dialog::init());
+        // Updates (src/update.ts): the endpoint and the key every package is signed with are in
+        // tauri.conf.json; tools/update_files.py and tools/update_windows.py write a release's files.
+        builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+        builder = builder.plugin(tauri_plugin_process::init());
     }
     builder
         // Links out (Listen's Apple Music and YouTube) open in their own app or the browser, never in the
@@ -383,13 +476,15 @@ pub fn run() {
             desktop::sync_reply,
             #[cfg(desktop)]
             desktop::daily_backup,
+            #[cfg(desktop)]
+            desktop::before_update,
         ])
         .setup(|_app| {
             #[cfg(desktop)]
             desktop::setup(_app);
             Ok(())
         })
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("Songloft couldn't start")
         .run(|_app, _ev| {
             #[cfg(desktop)]

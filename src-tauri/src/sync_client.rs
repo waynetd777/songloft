@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 //! Sync on a tablet (src/syncClient.ts; the Mac's sync.rs answers): pairing with the code the Mac
 //! shows, and each request after that, encrypted with the key pairing agreed (sync_crypto.rs).
 //! Two-edged-sword's phone side, with reqwest in place of ureq.

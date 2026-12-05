@@ -6,11 +6,11 @@
 
 web
 
-The desktop app is a Tauri webview app for macOS. The tablet app is the same Tauri app on Android tablets and phones, iPads and iPhones, sharing its front end with the desktop, as two-edged-sword (`/Users/wayned/Projects/two-edged-sword`) does. Both render web UI, so web is the design language on every device.
+The desktop app is a Tauri webview app for macOS and Windows. The tablet app is the same Tauri app on Android tablets and phones, iPads and iPhones, sharing its front end with the desktop, as [two-edged-sword](https://github.com/waynetd777/two-edged-sword) does. Both render web UI, so web is the design language on every device.
 
 ## Stack
 
-Tauri 2, React, TypeScript and Vite, the same tooling and layout as two-edged-sword (one front end in `src/` and one crate in `src-tauri/` for the Mac, Android and iOS).
+Tauri 2, React, TypeScript and Vite, the same tooling and layout as two-edged-sword (one front end in `src/` and one crate in `src-tauri/` for the Mac, Windows, Android and iOS).
 
 ## Users
 
@@ -19,7 +19,7 @@ Tauri 2, React, TypeScript and Vite, the same tooling and layout as two-edged-sw
 
 ## Product Purpose
 
-A songbook for lyrics and chord charts. Songs are found on the web, pasted in, or imported, then kept in one library on the Mac that syncs to the user's tablets. Songs can be rearranged, re-keyed and played in time. Success: the right song in the right key, with the beat visible, on the stand when it's needed.
+A songbook for lyrics and chord charts. Songs are found on the web, pasted in, or imported, then kept in one library on the computer (a Mac or a Windows PC) that syncs to the user's tablets. Songs can be rearranged, re-keyed and played in time. Success: the right song in the right key, with the beat visible, on the stand when it's needed.
 
 ## Positioning
 
@@ -29,7 +29,7 @@ Chords, words and time, kept together: a song carries its chords placed on the l
 
 - Building the library on the Mac: search the web for a song, paste a chord sheet, or import a file; tidy it up; set its key and tempo.
 - Playing: the tablet on a stand or the Mac on a desk, often hands busy with an instrument. Text must read at a distance; page turns and controls must be quick.
-- Sync: the Mac is the primary device. Tablets pair with it and keep the same library, like two-edged-sword's sync (local network, Bonjour, pairing code).
+- Sync: the computer (a Mac or a Windows PC) is the primary device. Tablets pair with it and keep the same library, like two-edged-sword's sync (local network, Bonjour, pairing code).
 
 ## Capabilities and Constraints
 

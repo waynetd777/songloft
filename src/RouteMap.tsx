@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // The arrangement drawn as a metro line: each time a section is played is a station, at the height of its
 // kind's line. Drag a station along the line to move it, or down into the drop zone to take it out.
 // While the song plays, the map shrinks to a strip that shows where you are.

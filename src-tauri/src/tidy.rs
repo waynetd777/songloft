@@ -1,7 +1,10 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 //! Tidying an imported song with the Claude CLI (`claude -p`), as the dev server did (`server/tidy.ts`).
 //! Code has read the sheet and placed the chords; Claude takes out what isn't the song, names the
 //! sections, folds repeats and fills in what the page said about key and tempo, and hands back ChordPro.
-//! The Mac only: a tablet has no Claude CLI, and the front end doesn't offer it there.
+//! A Mac or a PC only: a tablet has no Claude CLI, and the front end doesn't offer it there.
 
 use serde::{Deserialize, Serialize};
 
@@ -79,30 +82,38 @@ Rules:
         p
     }
 
-    /// An app opened from the Finder gets a bare PATH, so the places the CLI is installed are added.
-    fn search_path() -> String {
-        let home = std::env::var("HOME").unwrap_or_default();
-        let mut dirs: Vec<String> = vec![
-            format!("{home}/.local/bin"),
-            format!("{home}/.claude/local"),
-            "/opt/homebrew/bin".into(),
-            "/usr/local/bin".into(),
-        ];
-        dirs.extend(
-            std::env::var("PATH")
-                .unwrap_or_default()
-                .split(':')
-                .map(String::from),
+    /// An app opened from the Finder gets a bare PATH, so the places the CLI is installed are added
+    /// (on Windows, its installer's folder under the user's own).
+    fn search_path() -> std::ffi::OsString {
+        let home = PathBuf::from(
+            std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" })
+                .unwrap_or_default(),
         );
-        dirs.join(":")
+        let mut dirs = vec![
+            home.join(".local").join("bin"),
+            home.join(".claude").join("local"),
+        ];
+        if !cfg!(windows) {
+            dirs.push("/opt/homebrew/bin".into());
+            dirs.push("/usr/local/bin".into());
+        }
+        dirs.extend(std::env::split_paths(
+            &std::env::var_os("PATH").unwrap_or_default(),
+        ));
+        std::env::join_paths(dirs).unwrap_or_default()
     }
 
-    fn claude(path: &str) -> Option<PathBuf> {
+    fn claude(path: &std::ffi::OsStr) -> Option<PathBuf> {
         if let Ok(c) = std::env::var("SONGLOFT_CLAUDE") {
             return Some(c.into());
         }
-        path.split(':')
-            .map(|d| PathBuf::from(d).join("claude"))
+        let name = if cfg!(windows) {
+            "claude.exe"
+        } else {
+            "claude"
+        };
+        std::env::split_paths(path)
+            .map(|d| d.join(name))
             .find(|p| p.is_file())
     }
 
@@ -113,7 +124,11 @@ Rules:
         let bin = claude(&path).ok_or("The Claude CLI isn't installed (no `claude` found).")?;
         // An empty folder, and no settings, MCP servers or tools: the CLI does one answer and nothing else.
         let cwd = tempfile::tempdir().map_err(|e| e.to_string())?;
-        let mut child = tokio::process::Command::new(bin)
+        let mut command = tokio::process::Command::new(bin);
+        // No console window flashing up behind the app (CREATE_NO_WINDOW).
+        #[cfg(windows)]
+        command.creation_flags(0x0800_0000);
+        let mut child = command
             .args([
                 "-p",
                 "--model",
@@ -194,6 +209,6 @@ pub async fn tidy_song(input: TidyInput) -> Result<Tidied, String> {
     #[cfg(not(desktop))]
     {
         let _ = input;
-        Err("Tidying with Claude needs the Mac.".into())
+        Err("Tidying with Claude needs a Mac or a PC.".into())
     }
 }

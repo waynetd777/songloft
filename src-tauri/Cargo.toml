@@ -1,13 +1,16 @@
+# Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+# SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 [package]
 name = "songloft"
-version = "0.1.0"
+version = "1.0.0"
 description = "Songloft: chords, words and time, kept together"
 authors = ["Wayne Davies"]
 edition = "2021"
 
 [lib]
 name = "songloft_lib"
-# staticlib for iOS, cdylib for Android, rlib for the Mac app's binary (main.rs).
+# staticlib for iOS, cdylib for Android, rlib for the Mac and Windows apps' binary (main.rs).
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -41,15 +44,29 @@ hmac = "0.12"
 base64 = "0.22"
 sha2 = "0.10"
 
-# The Mac app: the window's size and place kept between runs, and one copy at a time.
+# The Mac and Windows apps: the window's size and place kept between runs, and one copy at a time.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-window-state = "2"
 tauri-plugin-single-instance = "2"
+# Updates from GitHub's releases (src/update.ts): a signed package checked against the key in tauri.conf.json,
+# then the app started again.
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
 # Back up and Save as ChordPro ask where, in the Mac's save dialog.
 tauri-plugin-dialog = "2"
 # The Mac's side of sync (sync.rs): a small HTTP server for the tablets, and its Bonjour announcement.
 tiny_http = "0.12"
 mdns-sd = "0.13"
+
+# The PC kept awake while a song plays (lib.rs's keep_awake), and one copy per session (single_instance_win.rs).
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_System_DataExchange",
+  "Win32_System_Power",
+  "Win32_System_Threading",
+  "Win32_UI_WindowsAndMessaging",
+] }
 
 [profile.release]
 codegen-units = 16

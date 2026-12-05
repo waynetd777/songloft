@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Songloft: chords, words and time, kept together</title>
+    <meta
+      name="description"
+      content="Songloft is a free songbook for lyrics and chord charts, made for playing live. Change a song's key, tempo and order by dragging, scroll it in time, plan sets, and sync your Mac or PC with your tablets and phones."
+    />
+    <link rel="canonical" href="https://songloft.davies.co.za/" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#121417" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Songloft" />
+    <meta property="og:url" content="https://songloft.davies.co.za/" />
+    <meta property="og:title" content="Songloft: chords, words and time, kept together" />
+    <meta
+      property="og:description"
+      content="A free songbook for playing live. Change key, tempo and order by dragging, and scroll in time. For Mac and Windows, with tablets and phones in sync."
+    />
+    <meta property="og:image" content="https://songloft.davies.co.za/img/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Songloft's song screen: a hymn's sections drawn as stations on a metro line, above its words and chords"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Songloft: chords, words and time, kept together" />
+    <meta
+      name="twitter:description"
+      content="A free songbook for playing live. Change key, tempo and order by dragging, and scroll in time."
+    />
+    <meta name="twitter:image" content="https://songloft.davies.co.za/img/og.png" />
+    <link rel="icon" href="img/icon.png" />
+    <link rel="apple-touch-icon" href="img/icon-180.png" />
+    <link rel="preload" href="fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Songloft",
+        "url": "https://songloft.davies.co.za/",
+        "description": "A songbook for lyrics and chord charts, made for playing live: songs keep their chords, arrangement, key and tempo, scroll in time, and sync between a Mac or Windows PC and tablets and phones.",
+        "applicationCategory": "MusicApplication",
+        "operatingSystem": "macOS 13 or later (Apple silicon), Windows 10 or later (64-bit)",
+        "downloadUrl": [
+          "https://github.com/waynetd777/songloft/releases/latest/download/Songloft.dmg",
+          "https://github.com/waynetd777/songloft/releases/latest/download/Songloft_x64-setup.exe"
+        ],
+        "image": "https://songloft.davies.co.za/img/og.png",
+        "screenshot": ["https://songloft.davies.co.za/img/song-screen.webp", "https://songloft.davies.co.za/img/playing.webp"],
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "codeRepository": "https://github.com/waynetd777/songloft"
+      }
+    </script>
+    <script>
+      document.documentElement.classList.add("js");
+      try {
+        var t = localStorage.getItem("songloft.site.theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="site.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#top" aria-label="Songloft, to the top">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M4 20h8l6-12h6" stroke="var(--chorus)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="12" cy="20" r="4" fill="var(--text)" stroke="var(--ground)" stroke-width="2" />
+        </svg>
+        Songloft
+      </a>
+      <nav aria-label="On this page">
+        <a href="#arrange">Arrange</a>
+        <a href="#add">Add songs</a>
+        <a href="#play">Play</a>
+        <a href="#sets">Sets</a>
+        <a href="#sync">Sync</a>
+        <a href="#download">Download</a>
+      </nav>
+      <button class="icon" id="theme" type="button" aria-label="Use the light theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
+        </svg>
+      </button>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="h1">
+        <div class="song-head">
+          <div class="title-block">
+            <h1 id="h1">Chords, words and time, kept together.</h1>
+            <p class="by">Songloft is a songbook made for playing live. Free for Mac and Windows, with your tablets and phones in sync.</p>
+          </div>
+          <div class="controls">
+            <div class="fact" role="group" aria-label="Key">
+              <span class="fact-label">Key</span>
+              <span class="fact-row">
+                <button type="button" class="step" id="keyDown" aria-label="Key down a semitone">−</button>
+                <output id="key" aria-live="polite">C</output>
+                <button type="button" class="step" id="keyUp" aria-label="Key up a semitone">+</button>
+              </span>
+            </div>
+            <div class="fact" role="group" aria-label="Tempo">
+              <span class="fact-label">Tempo</span>
+              <span class="fact-row">
+                <button type="button" class="step" id="bpmDown" aria-label="Slower">−</button>
+                <output id="bpm" aria-live="polite">72</output>
+                <button type="button" class="step" id="bpmUp" aria-label="Faster">+</button>
+              </span>
+            </div>
+            <div class="fact" role="group" aria-label="Time">
+              <span class="fact-label">Time</span>
+              <span class="fact-row"><output>4/4</output></span>
+            </div>
+            <a class="btn primary" id="get" href="#download">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M3 13.5h10" /></svg>
+              <span>Download</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="route" id="route">
+          <div class="route-scroll">
+            <div class="route-map" id="map" role="group" aria-label="The song's order. Press a stop to play from it."></div>
+          </div>
+          <p class="route-now">
+            <span id="status"><b>It Is Well with My Soul</b> · Verse 1 · bar 1 of 14 · Next: <b class="ink-chorus">Refrain</b></span>
+            <span class="route-tools">
+              <span class="beats" id="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <button type="button" class="btn small" id="click" aria-pressed="false">Click</button>
+              <button type="button" class="btn small" id="playPause">Pause</button>
+            </span>
+          </p>
+        </div>
+
+        <div class="sheet" id="sheet" aria-label="It Is Well with My Soul, the section playing and the one after">
+          <noscript>
+            <div class="col">
+              <h2 class="sec">Verse 1</h2>
+              <p class="line static">
+                When peace like a river attendeth my way, when sorrows like sea billows roll; whatever my lot, Thou hast taught me to say,
+                it is well, it is well with my soul.
+              </p>
+            </div>
+          </noscript>
+        </div>
+        <p class="hint">This is the app's song screen, playing a hymn. Change its key or tempo, or press a stop on the line.</p>
+      </section>
+
+      <section class="stop verse" id="arrange" aria-labelledby="h-arrange">
+        <span class="stn" aria-hidden="true">V1</span>
+        <div class="lede">
+          <h2 id="h-arrange">A song is a route. Drag a stop to change it.</h2>
+          <p>
+            Every section is a station on the line, in the order you play it. Drag one along the line to move it, add the bridge a second
+            time, or end on the refrain. The words and chords follow; nothing is retyped.
+          </p>
+        </div>
+        <figure class="shot wide crop" style="--w: 230%; --x: 46%">
+          <img
+            src="img/edit-mode.webp"
+            alt="Edit mode: the route map above a hymn, each chord outlined so it can be dragged to another syllable"
+            width="1440"
+            height="900"
+            loading="lazy"
+          />
+        </figure>
+        <ul class="points">
+          <li><b>Chords sit on their syllables.</b> Drag one to another word, click it to change it, click a letter to add one.</li>
+          <li>
+            <b>Any key, one press back.</b> Step up or down a semitone and every chord follows. The original key is always one press away.
+          </li>
+          <li><b>Nothing asks “are you sure?”</b> Delete goes at once, and Undo brings it back.</li>
+        </ul>
+      </section>
+
+      <section class="stop verse" id="add" aria-labelledby="h-add">
+        <span class="stn" aria-hidden="true">V2</span>
+        <div class="split">
+          <div class="lede">
+            <h2 id="h-add">Bring the songs you already play.</h2>
+            <p>
+              Search for a song and pick a chord sheet, paste a link or the text, open a file, or type it in. Songloft reads the chords and
+              puts each on its syllable.
+            </p>
+            <ul class="plain">
+              <li>ChordPro, chords over words, and plain lyrics</li>
+              <li>A whole OnSong library, with its sets, from one backup file</li>
+              <li>Tempo looked up for you when the song is known</li>
+              <li>Tidying with Claude, if Claude Code is on your computer: ads out, sections named, repeats folded</li>
+            </ul>
+          </div>
+          <figure class="shot crop" style="--w: 150%; --x: 12%">
+            <img
+              src="img/add-a-song.webp"
+              alt="The Add a song dialog on its Paste tab, a hymn pasted in as chords over words, with tabs for finding a song, a link, lyrics only, a file and typing it in"
+              width="960"
+              height="640"
+              loading="lazy"
+            />
+          </figure>
+        </div>
+      </section>
+
+      <section class="stop chorus band" id="play" aria-labelledby="h-play">
+        <span class="stn" aria-hidden="true">R</span>
+        <div class="lede">
+          <h2 id="h-play">Press Scroll and keep your hands on the instrument.</h2>
+          <p>
+            The song moves at its own tempo, full screen. The chord you're on is lit, the beat is counted beside it, and the strip at the
+            top says where you are and what comes next.
+          </p>
+        </div>
+        <figure class="shot wide crop" style="--w: 200%; --x: 0%">
+          <img
+            src="img/playing.webp"
+            alt="Amazing Grace playing full screen: the current chord lit yellow, three beat dots, and the route as a strip that names the next section"
+            width="1440"
+            height="900"
+            loading="lazy"
+          />
+        </figure>
+        <dl class="facts">
+          <div>
+            <dt>Count-in</dt>
+            <dd>Two bars before the first chord, with a click if you want one.</dd>
+          </div>
+          <div>
+            <dt>What's lit</dt>
+            <dd>Chord by chord, line by line, or nothing: just the words gliding.</dd>
+          </div>
+          <div>
+            <dt>Jump</dt>
+            <dd>Tap a stop while it plays to go there. Pause, and it resumes from the bar.</dd>
+          </div>
+          <div>
+            <dt>Awake</dt>
+            <dd>The screen stays on for as long as the song is up.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="stop verse" id="sets" aria-labelledby="h-sets">
+        <span class="stn" aria-hidden="true">V3</span>
+        <div class="split">
+          <div class="lede">
+            <h2 id="h-sets">Sunday's set, ready on Thursday.</h2>
+            <p>
+              Name a set, give it a date and drag its songs into order. The set in use sits above your library, and playing runs straight
+              through it: at the end of a song, the next one is waiting for Scroll.
+            </p>
+            <ul class="plain">
+              <li>Copy last week's set for next week</li>
+              <li>A song keeps its own key, in every set</li>
+              <li>Swipe between a set's songs on a tablet</li>
+            </ul>
+          </div>
+          <figure class="shot crop" style="--w: 290%; --x: 190%">
+            <img
+              src="img/all-sets.webp"
+              alt="The Sets screen: a set for Sunday with its two songs in order, and buttons to use it or copy it for next week"
+              width="960"
+              height="530"
+              loading="lazy"
+            />
+          </figure>
+        </div>
+      </section>
+
+      <section class="stop bridge" id="sync" aria-labelledby="h-sync">
+        <span class="stn" aria-hidden="true">Br</span>
+        <div class="devices">
+          <div class="lede">
+            <h2 id="h-sync">One library, on the desk and on the stand.</h2>
+            <p>
+              Your Mac or PC keeps the library. Tablets and phones pair with a six-digit code and stay in step over your own Wi-Fi. There is
+              no account and no server: your songs never leave your network.
+            </p>
+            <ul class="plain">
+              <li>Changes go both ways; the later one wins</li>
+              <li>Encrypted between your devices</li>
+              <li>A backup every day on the computer, and before any sync changes a thing</li>
+              <li>Graphite for the stage, Porcelain for daylight</li>
+            </ul>
+            <p class="fine">
+              The Mac and Windows apps are ready to download. For Android, iPhone and iPad, Songloft is built from its source for now: the
+              <a href="https://github.com/waynetd777/songloft#getting-started">README</a> says how.
+            </p>
+          </div>
+          <div class="stand" aria-hidden="false">
+            <figure class="device tablet">
+              <img
+                src="img/tablet.webp"
+                alt="Songloft on a tablet held upright, the route above the words"
+                width="834"
+                height="1194"
+                loading="lazy"
+              />
+            </figure>
+            <figure class="device phone">
+              <img src="img/phone.webp" alt="Songloft on a phone" width="390" height="844" loading="lazy" />
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="stop other close" id="download" aria-labelledby="h-download">
+        <span class="stn" aria-hidden="true">Out</span>
+        <h2 id="h-download">Put it on the stand.</h2>
+        <p class="close-by">Songloft is free software. No account, no subscription, no ads.</p>
+        <div class="gets">
+          <div class="get">
+            <a class="btn primary big" href="https://github.com/waynetd777/songloft/releases/latest/download/Songloft.dmg">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M3 13.5h10" /></svg>
+              <span>Download for Mac</span>
+            </a>
+            <p class="fine">Apple silicon, macOS 13 or later.</p>
+            <details>
+              <summary>The first time you open it</summary>
+              <p>
+                Open the disk image and drag Songloft to Applications. macOS says it can't check the app, as it isn't notarised by Apple:
+                click <b>Done</b>, then in System Settings › Privacy &amp; Security click <b>Open Anyway</b>.
+              </p>
+            </details>
+          </div>
+          <div class="get">
+            <a class="btn primary big" href="https://github.com/waynetd777/songloft/releases/latest/download/Songloft_x64-setup.exe">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M3 13.5h10" /></svg>
+              <span>Download for Windows</span>
+            </a>
+            <p class="fine">Windows 10 or 11, 64-bit.</p>
+            <details>
+              <summary>The first time you run it</summary>
+              <p>
+                If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>: the installer isn't code-signed. It
+                installs for you alone, with no administrator password. To sync tablets, allow Songloft on private networks when Windows
+                asks.
+              </p>
+            </details>
+          </div>
+        </div>
+        <p class="more">
+          <a href="https://github.com/waynetd777/songloft/blob/main/docs/README.md">Read the guide</a>
+          <a href="https://github.com/waynetd777/songloft">Source on GitHub</a>
+          <a href="https://github.com/waynetd777/songloft/releases">All releases</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        Songloft is free software under the
+        <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3 or later</a>. The hymns on this page are
+        in the public domain.
+      </p>
+      <p>This page sets no cookies and loads nothing from anywhere else.</p>
+    </footer>
+
+    <script src="site.js" defer></script>
+  </body>
+</html>

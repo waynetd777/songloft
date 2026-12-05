@@ -1,3 +1,6 @@
+// Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+
 // Reaching the web, reading backups and tidying: in the app, Rust commands (src-tauri/src); in the
 // browser prototype, the dev server's routes (server/proxy.ts), which answer the same questions.
 import { invoke } from "@tauri-apps/api/core";
