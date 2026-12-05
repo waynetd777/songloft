@@ -20,7 +20,7 @@
 
 ## Keyboard shortcuts
 
-- `Space`: play or stop. A button reached with Tab takes Space for itself.
+- `Space`: scroll or stop. A button reached with Tab takes Space for itself.
 - `F`: full screen to read; again to leave.
 - `[` and `]`: key down or up a semitone.
 - `⌘+`, `⌘−` and `⌘0`: bigger, smaller or usual-size words, for every song.

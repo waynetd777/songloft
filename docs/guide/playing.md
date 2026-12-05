@@ -18,6 +18,8 @@ Press **Scroll** (or Space) to scroll in time from the chosen section. It goes f
 
 The **▾** beside **Scroll** sets how it scrolls:
 
+![Scroll's options](../images/scroll-options.png)
+
 - **Click on every beat** adds a click you can hear.
 - **Count two bars in** counts two bars before the song starts. Turn it off to start on the first beat.
 - Under **Light up**, choose what's lit as it plays:

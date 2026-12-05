@@ -101,6 +101,14 @@ export function duplicateLine(song: Song, sectionId: string, lineIndex: number):
   };
 }
 
+/** A copy of the song with one of a section's lines taken out, chords and all. */
+export function deleteLine(song: Song, sectionId: string, lineIndex: number): Song {
+  return {
+    ...song,
+    sections: song.sections.map((s) => (s.id === sectionId ? { ...s, lines: s.lines.filter((_, i) => i !== lineIndex) } : s)),
+  };
+}
+
 /** A copy of the song with one of a section's lines moved to another place in it. */
 export function moveLine(song: Song, sectionId: string, from: number, to: number): Song {
   return {

@@ -19,6 +19,8 @@ export type BackupSong = {
   flow?: string;
   file?: string;
   notes?: string[];
+  /** When the song went into the OnSong library: an ISO time. */
+  added?: string;
 };
 export type BackupSet = { name: string; date: string | null; songs: string[] };
 export type Backup = { songs: BackupSong[]; sets: BackupSet[] };
@@ -160,6 +162,25 @@ export function stickyNotes(v: unknown): string[] {
   return found.map((t) => t.trim()).filter(Boolean);
 }
 
+/** When OnSong took the song in, as an ISO time: from Unix ms, Unix seconds, or Apple's seconds since 2001. */
+function timeOf(v: unknown): string | undefined {
+  const n = typeof v === "number" ? v : typeof v === "string" && v.trim() && !isNaN(Number(v)) ? Number(v) : NaN;
+  const ms = isNaN(n)
+    ? typeof v === "string"
+      ? Date.parse(v)
+      : NaN
+    : n <= 0
+      ? NaN
+      : n > 1e12
+        ? n
+        : n > 1.2e9
+          ? n * 1000
+          : (n + 978_307_200) * 1000;
+  if (isNaN(ms)) return undefined;
+  const d = new Date(ms);
+  return d.getUTCFullYear() >= 1990 && d.getUTCFullYear() <= 2100 ? d.toISOString() : undefined;
+}
+
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v)).trim();
 
 function readDatabase(path: string): Database {
@@ -176,7 +197,7 @@ function readDatabase(path: string): Database {
         `SELECT ${q(pick(songCols, "ID", "id"))} AS id, ${q(pick(songCols, "title"))} AS title,
                 ${q(pick(songCols, "byline", "artist"))} AS artist, ${q(pick(songCols, "key"))} AS key, "content" AS content,
                 ${q(pick(songCols, "flow"))} AS flow, ${q(pick(songCols, "filepath", "filename"))} AS file,
-                ${q(pick(songCols, "notes"))} AS notes
+                ${q(pick(songCols, "notes"))} AS notes, ${q(pick(songCols, "created", "dateCreated"))} AS created
            FROM "Song" WHERE 1 ${deleted}`,
       )
       .all() as Record<string, unknown>[];
@@ -191,6 +212,7 @@ function readDatabase(path: string): Database {
         content: r.content == null ? "" : typeof r.content === "string" ? r.content : decodeText(Buffer.from(r.content as Uint8Array)),
         flow: str(r.flow) || undefined,
         notes: stickyNotes(r.notes),
+        added: timeOf(r.created),
       };
       if (s.content.trim()) songs.push(s);
       else if (str(r.file)) byFile.set((str(r.file).split("/").pop() ?? "").toLowerCase(), s);

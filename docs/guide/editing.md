@@ -43,12 +43,14 @@ In edit mode each chord is outlined. Outside it, chords can't move, so a stray f
 - **Change a chord:** click it to change it or take it out. **Lasts** sets how long it plays: a bar, some beats, or two bars. A chord that isn't a bar long shows its beats.
 - **Add a chord:** click a letter.
 - **Keyboard:** Tab to a chord; left and right move it, Enter changes it, Delete takes it out.
-- **Change words:** press the pencil at the end of a line. Chords stay over their syllables. Enter keeps it and goes to the next line; Esc cancels. Clear a line with no chords to take it out.
+- **The icons at the end of a line**, in order: the pencil, copy, the bin and the dots.
+- **Change words:** press the pencil. Chords stay over their syllables. Enter keeps it and goes to the next line; Esc cancels. Clear a line with no chords to take it out.
+- **Copy a line:** press copy. The copy, chords and all, goes just below it.
+- **Delete a line:** press the bin. **Undo** (or ⌘Z) brings it back, as it does a copy.
+- **Move a line:** drag the dots up or down within its section. With the keyboard, the up and down arrows move it.
 - **Chords with no words:** press **Add chords only** under a section, for an intro, a turnaround or a solo. Press a place along its dashed line to put a chord there. Each chord lasts a bar, as on any line. Out of edit mode only the chords show.
-- **Move a line:** drag the dots at the end of a line up or down within its section. With the keyboard, the up and down arrows move it.
-- **Copy a line:** press the copy icon beside the pencil. The copy, chords and all, goes just below it. Undo takes it back.
 - **Add a line** adds words after a section's last line.
-- The title, artist and section names can be changed in place. Naming a section Verse, Chorus, Bridge and the like sets its colour.
+- The title, artist and section names can be changed in place. Naming a section Verse, Chorus, Bridge and the like sets its colour; an intro, outro or tag is orange.
 
 Press **Edit** again when you've finished.
 

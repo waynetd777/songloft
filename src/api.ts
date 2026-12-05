@@ -50,6 +50,8 @@ export type BackupSong = {
   flow?: string;
   file?: string;
   notes?: string[];
+  /** When the song went into the OnSong library: an ISO time. */
+  added?: string;
 };
 export type BackupSet = { name: string; date: string | null; songs: string[] };
 /** The songs and sets in an OnSong backup, read in Rust (src-tauri/src/onsong.rs) or on the dev server. */

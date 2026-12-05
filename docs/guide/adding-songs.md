@@ -53,12 +53,13 @@ What comes in:
 
 - Songs with their sections, chords, key and OnSong's Flow (play order). Tempos too; missing ones are looked up straight after.
 - OnSong's sticky notes become the song's note, each once.
+- Each song keeps the date it went into OnSong, so **Newest first** sorts the library in the order it grew.
 - Sets with their names, dates and songs. Untick **Bring in the sets too** for just the songs. A set with no date is dated today.
 - Songs are tidied as they come in (see Tidy up the songs).
 
 What's left out:
 
-- A song you already have (same title and artist). Sets use yours, and its OnSong notes are added to its note.
+- A song you already have (same title and artist). Sets use yours, and your copy isn't changed: its words, chords, notes and tempo stay as you left them. The only thing it takes is the date OnSong first had it, if that's earlier.
 - A set that's already there, songs OnSong deleted, and songs with no words or chords.
 - If the backup is too big for the browser (about a thousand songs), songs in sets come first and a note says how many were left out.
 

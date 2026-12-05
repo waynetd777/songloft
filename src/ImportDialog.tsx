@@ -25,7 +25,8 @@ type Props = {
   /** The sets there already, so a backup's sets aren't brought in twice. */
   sets: Setlist[];
   /** Many songs at once, and sets of them, from an OnSong backup: one change, one Undo. */
-  onAddMany: (songs: Song[], sets: Setlist[], changed: Song[]) => void;
+  /** dated: songs already here that take the date OnSong first had them. */
+  onAddMany: (songs: Song[], sets: Setlist[], dated: { id: string; added: string }[]) => void;
 };
 type Origin = { source: string; pageText?: string; url?: string };
 
@@ -271,9 +272,9 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
           {backup && (
             <button
               className="btn"
-              disabled={!backup.songs.length && !(withSets && backup.sets.length) && !backup.noted.length}
+              disabled={!backup.songs.length && !(withSets && backup.sets.length) && !backup.dated.length}
               onClick={() => {
-                onAddMany(backup.songs, withSets ? backup.sets : [], backup.noted);
+                onAddMany(backup.songs, withSets ? backup.sets : [], backup.dated);
                 onClose();
               }}
             >
@@ -281,9 +282,11 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
                 ? backup.songs.length === 1
                   ? "Add 1 song"
                   : `Add ${backup.songs.length} songs`
-                : backup.noted.length
-                  ? "Add the notes"
-                  : "Add the sets"}
+                : !(withSets && backup.sets.length)
+                  ? "Set the dates"
+                  : backup.dated.length
+                    ? "Add the sets and dates"
+                    : "Add the sets"}
             </button>
           )}
           {draft && (
@@ -479,7 +482,7 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
               ) : (
                 <>
                   <strong>No new songs or sets</strong> in {backup.file}
-                  {backup.noted.length ? ", only notes for songs you have." : ": it's all in your library already."}
+                  {backup.dated.length ? ", only when songs you have were first added." : ": it's all in your library already."}
                 </>
               )}
             </p>
@@ -487,8 +490,10 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
               <p className="note">
                 {backup.skipped === 1 ? "1 is" : `${backup.skipped} are`} already in your library (the same title and artist), so{" "}
                 {backup.skipped === 1 ? "it's" : "they're"} left out; the sets use the one you have.
-                {backup.noted.length > 0 &&
-                  ` OnSong's notes are added to ${backup.noted.length === 1 ? "1 of them" : `${backup.noted.length} of them`}.`}
+                {" Your copies aren't changed"}
+                {backup.dated.length > 0
+                  ? `, except that ${backup.dated.length === 1 ? "1 of them takes" : `${backup.dated.length} of them take`} the date OnSong first had ${backup.dated.length === 1 ? "it" : "them"}, for Newest first.`
+                  : "."}
               </p>
             )}
             {backup.twins > 0 && (

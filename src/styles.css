@@ -2474,6 +2474,9 @@ mark.hit.now {
 .line-tools .line-edit {
   margin-left: 0;
 }
+.line-tools .line-delete:hover {
+  color: var(--danger);
+}
 .line-edit {
   align-self: center;
   display: grid;

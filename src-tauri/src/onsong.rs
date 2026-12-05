@@ -26,6 +26,9 @@ pub struct BackupSong {
     #[serde(skip_serializing_if = "Option::is_none")]
     file: Option<String>,
     notes: Vec<String>,
+    /// When the song went into the OnSong library (its `created`), as an RFC 3339 time.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    added: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -69,7 +72,8 @@ fn day(d: DateTime<Local>) -> Option<String> {
         .then(|| d.format("%Y-%m-%d").to_string())
 }
 
-fn day_of_number(n: f64) -> Option<String> {
+/// Milliseconds since 1970 from a number OnSong keeps: Unix ms, Unix seconds, or Apple's seconds since 2001.
+fn millis_of_number(n: f64) -> Option<i64> {
     if n <= 0.0 {
         return None;
     }
@@ -80,7 +84,30 @@ fn day_of_number(n: f64) -> Option<String> {
     } else {
         (n + 978_307_200.0) * 1000.0
     };
-    day(Local.timestamp_millis_opt(ms as i64).single()?)
+    Some(ms as i64)
+}
+
+fn day_of_number(n: f64) -> Option<String> {
+    day(Local.timestamp_millis_opt(millis_of_number(n)?).single()?)
+}
+
+/// A moment as an RFC 3339 time (UTC), from a number or text OnSong keeps; none outside 1990 to 2100.
+pub fn time_of(v: &Value) -> Option<String> {
+    let ms = match v {
+        Value::Integer(n) => millis_of_number(*n as f64)?,
+        Value::Real(n) => millis_of_number(*n)?,
+        Value::Text(t) => match t.trim().parse::<f64>() {
+            Ok(n) => millis_of_number(n)?,
+            Err(_) => DateTime::parse_from_rfc3339(t.trim())
+                .ok()?
+                .timestamp_millis(),
+        },
+        _ => return None,
+    };
+    let d = chrono::Utc.timestamp_millis_opt(ms).single()?;
+    (1990..=2100)
+        .contains(&d.year())
+        .then(|| d.to_rfc3339_opts(chrono::SecondsFormat::Millis, true))
 }
 
 /// A date as YYYY-MM-DD from what OnSong keeps: Apple's seconds since 2001, Unix seconds or ms, or text.
@@ -222,7 +249,7 @@ fn read_database(path: &Path) -> Result<Database, String> {
         ""
     };
     let query = format!(
-        r#"SELECT {} , {}, {}, {}, "content", {}, {}, {} FROM "Song" WHERE 1 {deleted}"#,
+        r#"SELECT {} , {}, {}, {}, "content", {}, {}, {}, {} FROM "Song" WHERE 1 {deleted}"#,
         q(pick(&song_cols, &["ID", "id"])),
         q(pick(&song_cols, &["title"])),
         q(pick(&song_cols, &["byline", "artist"])),
@@ -230,10 +257,11 @@ fn read_database(path: &Path) -> Result<Database, String> {
         q(pick(&song_cols, &["flow"])),
         q(pick(&song_cols, &["filepath", "filename"])),
         q(pick(&song_cols, &["notes"])),
+        q(pick(&song_cols, &["created", "dateCreated"])),
     );
     let mut st = db.prepare(&query).map_err(sql)?;
     let rows: Vec<Vec<Value>> = st
-        .query_map([], |r| (0..8).map(|i| r.get::<_, Value>(i)).collect())
+        .query_map([], |r| (0..9).map(|i| r.get::<_, Value>(i)).collect())
         .map_err(sql)?
         .collect::<Result<_, _>>()
         .map_err(sql)?;
@@ -255,6 +283,7 @@ fn read_database(path: &Path) -> Result<Database, String> {
             flow: (!flow.is_empty()).then_some(flow),
             file: None,
             notes: sticky_notes(&r[7]),
+            added: time_of(&r[8]),
         };
         let file = text(&r[6]);
         if !s.content.trim().is_empty() {
@@ -462,6 +491,21 @@ mod tests {
         assert!(day_of(&Value::Integer(700_000_000))
             .unwrap()
             .starts_with("2023-"));
+    }
+
+    #[test]
+    fn added_times() {
+        // OnSong's created, in Unix seconds as the Song table keeps it
+        assert_eq!(
+            time_of(&Value::Real(1_335_608_958.741_044)).as_deref(),
+            Some("2012-04-28T10:29:18.741Z")
+        );
+        // Apple's seconds since 2001
+        assert!(time_of(&Value::Integer(700_000_000))
+            .unwrap()
+            .starts_with("2023-"));
+        assert!(time_of(&Value::Null).is_none());
+        assert!(time_of(&Value::Integer(0)).is_none());
     }
 
     #[test]

@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { addSection, deleteSection, duplicateLine, duplicateSection, moveLine, nextLabel, retext, type Line, type Song } from "../src/song";
+import {
+  addSection,
+  deleteLine,
+  deleteSection,
+  duplicateLine,
+  duplicateSection,
+  moveLine,
+  nextLabel,
+  retext,
+  type Line,
+  type Song,
+} from "../src/song";
 
 const line: Line = {
   text: "Amazing grace, how sweet the sound",
@@ -104,5 +115,14 @@ describe("moveLine", () => {
   it("leaves the song as it was for a move to nowhere", () => {
     expect(texts(moveLine(song, "v1", 1, 1))).toEqual(["a", "b", "c"]);
     expect(texts(moveLine(song, "v1", 1, 5))).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("deleteLine", () => {
+  it("takes the line out, chords and all, and leaves the others", () => {
+    const song = {
+      sections: [{ id: "v1", kind: "verse", label: "Verse 1", lines: [line, { text: "next", chords: [] }] }],
+    } as unknown as Song;
+    expect(deleteLine(song, "v1", 0).sections[0].lines.map((l) => l.text)).toEqual(["next"]);
   });
 });

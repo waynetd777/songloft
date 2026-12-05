@@ -886,8 +886,8 @@ export function SongScreen({
         <p className="note edit-note">
           Drag a chord to move it, or <span className="fine">click</span>
           <span className="coarse">tap</span> it to change it. <span className="fine">Click</span>
-          <span className="coarse">Tap</span> a letter to add a chord. The pencil at the end of a line changes its words; the copy beside it
-          doubles the line, and the dots drag it up or down.
+          <span className="coarse">Tap</span> a letter to add a chord. The icons at the end of a line change its words, copy it, delete it,
+          or (the dots) drag it up or down.
         </p>
       )}
       {song.order.length ? (

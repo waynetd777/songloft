@@ -17,7 +17,7 @@ A songbook for lyrics and chord charts, made for playing live. Mac first, with A
 ## What it does
 
 - **Add songs** from chord sites, links, files, pasted text or by typing, or a whole OnSong library. Claude can tidy them up. → [Adding songs](docs/guide/adding-songs.md)
-- **Play in time** full screen, with the chord or line lit, a click and a count-in. → [Playing](docs/guide/playing.md)
+- **Scroll in time** full screen, with the chord or line lit (or just the words gliding), a click and a count-in. → [Playing](docs/guide/playing.md)
 - **Change the key and tempo**, add a note, and listen to a recording. → [The song screen](docs/guide/song-screen.md)
 - **Rearrange a song** by dragging sections along the route map, and edit chords and words in place. → [Editing a song](docs/guide/editing.md)
 - **Plan sets** for services and rehearsals, and play straight through them. → [Sets](docs/guide/sets.md)

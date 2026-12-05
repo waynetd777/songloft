@@ -195,17 +195,54 @@ describe("sticky notes", () => {
 });
 
 describe("bringing the same backup in again", () => {
-  it("adds only OnSong's notes to the songs there, and no set twice", () => {
+  it("leaves the songs there as they are, only dating them, and brings no set twice", () => {
     const content = "Holy Holy Holy\n\n[D]Holy, holy";
     const backup = {
-      songs: [{ id: "1", title: "Holy Holy Holy", artist: "", key: "D", content, notes: ["Capo 2"] }],
+      songs: [{ id: "1", title: "Holy Holy Holy", artist: "", key: "D", content, notes: ["Capo 2"], added: "2014-03-02T10:00:00.000Z" }],
       sets: [{ name: "Sunday", date: "2025-01-05", songs: ["1"] }],
     };
-    const first = fromBackup({ ...backup, songs: [{ ...backup.songs[0], notes: [] }] }, []);
-    expect(first.songs[0].note).toBeUndefined();
-    const again = fromBackup(backup, first.songs, undefined, undefined, first.sets);
+    // brought in before dates were read, then changed here
+    const first = fromBackup({ ...backup, songs: [{ ...backup.songs[0], added: undefined, notes: [] }] }, []);
+    const mine = { ...first.songs[0], note: "My own note", bpm: 96 };
+    const again = fromBackup(backup, [mine], undefined, undefined, first.sets);
     expect([again.songs.length, again.sets.length, again.skipped]).toEqual([0, 0, 1]);
-    expect(again.noted.map((s) => [s.id, s.note])).toEqual([[first.songs[0].id, "Capo 2"]]);
-    expect(fromBackup(backup, again.noted, undefined, undefined, first.sets).noted).toEqual([]);
+    expect(again.dated).toEqual([{ id: mine.id, added: "2014-03-02T10:00:00.000Z" }]);
+    // dated already: nothing more to do
+    expect(fromBackup(backup, [{ ...mine, added: "2014-03-02T10:00:00.000Z" }], undefined, undefined, first.sets).dated).toEqual([]);
+  });
+  it("knows a song whose artist was corrected here, when the title is in each only once", () => {
+    const backup = {
+      songs: [
+        {
+          id: "1",
+          title: "Way Maker",
+          artist: "Leeldand",
+          key: "E",
+          content: "Way Maker\n\n[E]You are here",
+          added: "2020-01-01T00:00:00.000Z",
+        },
+        { id: "2", title: "Holy", artist: "A", key: "D", content: "Holy\n\n[D]Holy", added: "2020-01-01T00:00:00.000Z" },
+        { id: "3", title: "Holy", artist: "B", key: "D", content: "Holy\n\n[D]Holy", added: "2020-01-01T00:00:00.000Z" },
+      ],
+      sets: [],
+    };
+    const first = fromBackup({ ...backup, songs: backup.songs.map((s) => ({ ...s, added: undefined })) }, []);
+    const mine = first.songs.map((s) =>
+      s.title === "Way Maker" ? { ...s, artist: "Leeland" } : s.artist === "B" ? { ...s, artist: "C" } : s,
+    );
+    const again = fromBackup(backup, mine);
+    // Way Maker is matched by its title; Holy is in the backup twice, so the renamed one can't be told apart
+    expect(again.songs.map((s) => `${s.title}|${s.artist}`)).toEqual(["Holy|B"]);
+    expect(again.dated.map((d) => mine.find((s) => s.id === d.id)!.title).sort()).toEqual(["Holy", "Way Maker"]);
+  });
+  it("gives a new song the date OnSong took it in", () => {
+    const b = fromBackup(
+      {
+        songs: [{ id: "1", title: "Holy", artist: "", key: "D", content: "Holy\n\n[D]Holy", added: "2012-04-28T10:29:18.741Z" }],
+        sets: [],
+      },
+      [],
+    );
+    expect(b.songs[0].added).toBe("2012-04-28T10:29:18.741Z");
   });
 });

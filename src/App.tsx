@@ -568,8 +568,8 @@ export function App() {
           onClose={() => setImporting(false)}
           library={songs}
           sets={sets}
-          onAddMany={(many, sets, changed) => {
-            addMany(many, sets, changed);
+          onAddMany={(many, sets, dated) => {
+            addMany(many, sets, dated);
             if (many[0]) setOpenId(many[0].id);
             // Songs from a backup mostly have no tempo, and Play needs one: look them up straight away.
             void tempos.start(many.filter((s) => !s.bpm));

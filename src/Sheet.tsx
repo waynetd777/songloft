@@ -9,6 +9,7 @@ import { KIND_INK } from "./RouteMap";
 import {
   chordLengths,
   deleteSection,
+  deleteLine,
   duplicateLine,
   moveLine,
   duplicateSection,
@@ -545,6 +546,17 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                             <Copy />
                           </button>
                           <button
+                            className="line-edit line-delete"
+                            aria-label="Delete this line"
+                            data-tip="Delete this line and its chords"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onChange(deleteLine(song, s.id, li), "Line deleted", true);
+                            }}
+                          >
+                            <Bin />
+                          </button>
+                          <button
                             className="line-edit line-grip"
                             aria-label="Move this line: the up and down arrows move it"
                             data-tip={lineDrag ? undefined : "Drag to move this line up or down"}
@@ -782,6 +794,22 @@ function Grip() {
       <circle cx="15" cy="12" r="1.6" />
       <circle cx="9" cy="18" r="1.6" />
       <circle cx="15" cy="18" r="1.6" />
+    </svg>
+  );
+}
+
+function Bin() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
     </svg>
   );
 }

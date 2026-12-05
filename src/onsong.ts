@@ -2,7 +2,7 @@
 // server (server/onsong.ts); here each song's OnSong text is read, songs already in the library are
 // left out (sets use the one already there), and no more is taken than the prototype's storage holds.
 import type { BackupSet, BackupSong } from "./api";
-import { cleanUp, tidyNote } from "./cleanup";
+import { cleanUp } from "./cleanup";
 import { parseOnSong } from "./parse";
 import { isoDay, newSet, type Setlist } from "./sets";
 import { fromDraft } from "./store";
@@ -13,8 +13,9 @@ export type FromBackup = {
   sets: Setlist[];
   /** Already in the library. */
   skipped: number;
-  /** Songs already in the library, with OnSong's notes added to theirs: changed in place. */
-  noted: Song[];
+  /** Songs already in the library that OnSong took in earlier than Songloft says: only their added date
+   *  is set, so nothing else about the song (words, chords, notes, tempo) is touched. */
+  dated: { id: string; added: string }[];
   /** In the backup more than once (the same title and artist): brought in once. */
   twins: number;
   /** Nothing in them could be read. */
@@ -52,11 +53,18 @@ export function fromBackup(
 ): FromBackup {
   const have = new Map(library.map((s) => [identity(s.title, s.artist), s.id]));
   const inLibrary = new Set(have.keys());
+  // A song whose artist has been corrected here (a typo, "Artist Name", a byline with Bible references)
+  // is still the same song: matched by title alone when that title is in the library once and in the
+  // backup once, so it isn't brought in twice.
+  const count = (titles: string[]) => titles.reduce((m, t) => m.set(t, (m.get(t) ?? 0) + 1), new Map<string, number>());
+  const libTitles = count(library.map((s) => same(s.title)));
+  const backupTitles = count(b.songs.map((s) => same(s.title)));
+  const byTitle = new Map(library.filter((s) => libTitles.get(same(s.title)) === 1).map((s) => [same(s.title), s]));
   // Backup song id to the Songloft song it became, or the one already in the library.
   const ids = new Map<string, string>();
   const read: { from: string; song: Song }[] = [];
   let skipped = 0;
-  const noted = new Map<string, Song>();
+  const dated = new Map<string, string>();
   let twins = 0;
   let unread = 0;
   for (const s of b.songs) {
@@ -66,7 +74,9 @@ export function fromBackup(
       unread++;
       continue;
     }
-    const who = identity(d.title, d.artist);
+    let who = identity(d.title, d.artist);
+    const alone = !have.has(who) && backupTitles.get(same(s.title)) === 1 ? byTitle.get(same(d.title)) : undefined;
+    if (alone) who = identity(alone.title, alone.artist);
     const existing = have.get(who);
     if (existing) {
       ids.set(s.id, existing);
@@ -75,14 +85,16 @@ export function fromBackup(
       if (twin) twin.song.note = joinNotes(twin.song.note, s.notes);
       if (inLibrary.has(who)) {
         skipped++;
-        // Already here: OnSong's notes are added to its note, so bringing a library in again brings them.
-        const mine = noted.get(existing) ?? library.find((x) => x.id === existing)!;
-        const note = joinNotes(mine.note, s.notes);
-        if (note !== mine.note) noted.set(existing, { ...mine, note });
+        // Already here, and maybe changed since: left as it is, except for when it was first added.
+        const mine = library.find((x) => x.id === existing)!;
+        const earliest = dated.get(existing) ?? mine.added;
+        if (s.added && (!earliest || s.added < earliest)) dated.set(existing, s.added);
       } else twins++;
       continue;
     }
     const song = fromDraft(d, "OnSong backup");
+    // When it went into OnSong, so Newest first puts the library in the order it grew.
+    if (s.added) song.added = s.added;
     const note = joinNotes(undefined, s.notes);
     if (note) song.note = note;
     have.set(who, song.id);
@@ -121,5 +133,5 @@ export function fromBackup(
     sets.push(set);
   }
   songs.sort((x, y) => x.title.localeCompare(y.title));
-  return { songs, sets, skipped, noted: [...noted.values()].map((s) => tidyNote(s).song), twins, unread, full };
+  return { songs, sets, skipped, dated: [...dated].map(([id, added]) => ({ id, added })), twins, unread, full };
 }

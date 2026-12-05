@@ -148,15 +148,20 @@ export function useLibrary() {
   );
   /** Songs and sets brought in together (an OnSong backup): one change, announced, with one Undo. */
   const addMany = useCallback(
-    (songs: Song[], sets: Setlist[], changed: Song[] = []) =>
+    (songs: Song[], sets: Setlist[], dated: { id: string; added: string }[] = []) =>
       change(
         (s) => {
-          const by = new Map(changed.map((x) => [x.id, x]));
-          return { ...s, songs: [...s.songs.map((x) => by.get(x.id) ?? x), ...songs], sets: [...s.sets, ...sets] };
+          // Only the added date changes on a song already here, applied to the song as it is now.
+          const by = new Map(dated.map((x) => [x.id, x.added]));
+          return {
+            ...s,
+            songs: [...s.songs.map((x) => (by.has(x.id) ? { ...x, added: by.get(x.id)! } : x)), ...songs],
+            sets: [...s.sets, ...sets],
+          };
         },
         songs.length || sets.length
           ? `${songs.length === 1 ? "1 song" : `${songs.length} songs`}${sets.length ? ` and ${sets.length === 1 ? "1 set" : `${sets.length} sets`}` : ""} added from OnSong`
-          : `Notes added to ${changed.length === 1 ? "1 song" : `${changed.length} songs`} from OnSong`,
+          : `Dates from OnSong set on ${dated.length === 1 ? "1 song" : `${dated.length} songs`}`,
         true,
       ),
     [change],
