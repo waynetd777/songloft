@@ -17,8 +17,8 @@ colors:
   graphite-bridge-ink: "#79dba3"
   graphite-pre: "#9b7bff"
   graphite-pre-ink: "#c3b1ff"
-  graphite-other: "#7d8794"
-  graphite-other-ink: "#b9c1cc"
+  graphite-other: "#e8892c"
+  graphite-other-ink: "#ffb15c"
   graphite-now: "#ffd23f"
   graphite-press: "#1d6ad0"
   graphite-press-ink: "#ffffff"
@@ -39,8 +39,8 @@ colors:
   porcelain-bridge-ink: "#176a3b"
   porcelain-pre: "#6a46d8"
   porcelain-pre-ink: "#5a39bf"
-  porcelain-other: "#6b7383"
-  porcelain-other-ink: "#4f5666"
+  porcelain-other: "#d0700f"
+  porcelain-other-ink: "#b35a00"
   porcelain-now: "#d98a00"
   porcelain-now-ink: "#8a5000"
   porcelain-press: "#0f1d3d"
@@ -196,7 +196,7 @@ components:
 
 **Creative North Star: "The Midnight Line"**
 
-A song's arrangement is a transit route. Each section is a station on a coloured line: verse sky blue, refrain red, bridge green, pre-chorus violet, intro, outro and tag slate. The player sees where they are the way a rider reads a metro map: a single lit station, a line running on, the next stop in reach. The world borrows highway and transit signage, not sheet music: one humanist signage face (Overpass) in heavy weights, pill buttons, round station markers, lines that bend only at 45° and 90°.
+A song's arrangement is a transit route. Each section is a station on a coloured line: verse sky blue, refrain red, bridge green, pre-chorus violet, intro, outro and tag orange. The player sees where they are the way a rider reads a metro map: a single lit station, a line running on, the next stop in reach. The world borrows highway and transit signage, not sheet music: one humanist signage face (Overpass) in heavy weights, pill buttons, round station markers, lines that bend only at 45° and 90°.
 
 It is an Operate surface read at arm's length, often from a music stand with both hands on an instrument. Density is low and type is large: lyrics at 25px, chords and facts at 800 weight, every pressable thing at least 44px on touch. Two themes carry one system. Graphite is the dark ground for the stage; Porcelain is a warm paper light for daytime. Both use the same tokens by role, so a component never names a theme.
 
@@ -221,7 +221,7 @@ Two palettes, one set of roles: a near-black graphite and a warm porcelain, each
 - **Signal Red** (chorus): the refrain line and its chords.
 - **Branch Green** (bridge): bridge line and chords.
 - **Violet Loop** (pre): pre-chorus line and chords.
-- **Slate Spur** (other): intro, outro and tag.
+- **Orange Spur** (other): intro, outro and tag.
 
 ### Tertiary
 - **Now Yellow** (graphite-now / porcelain-now): the current station's ring, the current section's dot and stage bar, the playing chord, the beat, today's current song. `porcelain-now-ink` is its text-safe form on paper.
@@ -231,18 +231,19 @@ Two palettes, one set of roles: a near-black graphite and a warm porcelain, each
 - **Rail** (graphite-rail / porcelain-rail): the library rail, the route panel, fact tiles, menus, popovers, the help tray.
 - **Raised** (graphite-raised / porcelain-raised): hover and selected rows, chips, the stop button, the toast.
 - **Hairline** (graphite-hair / porcelain-hair): every 1px border and divider; the set line in the rail.
-- **Text** (graphite-text / porcelain-text): words, station discs, focus rings, the ring of a toggle that is on, tab underlines.
+- **Text** (graphite-text / porcelain-text): words, station discs, focus rings, tab underlines.
+- **On** (#6cb2ff Graphite / #1f5fd6 Porcelain): a toggle that is on: its 2px ring, its label, and a 20% tint behind.
 - **Mute** (graphite-mute / porcelain-mute): bylines, labels, section headings not in play, played songs.
 - **Ghost** (graphite-ghost / porcelain-ghost): ghost-button rings, dashed drop zones, idle beat dots.
 - **Danger** (graphite-danger / porcelain-danger): delete in menus, a station being dragged off the line. In Graphite the coral is bright enough for text, so a filled danger button takes dark text (`graphite-danger-ink`).
 
 ### Named Rules
 
-**The One Yellow Rule.** Yellow marks only where you are now. It is never a line colour, a focus ring, a toggle, a tab or a highlight. Amber is not used for any line because it reads as "now".
+**The One Yellow Rule.** Yellow marks only where you are now. It is never a line colour, a focus ring, a toggle, a tab or a highlight. Intro, outro and tag are orange, a deeper red-orange than Now, so their chords stand apart from the words; amber, which reads as "now", is not used.
 
 **The Line Carries the Chord Rule.** A chord takes its section's line colour (`--ink`, the `-ink` variant). Section headings carry no coloured dash; the chords under them carry the colour.
 
-**The One Blue Button Rule.** Route Blue is the single primary action in a view. Everything else is a ghost pill; a toggle that is on is Raised with a 1.5px Text ring, not blue and never a bright fill.
+**The One Blue Button Rule.** Route Blue is the single primary action in a view. Everything else is a ghost pill; a toggle that is on is a 20% tint of On blue with a 2px On ring and On text, never a solid fill.
 
 ## Typography
 
@@ -272,17 +273,17 @@ The middle dot (U+00B7) is taken from the system sans via a `Songloft Dot` face,
 
 ## Layout
 
-A two-column shell: a 286px rail (wordmark, search, today's set, library, Add a song) and the main column. The main column stacks the song head (title and byline left; key, tempo, time, Tap, Play, a ghost Full screen at Play's height, theme and help right; the beat dots join Play only while playing), the route map panel full width (about 150px tall), the sheet tools row (grouped by what you're doing, the groups 20px apart, 12px under 900px: Sound, Count-in and Follow (Chords/Lines); A−/A+; Listen; then, at the right, Add a section, Edit and ⋯), then the sheet. The window never scrolls; the sheet does, with 60vh of room under the last line so it can scroll up while playing.
+A two-column shell: a 286px rail (wordmark, search, today's set, the library with its heading's menu (Back up, Restore, Tidy, Find tempos) and a hints row under it when tempos are missing or songs need tidying, then Add a song and the sync line at the foot) and the main column. The main column stacks the song head (title, and the byline with Listen's headphones, left; key, tempo with Tap inside its stepper, time, and Scroll with its ▾, theme and help right; the beat dots join it only on the stage), the route map panel full width (about 150px tall), the sheet tools row (Route, A−/A+ and a ghost Full screen; then, at the right, Add a section, Edit and ⋯), then the sheet. The window never scrolls; the sheet does, with 60vh of room under the last line so it can scroll up while playing.
 
 Page gutters are 40px (20px at 900px and below). The sheet sets sections in columns with a 64px gap; a section never breaks across columns. Spacing steps are 4, 8, 12, 16, 24 and 40px.
 
 At 900px and below (iPad portrait, narrow windows) the rail becomes a 300px drawer from the left with a scrim, opened by a 48px song-list button beside the title. The facts wrap below the title. At 1240px and wider, the 420px help tray pushes the song over instead of covering it.
 
-Playing (the stage view) hides the rail and sheet tools, sets the sheet in one column, shrinks the route to a compact strip with the bar count under the current station, and keeps only key, beat and Stop in the head.
+Playing (the stage view) hides the rail and sheet tools, sets the sheet in one column, shrinks the route to a compact strip with the bar count under the current station, and keeps only key, Pause and Stop, and the beat in the head. Paused, the sheet holds where it was and the beat stops.
 
 On coarse pointers everything pressable is at least 44px; fact tiles are 56px and rail rows 52px.
 
-A phone (600px and narrower, held upright: the Android app locks phones to portrait, tablets turn) gets the title on its own row and one row of controls under it: the key and tempo tiles without their labels, Play, and an icon-only Full screen; Time and Tap are left to the larger screens. The toolbar is one row of 36px circles and pills (sound, count-in, Chords/Lines, then Edit and ⋯ at the right); the route, word size and Listen move into ⋯, where Smaller and Larger words keep the menu open. Scrolling down the words tucks the controls row and toolbar away, and scrolling up 40px or reaching the top brings them back; the sheet scrolls by their height so the words don't jump. Gutters are 16px, the words start at 18px and the route starts hidden. Playing, the title sits over the key, Stop and the beat.
+A phone (600px and narrower, held upright: the Android app locks phones to portrait, tablets turn) gets the title on its own row and one row of controls under it: the key and tempo tiles without their labels, and Scroll with its ▾; Time is left to the larger screens. The toolbar is one row of 36px circles and pills (Route, A− and A+, an icon-only Full screen, then Edit and ⋯ at the right). Listen is the headphones beside the artist, as on every screen. Scrolling down the words tucks the controls row and toolbar away, and scrolling up 40px or reaching the top brings them back; the sheet scrolls by their height so the words don't jump. Gutters are 16px, the words start at 18px and the route starts hidden. Playing, the title sits over the key, Pause, Stop and the beat.
 
 The Mac app has no title bar: the traffic lights sit at the rail's top left, level with the wordmark (which moves over for them), and the headers' empty parts move the window. Full screen there is the window's own. A splash (the mark drawing its line, the wordmark and the tagline, in Graphite or Porcelain by the system's appearance) covers the start for at least 0.9s, then fades. On a phone the mark stands still. Add a song fills a phone's screen, its tabs one line that scrolls sideways, with no Tidy option there.
 
@@ -314,11 +315,11 @@ Dashed 2px borders in Ghost mean "drop here" (the route's remove zone, the file 
 - **Shape:** full pill (999px), 700 weight, 14px; 9px 16px padding, 6px 12px when small.
 - **Primary:** Route Blue with white (Graphite) or porcelain (Porcelain) text. One per view.
 - **Ghost:** transparent with a 1.5px inset ring in Ghost; the ring goes to Mute on hover.
-- **Toggle on** (`aria-pressed="true"`, and a segmented button that is on): Raised with a 1.5px inset Text ring and Text label. A toggle keeps its label when it changes (Edit stays Edit), so nothing beside it moves. Under 900px the toolbar's Sound, Count-in, Route and Listen show their icons only (the words stay for screen readers), and on a touch screen Add a section moves into More, so the toolbar is always one row; theme and help sit at the top right of the title's row.
-- **Play:** a larger primary pill (16px, 13px 24px 12px 20px) with a play glyph. **Stop** is the same size in Raised with a Ghost ring.
+- **Toggle on** (`aria-pressed="true"`, and a segmented button that is on): a 20% tint of On, a 2px inset On ring and an On label, so it reads as pressed without a bright fill. A toggle keeps its label when it changes (Edit stays Edit), so nothing beside it moves. Under 900px the toolbar's Route and Full screen show their icons only (the words stay for screen readers), and on a touch screen Add a section moves into More, so the toolbar is always one row; theme and help sit at the top right of the title's row.
+- **Scroll:** a larger primary pill (16px, 13px 24px 12px 20px) with a double-chevron glyph, split by a hairline from a ▾ half that opens Scroll's options (While scrolling: the click and the count-in; Light up: chord by chord, line by line, or none). On the stage it gives way to **Pause** (Raised, a Ghost ring; **Resume** in Route Blue while paused) and **Stop** (Raised), the same size; on a phone both are 44px circles with their glyphs only.
 - **Danger:** Danger fill, Danger ink text; used for a confirm that deletes.
 - **Icon button:** a 36px circle (44px on touch), Mute icon, Text and Raised on hover.
-- **Segmented:** one ghost pill (a 1.5px inset Ghost ring), its parts split by a 1.5px Ghost hairline; a part that is on is Raised with a Text ring.
+- **Segmented:** one ghost pill (a 1.5px inset Ghost ring), its parts split by a 1.5px Ghost hairline; a part that is on takes the toggle-on tint and ring.
 - **Focus:** a 2px Text outline, offset 3px, on everything. Pills and round buttons draw it as a ring that follows their shape, standing clear of them, so it never reads as a toggle's "on" ring, which sits inside. Never yellow.
 
 ### Chips
@@ -367,7 +368,7 @@ A Raised pill at the bottom centre with an Undo action, rising in over 200ms. De
 ### Don't:
 - **Don't** use yellow or amber for anything but "now": not a line, a focus ring, a toggle or a tab.
 - **Don't** put a coloured dash or bar on section headings at rest.
-- **Don't** use more than one Route Blue button in a view; toggles that are on are Raised with a Text ring.
+- **Don't** use more than one Route Blue button in a view; toggles that are on are a tint with an On ring, never a solid blue.
 - **Don't** label a station with a lone A–G.
 - **Don't** add shadow to a surface at rest.
 - **Don't** confirm a delete; do it and offer Undo.

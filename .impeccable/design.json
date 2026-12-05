@@ -231,8 +231,8 @@
       },
       "graphite-other": {
         "role": "secondary",
-        "displayName": "Slate Spur (Graphite)",
-        "canonical": "#7d8794",
+        "displayName": "Orange Spur (Graphite)",
+        "canonical": "#e8892c",
         "tonalRamp": [
           "#25282c",
           "#3e434a",
@@ -246,8 +246,8 @@
       },
       "graphite-other-ink": {
         "role": "secondary",
-        "displayName": "Slate Spur ink (Graphite)",
-        "canonical": "#b9c1cc",
+        "displayName": "Orange Spur ink (Graphite)",
+        "canonical": "#ffb15c",
         "tonalRamp": [
           "#37393d",
           "#5c6066",
@@ -561,8 +561,8 @@
       },
       "porcelain-other": {
         "role": "secondary",
-        "displayName": "Slate Spur (Porcelain)",
-        "canonical": "#6b7383",
+        "displayName": "Orange Spur (Porcelain)",
+        "canonical": "#d0700f",
         "tonalRamp": [
           "#202227",
           "#353941",
@@ -576,8 +576,8 @@
       },
       "porcelain-other-ink": {
         "role": "secondary",
-        "displayName": "Slate Spur ink (Porcelain)",
-        "canonical": "#4f5666",
+        "displayName": "Orange Spur ink (Porcelain)",
+        "canonical": "#b35a00",
         "tonalRamp": [
           "#17191e",
           "#272b33",
@@ -790,7 +790,7 @@
       "name": "Play Button",
       "kind": "button",
       "refersTo": "button-play",
-      "description": "Starts playing; becomes Stop in Raised.",
+      "description": "Scroll: starts the song full screen; its ▾ half holds the click, the count-in and what's lit. On the stage it becomes Pause (Raised) or Resume (blue) beside Stop (Raised).",
       "html": "<button class=\"ds-play\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><path d=\"M4 2.5v11l9-5.5z\" fill=\"currentColor\"/></svg>Play</button>",
       "css": ".ds-play{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:13px 24px 12px 20px;font:700 16px 'Overpass Variable',system-ui,sans-serif;background:var(--press,#1d6ad0);color:var(--press-ink,#fff);cursor:pointer}.ds-play:focus-visible{outline:2px solid var(--text,#f2f2ef);outline-offset:2px}"
     },
@@ -845,7 +845,7 @@
   ],
   "narrative": {
     "northStar": "The Midnight Line",
-    "overview": "A song's arrangement is a transit route. Each section is a station on a coloured line: verse sky blue, refrain red, bridge green, pre-chorus violet, intro, outro and tag slate. The player sees where they are the way a rider reads a metro map: a single lit station, a line running on, the next stop in reach. The world borrows highway and transit signage, not sheet music: one humanist signage face (Overpass) in heavy weights, pill buttons, round station markers, lines that bend only at 45° and 90°.\n\nIt is an Operate surface read at arm's length, often from a music stand with both hands on an instrument. Density is low and type is large: lyrics at 25px, chords and facts at 800 weight, every pressable thing at least 44px on touch. Two themes carry one system. Graphite is the dark ground for the stage; Porcelain is a warm paper light for daytime. Both use the same tokens by role, so a component never names a theme.\n\nThe system refuses the category default: a toolbar over a white chord sheet. Colour carries meaning (which line, where you are now), never decoration.",
+    "overview": "A song's arrangement is a transit route. Each section is a station on a coloured line: verse sky blue, refrain red, bridge green, pre-chorus violet, intro, outro and tag orange. The player sees where they are the way a rider reads a metro map: a single lit station, a line running on, the next stop in reach. The world borrows highway and transit signage, not sheet music: one humanist signage face (Overpass) in heavy weights, pill buttons, round station markers, lines that bend only at 45° and 90°.\n\nIt is an Operate surface read at arm's length, often from a music stand with both hands on an instrument. Density is low and type is large: lyrics at 25px, chords and facts at 800 weight, every pressable thing at least 44px on touch. Two themes carry one system. Graphite is the dark ground for the stage; Porcelain is a warm paper light for daytime. Both use the same tokens by role, so a component never names a theme.\n\nThe system refuses the category default: a toolbar over a white chord sheet. Colour carries meaning (which line, where you are now), never decoration.",
     "keyCharacteristics": [
       "One typeface, Overpass, in heavy weights; size and weight do the hierarchy.",
       "Section colour runs through the route map's lines and the chords above the words.",
@@ -856,7 +856,7 @@
     "rules": [
       {
         "name": "The One Yellow Rule",
-        "body": "Yellow marks only where you are now. It is never a line colour, a focus ring, a toggle, a tab or a highlight. Amber is not used for any line because it reads as \"now\".",
+        "body": "Yellow marks only where you are now. It is never a line colour, a focus ring, a toggle, a tab or a highlight. Intro, outro and tag are orange, a deeper red-orange than Now, so their chords stand apart from the words; amber, which reads as \"now\", is not used.",
         "section": "colors"
       },
       {
@@ -866,7 +866,7 @@
       },
       {
         "name": "The One Blue Button Rule",
-        "body": "Route Blue is the single primary action in a view. Everything else is a ghost pill; a toggle that is on is Raised with a 1.5px Text ring, not blue and never a bright fill.",
+        "body": "Route Blue is the single primary action in a view. Everything else is a ghost pill; a toggle that is on is a 20% tint of On blue with a 2px On ring and On text, never a solid fill.",
         "section": "colors"
       },
       {
@@ -896,7 +896,7 @@
     "donts": [
       "Don't use yellow or amber for anything but \"now\": not a line, a focus ring, a toggle or a tab.",
       "Don't put a coloured dash or bar on section headings at rest.",
-      "Don't use more than one Route Blue button in a view; toggles that are on are Raised with a Text ring.",
+      "Don't use more than one Route Blue button in a view; toggles that are on are a tint with an On ring, never a solid blue.",
       "Don't label a station with a lone A–G.",
       "Don't add shadow to a surface at rest.",
       "Don't confirm a delete; do it and offer Undo.",

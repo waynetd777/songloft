@@ -17,7 +17,7 @@ How to use Songloft, one short page per part of the app. The same pages are the 
 **Working on Songloft**
 
 - [Where things stand, and what's next](next.md)
-- [The browser prototype, and what goes when the app arrives](prototype.md)
+- [The browser prototype, and what the app does instead](prototype.md)
 
 ## Writing these docs
 
