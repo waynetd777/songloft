@@ -16,7 +16,7 @@ The plan, from the README and `docs/prototype.md`: get the song screen right in 
 
 ## Next, in order
 
-1. **Sync** is in (2026-12-05), as two-edged-sword does it (above). Still to do: try it end to end between the Mac app and the tablet; iPad discovery (NWBrowser) if an iPad app comes.
+1. **Sync** is in and tried end to end (2026-12-05): a song added on the Mac reached the tablet, a tablet edit reached the Mac, the later of two edits won, and a deletion on the tablet carried to the Mac and stayed. Still to do: iPad discovery (NWBrowser) if an iPad app comes.
 2. **Close the song screen's open items** (the brief's "Unresolved" line): anything still unsettled in edit-mode chord dragging is the user's to name.
 
 Set lists were settled on 2026-12-04: named, dated sets; one in use shows in the rail; a song's key stays the song's, not the set's. Still undecided in PRODUCT.md: sharing songs with the rest of the worship team, and which web sources are searched.
