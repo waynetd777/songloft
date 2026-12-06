@@ -27,18 +27,14 @@
   });
   showTheme();
 
-  // ---------- the download button: this computer's, when it's a Mac or a PC ----------
-  const RELEASE = "https://github.com/waynetd777/songloft/releases/latest/download/";
+  // ---------- the downloads: this computer's is the blue one ----------
+  // The button at the top goes to the downloads at the foot of the page, where each says what it needs
+  // and how to open it the first time.
   const ua = navigator.userAgent;
   const touch = navigator.maxTouchPoints > 1;
-  const get = $("get");
   const mine = /Windows/.test(ua) ? "Windows" : /Macintosh/.test(ua) && !touch ? "Mac" : "";
-  if (mine) {
-    get.href = RELEASE + (mine === "Windows" ? "Songloft_x64-setup.exe" : "Songloft.dmg");
-    get.querySelector("span").textContent = `Download for ${mine}`;
-    // One blue button: this computer's download; the other is a plain one.
-    document.querySelectorAll(".get .btn").forEach((b) => b.classList.toggle("primary", b.textContent.includes(mine)));
-  }
+  // One blue button: this computer's download; the other is a plain one.
+  if (mine) document.querySelectorAll(".get .btn").forEach((b) => b.classList.toggle("primary", b.textContent.includes(mine)));
 
   // ---------- the song ----------
   // It Is Well with My Soul (Spafford and Bliss, 1873 and 1876: public domain), as the app's sample has it.
