@@ -32,7 +32,7 @@ The song screen's brief has nothing unresolved (its last open item, edit-mode ch
 
 1. **Signing**: `signing.local` is read but no identity is set up, so the Mac app is signed ad hoc and not notarised, and the Windows installer isn't code-signed. Each shows a first-run warning the site and the release notes explain.
 3. **A stable signing identity on the Mac**: signed ad hoc, each update is a new app to macOS, which asks again for Music (and the local network). two-edged-sword uses a self-signed identity in `signing.local` and an entitlements file.
-5. **Smaller things from two-edged-sword, not done yet**: the disk image is plain (its `tools/dmg/make_dmg.py` lays the window out); after `make install-app` of an unreleased build, put the version files back, or the next update is hidden.
+5. **Smaller things from two-edged-sword, not done yet**: after `make install-app` of an unreleased build, put the version files back, or the next update is hidden.
 4. **Phones and tablets for other people**: an Android APK signed with a release key, and TestFlight or the App Store for iOS.
 2. **The iOS app, tried through**: it's installed and opens, but pairing, a sync, Back up through the share sheet, Listen and the phone layout haven't been tried on an iPhone or iPad yet.
 

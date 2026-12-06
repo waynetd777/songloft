@@ -1,0 +1,151 @@
+<!doctype html>
+<!--
+  Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+  SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+-->
+<!-- The disk image window's background, 660×400, in the product page's look (site/): Graphite at the
+     top with the mark, the name and a route, lightening to a mid grey behind the icons' names, which
+     Finder writes dark or light with the system's appearance, so both read. make_dmg.py copies the
+     site's fonts next to it and puts the icons on it: the app centred at (165, 230), Applications at
+     (495, 230). Under them, how to get past the first-run warning. -->
+<html lang="en">
+  <meta charset="utf-8" />
+  <style>
+    @font-face {
+      font-family: "Overpass Variable";
+      font-weight: 100 900;
+      src: url(fonts/overpass-latin-wght-normal.woff2) format("woff2-variations");
+    }
+    html,
+    body {
+      margin: 0;
+      width: 660px;
+      height: 400px;
+      overflow: hidden;
+    }
+    body {
+      position: relative;
+      background:
+        radial-gradient(ellipse 50% 30% at 50% 100%, rgba(255, 255, 255, 0.12), transparent),
+        linear-gradient(#121417 150px, #272c34 205px, #59626e 260px, #7d8793 300px, #96a0ab 345px, #aab3bd);
+      color: #10151c;
+      font-family:
+        "Overpass Variable",
+        -apple-system,
+        sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hero {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 158px;
+      text-align: center;
+      color: #f2f2ef;
+    }
+    .name {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .name svg {
+      width: 40px;
+      height: 40px;
+    }
+    .line {
+      margin-top: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #a2a8b0;
+    }
+    .map {
+      display: block;
+      margin: 14px auto 0;
+      overflow: visible;
+    }
+    .map path {
+      fill: none;
+      stroke-width: 14;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .arrow {
+      position: absolute;
+      left: 262px;
+      top: 210px;
+      width: 136px;
+      height: 40px;
+    }
+    .hint {
+      position: absolute;
+      top: 322px;
+      width: 100%;
+      text-align: center;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #1b222c;
+    }
+    .hint b,
+    .first b {
+      font-weight: 800;
+      color: #10151c;
+    }
+    /* macOS blocks an app that isn't notarised the first time: how to open it */
+    .first {
+      position: absolute;
+      top: 350px;
+      left: 40px;
+      right: 40px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: #1b222c;
+    }
+  </style>
+  <body>
+    <div class="hero">
+      <div class="name">
+        <svg viewBox="0 0 28 28">
+          <path d="M4 20h8l6-12h6" stroke="#e8412c" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="12" cy="20" r="4" fill="#f2f2ef" stroke="#121417" stroke-width="2" />
+        </svg>
+        Songloft
+      </div>
+      <div class="line">Chords, words and time, kept together.</div>
+      <svg class="map" viewBox="0 0 1090 130" width="470" height="56">
+        <path d="M40 96H110L141 65" stroke="#1aa3e8" />
+        <path d="M141 65L172 34H242" stroke="#e8412c" />
+        <path d="M242 34H312L343 65" stroke="#e8412c" />
+        <path d="M343 65L374 96H444" stroke="#1aa3e8" />
+        <path d="M444 96H514L545 65" stroke="#1aa3e8" />
+        <path d="M545 65L576 34H646" stroke="#e8412c" />
+        <path d="M646 34H716L747 65" stroke="#e8412c" />
+        <path d="M747 65L778 96H848" stroke="#1aa3e8" />
+        <path d="M848 96H918L949 65" stroke="#1aa3e8" />
+        <path d="M949 65L980 34H1050" stroke="#e8412c" />
+        <g fill="#f2f2ef" stroke="#121417" stroke-width="5">
+          <circle cx="40" cy="96" r="17" />
+          <circle cx="242" cy="34" r="17" />
+          <circle cx="444" cy="96" r="17" />
+          <circle cx="646" cy="34" r="17" />
+          <circle cx="848" cy="96" r="17" />
+          <circle cx="1050" cy="34" r="17" />
+        </g>
+      </svg>
+    </div>
+    <svg class="arrow" viewBox="0 0 136 40" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 20 H126" />
+      <path d="M110 7 L128 20 L110 33" />
+    </svg>
+    <div class="hint">Drag <b>Songloft</b> onto <b>Applications</b> to install it</div>
+    <div class="first">
+      The first time, macOS says it can't check the app: click <b>Done</b>, then in<br />System Settings › Privacy &amp; Security click
+      <b>Open Anyway</b>. It opens normally after that.
+    </div>
+  </body>
+</html>

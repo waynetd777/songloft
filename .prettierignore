@@ -8,3 +8,5 @@ src-tauri/gen
 src-tauri/icons
 _sift/
 plugins/*/permissions
+# Google Search Console reads this file as it was given: not to be reformatted
+site/google*.html

@@ -5,7 +5,6 @@
 # and an iPhone or iPad (make ios-device).
 
 APP := src-tauri/target/release/bundle/macos/Songloft.app
-DMG_DIR := src-tauri/target/release/bundle/dmg
 
 # Signed with the identity named in signing.local (untracked: APPLE_SIGNING_IDENTITY := <name>), else ad hoc.
 -include signing.local
@@ -54,13 +53,10 @@ app:
 	@echo "version $$(python3 tools/bump_version.py)"
 	$(RELEASE_ENV) RUSTFLAGS="$(RELEASE_RUSTFLAGS)" npm run tauri build
 
-## Pack the built app into the release's disk image (src-tauri/target/release/bundle/dmg/Songloft.dmg): the app beside Applications,
+## Pack the built app into the release's disk image (src-tauri/target/release/bundle/dmg/Songloft.dmg), laid out like other Mac installers (tools/dmg/make_dmg.py),
 ## with the signed update package and latest.json the app's updater reads (tools/update_files.py; NOTES="…" is what's new).
 dmg:
-	@rm -rf $(DMG_DIR) && mkdir -p $(DMG_DIR)/pack
-	@ditto "$(APP)" $(DMG_DIR)/pack/Songloft.app && ln -s /Applications $(DMG_DIR)/pack/Applications
-	@hdiutil create -quiet -volname Songloft -srcfolder $(DMG_DIR)/pack -ov -format UDZO $(DMG_DIR)/Songloft.dmg
-	@rm -rf $(DMG_DIR)/pack && echo "made $(DMG_DIR)/Songloft.dmg"
+	@python3 tools/dmg/make_dmg.py
 	@python3 tools/update_files.py --notes "$$NOTES"
 
 ## Publish a release: make release NOTES="What's new" bumps the version, builds the app and the disk image, commits the bump,
