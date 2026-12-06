@@ -39,6 +39,24 @@
         ],
         "createdAt": "2026-12-06T19:52:18.205Z",
         "reason": "Claude: the dark text sits on the light end of a gradient the checker can't read; measured 4.5:1 or better against the darkest ground behind each line"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-06T19:58:05.372Z",
+        "reason": "Claude: no text on the page renders at 1.24; measured in WebKit at 1280 and 390 wide, body text is 1.55 and the song lines 1.3. Only the headings (1.08) and one-line labels are tighter, by design"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-06T19:58:05.486Z",
+        "reason": "Claude: the full-width band insets its children with margins, not padding; measured in WebKit, its text sits 21px or more from the band's edges at 390 wide and 53px at 1280"
       }
     ]
   }
