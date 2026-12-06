@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
 
 // One song: its key and tempo, the route of its arrangement, and the sheet.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { interval, KEYS, parseKey, transposeKey } from "./chords";
 import { tapTempo, useMetronome } from "./metronome";
 import { RouteMap } from "./RouteMap";
 import { Sheet, type Follow } from "./Sheet";
+import { storage } from "./storage";
 import type { Song } from "./song";
 import { momentAt, startOf, timeline } from "./timeline";
 import { appleMusicSearch, askToStartSongs, canStartSongs, onMac, openLink, shortcut } from "./links";
@@ -15,6 +16,12 @@ import { listenedTo, usePlayer } from "./player";
 import { fullScreen, keepAwake } from "./device";
 import { below, EditableText, Menu, overlayOpen } from "./ui";
 import { fileName, saveFile, songAsChordPro, songAsText } from "./share";
+
+/** Which side the song just swiped to comes in from (1 the right, -1 the left). Outside the
+ *  component, which is made anew for each song. */
+let arriving = 0;
+// "done" once a swipe has changed song; until then, how many songs have shown the hint
+const SWIPE_HINT = "songloft.hint.swipe";
 
 type Props = {
   /** Says briefly, at the bottom, what just happened ("Copied"). */
@@ -32,9 +39,9 @@ type Props = {
   onToggleSet: () => void;
   next: { title: string; open: () => void } | null;
   /** The songs either side of this one, in the set in use or else the library's list: a swipe across
-   *  the words opens them. */
-  prev?: () => void;
-  after?: () => void;
+   *  the words opens them, and so do the buttons under the last line. */
+  prev?: { title: string; open: () => void };
+  after?: { title: string; open: () => void };
   /** Called when the song plays to its end, in place of stopping: the set's next song takes over. */
   onEnd?: () => void;
   /** How the song opens: "play" starts it at once (Next while playing); "ready" waits on the stage for
@@ -459,9 +466,31 @@ export function SongScreen({
     return () => sheet.removeEventListener("scroll", scroll);
   }, [phone, editing, stage, song.id]);
 
-  // A finger swiped across the words: left for the next song, right for the one before. Not while
-  // editing (a finger drags chords then) or playing, and only a quick, mostly sideways stroke.
-  const swipe = useRef<{ x: number; y: number; t: number } | null>(null);
+  // A finger dragged across the words takes them with it, and the next song's name (or the one
+  // before's) comes in at their edge: let go far enough across, or after a quick flick, and that song
+  // opens. Not while editing (a finger drags chords then) or playing. The words move at once, which is
+  // what makes it feel quick on a slow phone; they're moved by hand, not by rendering, for the same reason.
+  const swipe = useRef<{ x: number; y: number; t: number; on: boolean | null } | null>(null);
+  const [peek, setPeek] = useState<{ side: 1 | -1; title: string | null; armed: boolean } | null>(null);
+  const peekEl = useRef<HTMLDivElement>(null);
+  const far = () => Math.min(120, window.innerWidth * 0.3);
+  /** Puts the words `shift` to the side, and the name at their edge on the side they've left. */
+  const slide = (shift: number, side: 1 | -1, eased: boolean) => {
+    const sheet = mainRef.current?.querySelector<HTMLElement>(".sheet");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ease = eased && !still ? "transform 0.16s ease-out" : "none";
+    if (sheet) {
+      sheet.style.transition = ease;
+      sheet.style.transform = shift ? `translateX(${shift}px)` : "";
+    }
+    if (peekEl.current) {
+      peekEl.current.style.transition = ease;
+      // it comes in from the edge the words have left, half as fast again as they move, and stops once it's all in
+      const n = Math.abs(shift) * 1.5;
+      peekEl.current.style.transform =
+        side === 1 ? `translateX(calc(100vw - min(100% + 12px, ${n}px)))` : `translateX(calc(min(100% + 12px, ${n}px) - 100%))`;
+    }
+  };
   const onTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
     swipe.current =
@@ -472,19 +501,67 @@ export function SongScreen({
       // a stroke in from either edge is Android's Back gesture, not a song change
       t.clientX > 24 &&
       t.clientX < window.innerWidth - 24
-        ? { x: t.clientX, y: t.clientY, t: e.timeStamp }
+        ? { x: t.clientX, y: t.clientY, t: e.timeStamp, on: null }
         : null;
   };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    const from = swipe.current;
-    swipe.current = null;
-    if (!from) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - from.x;
-    const dy = t.clientY - from.y;
-    if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) / 2 || e.timeStamp - from.t > 700) return;
-    (dx < 0 ? after : prev)?.();
+  const onTouchMove = (e: React.TouchEvent) => {
+    const s = swipe.current;
+    if (!s || s.on === false) return;
+    const dx = e.touches[0].clientX - s.x;
+    const dy = e.touches[0].clientY - s.y;
+    if (s.on === null) {
+      // sideways or up and down: decided once the finger has gone a little way, and kept
+      if (Math.hypot(dx, dy) < 10) return;
+      s.on = Math.abs(dx) > Math.abs(dy) * 1.5;
+      if (!s.on) return;
+    }
+    const to = dx < 0 ? after : prev;
+    const side = dx < 0 ? 1 : -1;
+    const armed = !!to && Math.abs(dx) > far();
+    setPeek((p) => (p && p.side === side && p.armed === armed ? p : { side, title: to?.title ?? null, armed }));
+    // with no song that way the words give a little and no more
+    slide(to ? dx : dx * 0.25, side, false);
   };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const s = swipe.current;
+    swipe.current = null;
+    if (!s?.on) return;
+    const dx = e.changedTouches[0].clientX - s.x;
+    const to = dx < 0 ? after : prev;
+    const side = dx < 0 ? 1 : -1;
+    const quick = e.timeStamp - s.t < 300 && Math.abs(dx) > 50;
+    if (e.type === "touchcancel" || !to || !(Math.abs(dx) > far() || quick)) {
+      slide(0, side, true);
+      setPeek(null);
+      return;
+    }
+    // off to the side, then the song it was dragged towards, which comes in from that side
+    slide(-side * window.innerWidth, side, true);
+    arriving = side;
+    storage.setItem(SWIPE_HINT, "done");
+    window.setTimeout(to.open, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150);
+  };
+  useLayoutEffect(() => {
+    const from = arriving;
+    arriving = 0;
+    if (!from || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    mainRef.current?.querySelector<HTMLElement>(".sheet")?.animate(
+      [
+        { transform: `translateX(${from * 28}%)`, opacity: 0 },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: 180, easing: "ease-out" },
+    );
+  }, []);
+
+  // On a touch screen, the first few songs opened say that a swipe changes song, until one has.
+  const [swipeHint] = useState(() => {
+    const seen = storage.getItem(SWIPE_HINT);
+    return matchMedia("(pointer: coarse)").matches && !!(prev || after) && seen !== "done" && Number(seen ?? 0) < 5;
+  });
+  useEffect(() => {
+    if (swipeHint) storage.setItem(SWIPE_HINT, String(Number(storage.getItem(SWIPE_HINT) ?? 0) + 1));
+  }, [swipeHint]);
 
   // Listen sits with the song's name: it finds a recording of this song, it isn't a way of reading it.
   const listenButtons = (
@@ -523,7 +600,9 @@ export function SongScreen({
       ref={mainRef}
       className={`main${playing ? " playing" : ""}${waiting ? " waiting" : ""}${tucked ? " tucked" : ""}`}
       onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
+      onTouchCancel={onTouchEnd}
     >
       <header className="song-head">
         <div className="title-block">
@@ -715,7 +794,7 @@ export function SongScreen({
                     strokeLinejoin="round"
                   />
                 </svg>
-                Scroll
+                <span className="play-label">Scroll</span>
               </button>
             )}
             {!stage && (
@@ -968,6 +1047,21 @@ export function SongScreen({
           without moving them.
         </p>
       )}
+      {swipeHint && !editing && !stage && <p className="note swipe-hint">Swipe across the words to change song.</p>}
+      <div
+        ref={peekEl}
+        className={`swipe-peek${peek ? " on" : ""}${peek?.armed ? " armed" : ""}${peek?.side === -1 ? " before" : ""}`}
+        aria-hidden="true"
+      >
+        {peek?.title ? (
+          <>
+            <span>{peek.side === 1 ? "Next" : "Before"}</span>
+            <b>{peek.title}</b>
+          </>
+        ) : (
+          peek && <span>{peek.side === 1 ? "The last song" : "The first song"}</span>
+        )}
+      </div>
       {song.order.length ? (
         <Sheet
           song={song}
@@ -982,6 +1076,24 @@ export function SongScreen({
           onNoting={setNoting}
           onChange={(s, label, announce) => onChange(s, label, announce)}
           onCurrent={setCurrent}
+          foot={
+            !editing && !playing && (prev || after) ? (
+              <nav className="song-steps" aria-label="Other songs">
+                {prev && (
+                  <button className="song-step" onClick={prev.open}>
+                    <span>Before</span>
+                    <b>{prev.title}</b>
+                  </button>
+                )}
+                {after && (
+                  <button className="song-step next" onClick={after.open}>
+                    <span>Next</span>
+                    <b>{after.title}</b>
+                  </button>
+                )}
+              </nav>
+            ) : undefined
+          }
         />
       ) : (
         <div className="empty">This song has no sections in its order. Use Add a section to put one back.</div>

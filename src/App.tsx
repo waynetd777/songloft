@@ -238,7 +238,7 @@ export function App() {
   const stepAt = open ? steps.findIndex((s) => s.id === open.id) : -1;
   const stepTo = (d: number) => {
     const s = stepAt >= 0 ? steps[stepAt + d] : undefined;
-    return s ? () => openSong(s.id) : undefined;
+    return s ? { title: s.title, open: () => openSong(s.id) } : undefined;
   };
   const setState = (i: number) => (at < 0 ? "later" : i < at ? "played" : i === at ? "now" : i === at + 1 ? "next" : "later");
   const openSong = (id: string, how?: "play" | "ready") => {

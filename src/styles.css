@@ -112,10 +112,13 @@ body {
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* nothing is ever off to the side of the page: something a little too wide is cut, not scrolled or zoomed to */
+  overflow-x: clip;
   overscroll-behavior: none;
   touch-action: manipulation;
 }
 body {
+  overflow-x: clip;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -1261,6 +1264,108 @@ body.reordering * {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px);
   mask-image: linear-gradient(to bottom, transparent 0, #000 18px);
 }
+/* A finger dragged across the words takes them with it (SongScreen): the page still scrolls up and
+   down by itself, and sideways is ours. */
+@media (pointer: coarse) {
+  .sheet {
+    touch-action: pan-y;
+  }
+}
+/* the song the words are being dragged towards, named at their edge; filled once letting go will open it */
+.swipe-peek {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  top: 46%;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 70vw;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.swipe-peek.on {
+  display: flex;
+}
+.swipe-peek.before {
+  text-align: right;
+}
+.swipe-peek span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.swipe-peek b {
+  font-size: 18px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.swipe-peek.armed {
+  background: var(--press);
+  color: var(--press-ink);
+}
+.swipe-peek.armed span {
+  color: inherit;
+}
+/* said on the first few songs, until a swipe has changed song */
+.swipe-hint {
+  flex: none;
+  margin: 8px 40px 0;
+  font-weight: 700;
+}
+@media (max-width: 900px) {
+  .swipe-hint {
+    margin: 8px 16px 0;
+  }
+}
+/* under the last line: the songs before and after this one */
+.song-steps {
+  display: flex;
+  gap: 12px;
+  padding: 0 0 40px;
+  break-inside: avoid;
+}
+.song-step {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ghost);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.song-step:hover {
+  background: var(--raised);
+}
+.song-step.next {
+  margin-left: auto;
+  text-align: right;
+}
+.song-step span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.song-step b {
+  font-size: 16px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* a little room under the last line; while playing, enough for it to scroll up into the upper part of the
    screen, as every line does. Inside the scroller, because padding on the scroller itself can't shrink and
    would push the window past its height under a tall header */
@@ -1315,6 +1420,12 @@ body.reordering * {
 }
 .line > .word:first-child {
   margin-left: -1.2em;
+}
+/* a word with no chord over it (reading): the chord row's room above it (.chord-row: 1.1em less 0.12em) */
+.word.lyric {
+  display: inline-block;
+  padding-top: 0.98em;
+  white-space: pre;
 }
 .seg {
   display: inline-flex;
@@ -3266,6 +3377,11 @@ textarea.note-words:focus-visible {
     width: 34px;
     height: 34px;
   }
+  @media (max-width: 400px) {
+    .head-controls .stepper button {
+      width: 30px;
+    }
+  }
   .head-controls .btn.play {
     padding: 0 14px 0 12px;
     height: 44px;
@@ -3273,8 +3389,41 @@ textarea.note-words:focus-visible {
   .head-controls .split {
     margin-left: auto;
   }
+  /* Scroll has what's left of the row (128px shows it whole, 106px drawn in, less than that the icon alone): a long
+     key name, Back to, or edit mode's wider list of keys take the room on a narrow phone (360px across),
+     and a row wider than the screen lets the whole page be zoomed. */
+  body:not(.stage) .head-controls .split {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: flex-end;
+    container-type: inline-size;
+  }
   .head-controls .btn.play.options {
     padding: 0 12px 0 9px;
+  }
+  /* short of room it draws in first (less padding, smaller word), and only then loses the word */
+  @container (max-width: 127px) {
+    .head-controls .btn.play {
+      gap: 5px;
+      font-size: 15px;
+    }
+    .head-controls .split.with-options > .btn.play:first-child {
+      padding: 0 8px 0 10px;
+    }
+    .head-controls .btn.play.options {
+      padding: 0 9px 0 6px;
+    }
+  }
+  @container (max-width: 105px) {
+    .head-controls .play-label {
+      display: none;
+    }
+    .head-controls .split.with-options > .btn.play:first-child {
+      padding: 0 10px 0 12px;
+    }
+    .head-controls .btn.play.options {
+      padding: 0 12px 0 9px;
+    }
   }
   /* one row of 36px buttons */
   .sheet-tools {
@@ -3286,6 +3435,7 @@ textarea.note-words:focus-visible {
   }
   /* scrolled down the words, the key, tempo and toolbar are tucked away (SongScreen) */
   .main.tucked .head-controls,
+  .main.tucked .swipe-hint,
   .main.tucked .sheet-tools {
     display: none;
   }

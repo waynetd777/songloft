@@ -51,6 +51,8 @@ type Props = {
   /** The note being written or changed (from edit mode, or More's Add a note). */
   noting: boolean;
   onNoting: (on: boolean) => void;
+  /** Under the last line, when reading: the songs before and after this one. */
+  foot?: React.ReactNode;
 };
 
 export type Follow = "chords" | "lines" | "glide";
@@ -135,7 +137,7 @@ function spotAt(x: number, y: number, size: number): Hit | null {
   return { spot: { section: line.dataset.section!, line: Number(line.dataset.line), at }, el: best };
 }
 
-export function Sheet({ song, current, now, editing, size, oneColumn, onChange, onCurrent, follow, glide, noting, onNoting }: Props) {
+export function Sheet({ song, current, now, editing, size, oneColumn, onChange, onCurrent, follow, glide, noting, onNoting, foot }: Props) {
   const played = transposeKey(song.key, song.transpose);
   const show = (c: string) => transposeChord(c, song.transpose, song.key);
   const toOriginal = (c: string) => transposeChord(c, -song.transpose, played);
@@ -588,59 +590,81 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                         setPop({ x: r.left, y: r.top, spot: hit.spot, id: null, value: "", beats: song.beats });
                       }}
                     >
-                      {words(line, editing).map((word) => (
-                        <span className="word" key={word[0].start}>
-                          {word.map((seg) => (
-                            <span
-                              // a chord past the words stands clear of them, and of the chord before it
-                              className={`seg${seg.chords.length && seg.start >= seg.tail ? " after" : ""}`}
-                              key={seg.start}
-                            >
-                              <span className="chord-row">
-                                {seg.chords.length ? (
-                                  seg.chords.map((c) => (
-                                    <span
-                                      key={c.id}
-                                      data-chord={c.id}
-                                      className={`chord${drag?.id === c.id && (drag.moved || drag.held) ? " lifted" : ""}${pop?.id === c.id ? " picked" : ""}${follow === "chords" && now?.order === i && now.chord === c.id ? " playing" : ""}`}
-                                      tabIndex={editing ? 0 : undefined}
-                                      role={editing ? "button" : undefined}
-                                      aria-label={
-                                        editing
-                                          ? `Chord ${show(c.chord)}: arrow keys move it, Enter changes it, Delete takes it out`
-                                          : undefined
-                                      }
-                                      data-tip={editing ? "Drag to move it; click to change it" : undefined}
-                                      data-beats={c.beats && c.beats !== song.beats ? c.beats : undefined}
-                                      onKeyDown={editing ? (e) => chordKey(e, c, { section: s.id, line: li, at: c.at }) : undefined}
-                                      onPointerDown={(e) => chordDown(e, c, { section: s.id, line: li, at: c.at })}
-                                      onPointerMove={chordMove}
-                                      onPointerUp={(e) => chordUp(e, c, { section: s.id, line: li, at: c.at })}
-                                      onPointerCancel={drop}
-                                      onClick={editing ? (e) => e.stopPropagation() : undefined}
-                                    >
-                                      {show(c.chord)}
-                                    </span>
-                                  ))
-                                ) : (
-                                  <span className="chord" />
-                                )}
+                      {words(line, editing).map((word) =>
+                        // Reading, a word with no chord over it is one element (its room for the chord row is
+                        // padding), not five: most of a song is such words, and a slow phone lays them all out.
+                        !editing && word.length === 1 && !word[0].chords.length && word[0].end <= word[0].tail ? (
+                          <span className="word lyric" key={word[0].start}>
+                            {word[0].text.slice(word[0].start, word[0].end)}
+                          </span>
+                        ) : (
+                          <span className="word" key={word[0].start}>
+                            {word.map((seg) => (
+                              <span
+                                // a chord past the words stands clear of them, and of the chord before it
+                                className={`seg${seg.chords.length && seg.start >= seg.tail ? " after" : ""}`}
+                                key={seg.start}
+                              >
+                                <span className="chord-row">
+                                  {seg.chords.length ? (
+                                    seg.chords.map((c) => (
+                                      <span
+                                        key={c.id}
+                                        data-chord={c.id}
+                                        className={`chord${drag?.id === c.id && (drag.moved || drag.held) ? " lifted" : ""}${pop?.id === c.id ? " picked" : ""}${follow === "chords" && now?.order === i && now.chord === c.id ? " playing" : ""}`}
+                                        tabIndex={editing ? 0 : undefined}
+                                        role={editing ? "button" : undefined}
+                                        aria-label={
+                                          editing
+                                            ? `Chord ${show(c.chord)}: arrow keys move it, Enter changes it, Delete takes it out`
+                                            : undefined
+                                        }
+                                        data-tip={editing ? "Drag to move it; click to change it" : undefined}
+                                        data-beats={c.beats && c.beats !== song.beats ? c.beats : undefined}
+                                        onKeyDown={editing ? (e) => chordKey(e, c, { section: s.id, line: li, at: c.at }) : undefined}
+                                        onPointerDown={(e) => chordDown(e, c, { section: s.id, line: li, at: c.at })}
+                                        onPointerMove={chordMove}
+                                        onPointerUp={(e) => chordUp(e, c, { section: s.id, line: li, at: c.at })}
+                                        onPointerCancel={drop}
+                                        onClick={editing ? (e) => e.stopPropagation() : undefined}
+                                      >
+                                        {show(c.chord)}
+                                      </span>
+                                    ))
+                                  ) : (
+                                    <span className="chord" />
+                                  )}
+                                </span>
+                                <span>
+                                  {/* Reading, the words are plain text: a letter is only its own element where a chord
+                                    can be put on it (edit mode) or where it's a place of its own width (past the
+                                    words, or on a line of chords only). A song opens much faster on a slow phone. */}
+                                  {!editing && seg.tail !== Infinity && seg.text.slice(seg.start, Math.min(seg.end, seg.tail))}
+                                  {[
+                                    ...seg.text.slice(
+                                      editing || seg.tail === Infinity ? seg.start : Math.max(seg.start, Math.min(seg.end, seg.tail)),
+                                      seg.end,
+                                    ),
+                                  ].map((ch, k) => {
+                                    const at =
+                                      (editing || seg.tail === Infinity ? seg.start : Math.max(seg.start, Math.min(seg.end, seg.tail))) + k;
+                                    const isTarget = target && target.section === s.id && target.line === li && target.at === at;
+                                    return (
+                                      <span
+                                        key={k}
+                                        className={`ch${isTarget ? " target" : ""}${at >= seg.tail ? " slot" : ""}`}
+                                        data-at={at}
+                                      >
+                                        {ch}
+                                      </span>
+                                    );
+                                  })}
+                                </span>
                               </span>
-                              <span>
-                                {[...seg.text.slice(seg.start, seg.end)].map((ch, k) => {
-                                  const at = seg.start + k;
-                                  const isTarget = target && target.section === s.id && target.line === li && target.at === at;
-                                  return (
-                                    <span key={k} className={`ch${isTarget ? " target" : ""}${at >= seg.tail ? " slot" : ""}`} data-at={at}>
-                                      {ch}
-                                    </span>
-                                  );
-                                })}
-                              </span>
-                            </span>
-                          ))}
-                        </span>
-                      ))}
+                            ))}
+                          </span>
+                        ),
+                      )}
                       {editing && (
                         // the line's tools stay together: on a narrow screen they wrap to the next row as one
                         <span className="line-tools">
@@ -739,6 +763,7 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
           );
         })}
       </div>
+      {foot}
       {drag &&
         (drag.moved || drag.held) &&
         // on the page, not in the sheet: the sheet's fade at the top would cut them off
