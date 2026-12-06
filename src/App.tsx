@@ -17,7 +17,7 @@ import { makeBackup, readBackup, saveFile } from "./share";
 import type { Song } from "./song";
 import { accepts, barsFor } from "./device";
 import type { Follow } from "./Sheet";
-import { canTidy, onDesktop, shortcut } from "./links";
+import { canTidy, inApp, onDesktop, shortcut } from "./links";
 import { SyncButton, SyncDialog, TabletsDialog } from "./SyncDialog";
 import { UpdateDialog } from "./Update";
 import { WindowControls } from "./WindowControls";
@@ -196,6 +196,13 @@ export function App() {
   useEffect(() => {
     if (openId) storage.setItem("songloft.open", openId);
   }, [openId]);
+
+  // Songloft Help in the Mac's Help menu (lib.rs).
+  useEffect(() => {
+    if (!inApp()) return;
+    const un = import("@tauri-apps/api/event").then(({ listen }) => listen("menu-help", () => setHelp(true)));
+    return () => void un.then((f) => f());
+  }, []);
 
   // ⌘Z and ⇧⌘Z undo and redo (in a text box they're the box's own); / or ⌘K goes to the search;
   // ? opens the guide.

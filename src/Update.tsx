@@ -95,9 +95,12 @@ export function UpdateDialog() {
     };
     timer = window.setTimeout(auto, FIRST);
     ask = () => void look(true);
+    // Check for Updates… in the Mac's app menu (lib.rs).
+    const menu = import("@tauri-apps/api/event").then(({ listen }) => listen("menu-check-updates", () => ask?.()));
     return () => {
       gone = true;
       ask = null;
+      void menu.then((un) => un());
       window.clearTimeout(timer);
     };
   }, []);

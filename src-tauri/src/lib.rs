@@ -358,9 +358,55 @@ end run"#;
         }
     }
 
+    /// The Mac menu bar's own items, added to the default menu: Check for Updates… under About in the
+    /// app menu, and Songloft Help in the Help menu. Windows has no menu bar: both are in the help tray.
+    #[cfg(target_os = "macos")]
+    pub const MENU_UPDATES: &str = "check-updates";
+    #[cfg(target_os = "macos")]
+    pub const MENU_HELP: &str = "help";
+
+    #[cfg(target_os = "macos")]
+    fn add_to_menu(app: &AppHandle) -> tauri::Result<()> {
+        use tauri::menu::{MenuItem, MenuItemKind, HELP_SUBMENU_ID};
+        let Some(menu) = app.menu() else {
+            return Ok(());
+        };
+        if let Some(MenuItemKind::Submenu(app_menu)) = menu.items()?.into_iter().next() {
+            let item =
+                MenuItem::with_id(app, MENU_UPDATES, "Check for Updates…", true, None::<&str>)?;
+            app_menu.insert(&item, 1)?;
+        }
+        if let Some(help) = menu
+            .get(HELP_SUBMENU_ID)
+            .and_then(|i| i.as_submenu().cloned())
+        {
+            help.append(&MenuItem::with_id(
+                app,
+                MENU_HELP,
+                "Songloft Help",
+                true,
+                None::<&str>,
+            )?)?;
+        }
+        Ok(())
+    }
+
+    /// A menu bar item chosen: the window comes forward and the front end does the rest (src/App.tsx
+    /// opens the help, src/Update.tsx checks for updates).
+    #[cfg(target_os = "macos")]
+    pub fn menu_event(app: &AppHandle, id: &str) {
+        use tauri::Emitter;
+        if id == MENU_UPDATES || id == MENU_HELP {
+            show_main(app);
+            let _ = app.emit_to("main", &format!("menu-{id}"), ());
+        }
+    }
+
     pub fn setup(app: &tauri::App) {
         app.manage(Arc::new(sync::Sync::default()));
         sync::start(app.handle());
+        #[cfg(target_os = "macos")]
+        let _ = add_to_menu(app.handle());
         #[cfg(windows)]
         {
             let name = app.package_info().name.clone();
@@ -499,6 +545,10 @@ pub fn run() {
             #[cfg(windows)]
             desktop::window_max_button,
         ])
+        .on_menu_event(|_app, _ev| {
+            #[cfg(target_os = "macos")]
+            desktop::menu_event(_app, _ev.id().as_ref());
+        })
         .setup(|_app| {
             #[cfg(desktop)]
             desktop::setup(_app);
