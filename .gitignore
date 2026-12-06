@@ -19,3 +19,6 @@ src-tauri/gen/android/local.properties
 _sift/.cache/
 _sift/local/
 __pycache__/
+
+# Gas Town's own ignore file
+.gastown-ignore
