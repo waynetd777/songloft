@@ -1359,8 +1359,34 @@ body.reordering * {
   background: color-mix(in srgb, var(--verse) 28%, transparent);
   border-radius: 2px;
 }
+/* where a dragged chord would land: the letter marked, and a rule up through the chord row */
 .ch.target {
-  box-shadow: inset 2px 0 0 var(--text);
+  position: relative;
+  background: color-mix(in srgb, var(--now) 35%, transparent);
+  border-radius: 2px;
+}
+.ch.target::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  bottom: 0;
+  width: 2px;
+  height: 2.1em;
+  border-radius: 1px;
+  background: var(--now);
+}
+/* past the words a line has places for chords: wide enough to press and to drop on, ruled in edit mode
+   like a line of chords only */
+.ch.slot {
+  display: inline-block;
+  width: 0.7em;
+}
+.editing .ch.slot {
+  background: repeating-linear-gradient(to right, var(--hair) 0 5px, transparent 5px 9px) bottom / 100% 1.5px no-repeat;
+}
+/* a chord past the words stands clear of them, and of the chord before it */
+.seg.after {
+  margin-left: 0.5em;
 }
 /* in edit mode a chord is a chip you can pick up */
 .editing .chord:not(:empty) {
@@ -1382,18 +1408,51 @@ body.reordering * {
     margin: 8px 20px 0;
   }
 }
-.ghost-chord {
+/* the chord being dragged: itself, the size it is in the line, moving as far as the pointer has */
+.ghost-chord,
+.loupe-chord {
   position: fixed;
   z-index: 50;
   pointer-events: none;
   font-weight: 800;
-  font-size: 22px;
-  padding: 1px 8px;
-  border-radius: 6px;
+  font-size: calc(var(--lyric-size, 25px) * 0.9);
+  line-height: 1.22;
+  padding: 0 0.15em;
+  border-radius: 5px;
   background: var(--press);
   color: var(--press-ink);
   box-shadow: var(--shadow);
-  transform: translate(-30%, -120%);
+}
+/* under a finger: the line it's over, above the finger, with the chord where it would land */
+.loupe {
+  position: fixed;
+  z-index: 51;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--ground);
+  border: 1.5px solid var(--ghost);
+  box-shadow: var(--shadow);
+}
+.loupe-view {
+  position: absolute;
+  inset: 0;
+}
+.loupe-view .line-tools {
+  visibility: hidden;
+}
+.loupe-chord {
+  position: absolute;
+  left: 50%;
+  bottom: calc(10px + var(--lyric-size, 25px) * 0.98);
+}
+/* past the words it will stand clear of them (.seg.after) */
+.loupe.after .loupe-chord {
+  margin-left: 0.5em;
+}
+.loupe.off .loupe-chord {
+  opacity: 0.4;
+  transform: translateX(-50%);
 }
 .popover {
   position: fixed;
@@ -2842,7 +2901,8 @@ input.sec-name:focus {
   display: inline-block;
   width: 0.7em;
 }
-.sheet.editing .line.bare .seg > :last-child {
+.sheet.editing .line.bare .seg > :last-child,
+.loupe .line.bare .seg > :last-child {
   min-height: 1.1em;
   border-bottom: 1.5px dashed var(--hair);
 }

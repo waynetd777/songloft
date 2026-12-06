@@ -17,6 +17,7 @@ Key, tempo, notes and recordings: everything set at the top of a song.
 
 - Choose a key from **Key**, or press `[` and `]` to go down or up a semitone. Every chord moves.
 - **Back to** returns to the original key. It shows once the key has changed.
+- If the key shown is wrong for the chords, correct it in edit mode: see **Correct the key** in Editing a song.
 
 ## Set the tempo
 

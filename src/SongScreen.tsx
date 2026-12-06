@@ -390,8 +390,14 @@ export function SongScreen({
 
   const minor = parseKey(song.key)?.minor ?? false;
   const played = transposeKey(song.key, song.transpose);
-  const keyChoices = KEYS.map((k) => transposeKey(k + (minor ? "m" : ""), 0));
-  const setKey = (k: string) => onChange({ ...song, transpose: interval(song.key, k) }, "Key changed");
+  // In edit mode Key says what key the chords are in (a tab often has it wrong): no chord moves, so every
+  // major and minor key is offered. Otherwise it plays the song in another key, and the chords move.
+  const naming = editing && !stage;
+  const keyChoices = (naming ? ["", "m"] : [minor ? "m" : ""]).flatMap((m) => KEYS.map((k) => transposeKey(k + m, 0)));
+  const setKey = (k: string) =>
+    naming
+      ? onChange({ ...song, key: transposeKey(k, -song.transpose) }, `Key set to ${k}: the chords are as they were`, true)
+      : onChange({ ...song, transpose: interval(song.key, k) }, "Key changed");
   const setBpm = (bpm: number | null) => onChange({ ...song, bpm: bpm && Math.min(MAX_BPM, Math.max(MIN_BPM, bpm)) }, "Tempo changed");
 
   const tap = () => {
@@ -565,7 +571,11 @@ export function SongScreen({
           </div>
         </div>
         <div className="controls head-controls">
-          <label className="fact" data-tip="Play it in another key: every chord moves with it" data-key="[ ]">
+          <label
+            className="fact"
+            data-tip={naming ? "The key these chords are in: no chord moves" : "Play it in another key: every chord moves with it"}
+            data-key={naming ? undefined : "[ ]"}
+          >
             <span>Key</span>
             <span className="select-wrap">
               <select value={played} onChange={(e) => setKey(e.target.value)} aria-label="Key">
@@ -953,8 +963,9 @@ export function SongScreen({
         <p className="note edit-note">
           Drag a chord to move it, or <span className="fine">click</span>
           <span className="coarse">tap</span> it to change it. <span className="fine">Click</span>
-          <span className="coarse">Tap</span> a letter to add a chord. The icons at the end of a line change its words, copy it, delete it,
-          or (the dots) drag it up or down.
+          <span className="coarse">Tap</span> a letter to add a chord, or past the words for one at the end of the line. The icons at the
+          end of a line change its words, copy it, delete it, or (the dots) drag it up or down. <b>Key</b> sets the key the chords are in,
+          without moving them.
         </p>
       )}
       {song.order.length ? (

@@ -52,6 +52,30 @@ function name(n: number, flats: boolean): string {
   return s.replace("b", "♭").replace("#", "♯");
 }
 
+/** A chord's root in a key. A flat key spells every note with flats. A sharp key (or C) spells with
+ *  sharps, but not the chords borrowed from a tone below the tonic and a minor third above it: B♭ and
+ *  E♭ in C, not A♯ and D♯. In a major key the flat sixth is a flat too (A♭ in C); in a minor one that
+ *  note is the leading tone (G♯ in A minor), so it stays a sharp. */
+function spell(n: number, key: { tonic: number; minor: boolean }): string {
+  if (spellsWithFlats(key)) return name(n, true);
+  const major = key.minor ? (key.tonic + 3) % 12 : key.tonic;
+  const degree = (n - major + 120) % 12;
+  return name(n, degree === 3 || degree === 10 || (degree === 8 && !key.minor));
+}
+
+const LETTERS = "CDEFGAB";
+// how many letters above the root a bass note is, by the semitones between them (a third is two letters on)
+const STEPS = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
+
+/** A bass note, named from its chord rather than the key: E/G♯ (the chord's third), never E/A♭. The
+ *  key's spelling is kept where that would need a double accidental or a name like E♯ or C♭. */
+function bassName(root: string, rootPitch: number, bass: number, fallback: string): string {
+  const letter = LETTERS[(LETTERS.indexOf(root[0]) + STEPS[(bass - rootPitch + 120) % 12]) % 7];
+  const acc = ((bass - LETTER[letter] + 126) % 12) - 6;
+  const named = acc === 0 ? letter : acc === 1 ? letter + "♯" : acc === -1 ? letter + "♭" : "";
+  return !named || ["E♯", "B♯", "C♭", "F♭"].includes(named) ? fallback : named;
+}
+
 /** A key's name, spelled the way the key is usually written ("E♭", "F♯m"). */
 export function keyName(tonic: number, minor = false): string {
   const flats = spellsWithFlats({ tonic, minor });
@@ -64,9 +88,8 @@ export function transposeChord(text: string, semitones: number, key: string): st
   if (!c) return text;
   const k = parseKey(key);
   const target = k ? { tonic: (k.tonic + semitones + 120) % 12, minor: k.minor } : { tonic: 0, minor: false };
-  const flats = spellsWithFlats(target);
-  const root = name(c.root + semitones, flats);
-  const bass = c.bass === null ? "" : "/" + name(c.bass + semitones, flats);
+  const root = spell(c.root + semitones, target);
+  const bass = c.bass === null ? "" : "/" + bassName(root, c.root + semitones, c.bass + semitones, spell(c.bass + semitones, target));
   return root + c.quality + bass;
 }
 

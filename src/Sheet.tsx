@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
 
 // The song's words with their chords, in playing order. With Edit on, drag a chord to another syllable
-// (on any line) and click a letter to add one. Click a chord to change or remove it; with the keyboard,
+// (on any line) and click a letter to add one. Under a finger the chord and its letter can't be seen, so a
+// magnifier above the finger shows the line with the chord where it would land. Past the words a line has
+// wide places for chords, and anywhere beyond them is the next free one. Click a chord to change or remove it; with the keyboard,
 // Tab to a chord, then the arrow keys move it, Enter changes it and Delete takes it out.
 // With Edit on, the words can be changed too: a section's name, and each line's words (the pencil
 // at its end); the chords stay over their syllables. Enter goes on to the next line, or a new one at the end.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { transposeChord, transposeKey } from "./chords";
 import { KIND_INK } from "./RouteMap";
@@ -57,21 +59,24 @@ const GLIDE = { running: true, speed: 1 };
 const TAIL = 6; // spaces after the words, so a chord can go past the last syllable
 const SLOTS = 16; // a line of chords only: at least this many places to put one
 
-type Seg = { start: number; end: number; text: string; chords: Placed[] };
+/** `tail` is the first place past the line's words (none on a line of chords only: its places are all alike). */
+type Seg = { start: number; end: number; text: string; chords: Placed[]; tail: number };
 
 /** A line cut into words, and each word into pieces at its chords. A long line wraps between words,
  *  so a chord always stays over its syllable and a word is never split across lines. */
-function words(line: Line): Seg[][] {
+function words(line: Line, editing: boolean): Seg[][] {
   const chords = [...line.chords].sort((a, b) => a.at - b.at);
-  const room = Math.max(line.text.length, ...chords.map((c) => c.at + 1)) + TAIL;
+  // the empty places after the last chord are only for putting one there, so only edit mode has them
+  const room = Math.max(line.text.length, ...chords.map((c) => c.at + 1)) + (editing ? TAIL : 0);
   const end = line.text.trim() ? room : Math.max(room, SLOTS);
   const text = line.text.padEnd(end, " ");
+  const tail = line.text.trim() ? line.text.trimEnd().length : Infinity;
   const starts = new Set([0]);
   for (let i = 1; i < end; i++) if (text[i] !== " " && text[i - 1] === " ") starts.add(i);
   const cuts = [...new Set([...starts, ...chords.map((c) => c.at)])].sort((a, b) => a - b);
   const out: Seg[][] = [];
   cuts.forEach((start, k) => {
-    const seg = { start, end: cuts[k + 1] ?? end, text, chords: chords.filter((c) => c.at === start) };
+    const seg = { start, end: cuts[k + 1] ?? end, text, chords: chords.filter((c) => c.at === start), tail };
     if (starts.has(start) || !out.length) out.push([seg]);
     else out[out.length - 1].push(seg);
   });
@@ -85,20 +90,49 @@ function longest(song: Song): number {
   return n;
 }
 
-function spotAt(x: number, y: number): Spot | null {
+/** Where a line's words end, and its first free place after them and after its last chord. */
+function ends(line: Line): { tail: number; end: number } {
+  const tail = line.text.trimEnd().length;
+  return { tail, end: Math.max(tail, ...line.chords.map((c) => c.at + 1)) };
+}
+
+type Hit = { spot: Spot; el: HTMLElement };
+
+function letterAt(x: number, y: number): Hit | null {
   for (const el of document.elementsFromPoint(x, y)) {
     const ch = (el as HTMLElement).closest?.("[data-at]") as HTMLElement | null;
-    if (ch) {
-      const line = ch.closest("[data-line]") as HTMLElement;
-      return { section: line.dataset.section!, line: Number(line.dataset.line), at: Number(ch.dataset.at) };
-    }
+    const line = ch?.closest("[data-line]") as HTMLElement | null;
+    if (ch && line) return { spot: { section: line.dataset.section!, line: Number(line.dataset.line), at: Number(ch.dataset.at) }, el: ch };
   }
   return null;
 }
 
-/** The letter under a point on the chord row: looked up just below it, on the words. */
-function spotBelow(x: number, y: number): Spot | null {
-  return spotAt(x, y) ?? spotAt(x, y + 22) ?? spotAt(x, y + 36);
+/** The place for a chord at a point: the letter there, or just below it (the point is often on the
+ *  chord row). Off the letters but on a line, the nearest letter of that row; past the line's last
+ *  place, its first free one after the words. `size` is the words' size. */
+function spotAt(x: number, y: number, size: number): Hit | null {
+  const hit = letterAt(x, y) ?? letterAt(x, y + size * 0.9) ?? letterAt(x, y + size * 1.5);
+  if (hit) return hit;
+  let line: HTMLElement | null = null;
+  for (const el of document.elementsFromPoint(x, y)) if ((line = (el as HTMLElement).closest?.(".line[data-line]") ?? null)) break;
+  if (!line) return null;
+  let best: HTMLElement | null = null;
+  let gap = Infinity;
+  let past = false;
+  for (const ch of line.querySelectorAll<HTMLElement>("[data-at]")) {
+    const r = ch.getBoundingClientRect();
+    if (y < r.top - size * 1.3 || y > r.bottom) continue;
+    const d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+    if (d < gap) [best, gap, past] = [ch, d, x > r.right];
+  }
+  if (!best) return null;
+  const end = Number(line.dataset.end);
+  let at = Number(best.dataset.at);
+  if (past && at >= end) {
+    at = end;
+    best = line.querySelector<HTMLElement>(`[data-at="${at}"]`) ?? best;
+  }
+  return { spot: { section: line.dataset.section!, line: Number(line.dataset.line), at }, el: best };
 }
 
 export function Sheet({ song, current, now, editing, size, oneColumn, onChange, onCurrent, follow, glide, noting, onNoting }: Props) {
@@ -114,8 +148,18 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
     moved: boolean;
     startX: number;
     startY: number;
+    /** where the chord's own corner was when it was picked up: it moves by as much as the pointer has */
+    ox: number;
+    oy: number;
+    from: Spot;
+    /** a finger, which hides what it's on: held a moment it shows the magnifier, before it has moved */
+    touch: boolean;
+    held: boolean;
   } | null>(null);
   const [target, setTarget] = useState<Spot | null>(null);
+  const targetEl = useRef<HTMLElement | null>(null);
+  const hold = useRef(0);
+  const loupe = useRef<HTMLDivElement>(null);
   // A line being dragged by its grip to another place in its section: where it was, where it would
   // go (its place once taken out), how far the finger has moved, and where to draw the drop rule.
   const [lineDrag, setLineDrag] = useState<{
@@ -335,32 +379,96 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
     }
   };
 
-  const chordDown = (e: React.PointerEvent, c: Placed) => {
+  /** Where the chord being dragged would land with the pointer here: under its own left edge, not
+   *  under the pointer, so it goes as far as it was moved wherever it was picked up. */
+  const aim = (d: NonNullable<typeof drag>, x: number, y: number): Hit | null => {
+    const hit = spotAt(d.ox + x - d.startX + 3, y, size);
+    if (!hit) return null;
+    // Past the end of its own line, the line's last chord stays where it is.
+    const line = song.sections.find((s) => s.id === hit.spot.section)?.lines[hit.spot.line];
+    const same = hit.spot.section === d.from.section && hit.spot.line === d.from.line;
+    if (line && same && hit.spot.at === d.from.at + 1 && d.from.at >= ends(line).tail && hit.spot.at === ends(line).end) {
+      const el = hit.el.closest(".line")?.querySelector<HTMLElement>(`[data-at="${d.from.at}"]`);
+      return { spot: d.from, el: el ?? hit.el };
+    }
+    return hit;
+  };
+  const point = (hit: Hit | null) => {
+    targetEl.current = hit?.el ?? null;
+    // the same place keeps the same object, so the magnifier is redrawn only when the place changes
+    const to = hit?.spot ?? null;
+    setTarget((was) => (was && to && was.section === to.section && was.line === to.line && was.at === to.at ? was : to));
+  };
+  const drop = () => {
+    clearTimeout(hold.current);
+    setDrag(null);
+    point(null);
+  };
+  const chordDown = (e: React.PointerEvent, c: Placed, from: Spot) => {
     // only edit mode drags or changes a chord; otherwise it's part of the words, and a finger scrolls from it
     if (e.button !== 0 || !editing) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    setDrag({ id: c.id, label: show(c.chord), x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false });
+    const r = e.currentTarget.getBoundingClientRect();
+    const touch = e.pointerType === "touch";
+    const d = {
+      id: c.id,
+      label: show(c.chord),
+      x: e.clientX,
+      y: e.clientY,
+      startX: e.clientX,
+      startY: e.clientY,
+      ox: r.left,
+      oy: r.top,
+      from,
+      touch,
+      held: false,
+      moved: false,
+    };
+    setDrag(d);
+    clearTimeout(hold.current);
+    if (touch)
+      hold.current = window.setTimeout(() => {
+        setDrag((now) => (now && now.id === d.id && !now.moved ? { ...now, held: true } : now));
+        point(aim(d, d.startX, d.startY));
+      }, 160);
   };
   const chordMove = (e: React.PointerEvent) => {
     if (!drag || !editing) return;
-    const moved = drag.moved || Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4;
+    const moved = drag.moved || Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > (drag.touch ? 8 : 4);
     setDrag({ ...drag, x: e.clientX, y: e.clientY, moved });
-    if (moved) setTarget(spotBelow(e.clientX, e.clientY));
+    if (moved) point(aim(drag, e.clientX, e.clientY));
   };
   const chordUp = (e: React.PointerEvent, c: Placed, spot: Spot) => {
     const d = drag;
-    setDrag(null);
-    setTarget(null);
+    drop();
     if (!d) return;
     if (!d.moved) {
       const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
       setPop({ x: r.left, y: r.top, spot: { ...spot, at: c.at }, id: c.id, value: show(c.chord), beats: c.beats ?? song.beats });
       return;
     }
-    const to = spotBelow(e.clientX, e.clientY);
-    if (to) moveChord(c.id, to);
+    const to = aim(d, e.clientX, e.clientY)?.spot;
+    if (to && (to.section !== spot.section || to.line !== spot.line || to.at !== c.at)) moveChord(c.id, to);
   };
+  useEffect(() => () => clearTimeout(hold.current), []);
+
+  // The magnifier: a copy of the line the chord is over, set so the letter it would land on is in the
+  // middle, where the chord is drawn.
+  const magnified = !!drag?.touch && (drag.moved || drag.held);
+  useLayoutEffect(() => {
+    const view = loupe.current?.querySelector<HTMLElement>(".loupe-view");
+    if (!view) return;
+    const ch = target ? targetEl.current : null;
+    const line = ch?.closest<HTMLElement>(".line");
+    if (!ch || !line) return view.replaceChildren();
+    const copy = line.cloneNode(true) as HTMLElement;
+    const lr = line.getBoundingClientRect();
+    const cr = ch.getBoundingClientRect();
+    copy.style.cssText = `position:absolute;box-sizing:border-box;width:${lr.width}px;left:${view.clientWidth / 2 - (cr.left - lr.left)}px;top:${view.clientHeight - 10 - (cr.bottom - lr.top)}px`;
+    copy.style.setProperty("--ink", getComputedStyle(line).getPropertyValue("--ink"));
+    view.replaceChildren(copy);
+  }, [magnified, target]);
 
   return (
     <div
@@ -469,18 +577,32 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                       data-section={s.id}
                       data-line={li}
                       data-occ={i}
+                      data-end={ends(line).end}
+                      onClick={(e) => {
+                        // a click past the words, or between them: a chord at the nearest place
+                        if (!editing || (e.target as HTMLElement).closest(".chord:not(:empty), .line-tools")) return;
+                        const hit = spotAt(e.clientX, e.clientY, size);
+                        if (!hit) return;
+                        e.stopPropagation();
+                        const r = hit.el.getBoundingClientRect();
+                        setPop({ x: r.left, y: r.top, spot: hit.spot, id: null, value: "", beats: song.beats });
+                      }}
                     >
-                      {words(line).map((word) => (
+                      {words(line, editing).map((word) => (
                         <span className="word" key={word[0].start}>
                           {word.map((seg) => (
-                            <span className="seg" key={seg.start}>
+                            <span
+                              // a chord past the words stands clear of them, and of the chord before it
+                              className={`seg${seg.chords.length && seg.start >= seg.tail ? " after" : ""}`}
+                              key={seg.start}
+                            >
                               <span className="chord-row">
                                 {seg.chords.length ? (
                                   seg.chords.map((c) => (
                                     <span
                                       key={c.id}
                                       data-chord={c.id}
-                                      className={`chord${drag?.id === c.id && drag.moved ? " lifted" : ""}${pop?.id === c.id ? " picked" : ""}${follow === "chords" && now?.order === i && now.chord === c.id ? " playing" : ""}`}
+                                      className={`chord${drag?.id === c.id && (drag.moved || drag.held) ? " lifted" : ""}${pop?.id === c.id ? " picked" : ""}${follow === "chords" && now?.order === i && now.chord === c.id ? " playing" : ""}`}
                                       tabIndex={editing ? 0 : undefined}
                                       role={editing ? "button" : undefined}
                                       aria-label={
@@ -491,10 +613,10 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                                       data-tip={editing ? "Drag to move it; click to change it" : undefined}
                                       data-beats={c.beats && c.beats !== song.beats ? c.beats : undefined}
                                       onKeyDown={editing ? (e) => chordKey(e, c, { section: s.id, line: li, at: c.at }) : undefined}
-                                      onPointerDown={(e) => chordDown(e, c)}
+                                      onPointerDown={(e) => chordDown(e, c, { section: s.id, line: li, at: c.at })}
                                       onPointerMove={chordMove}
                                       onPointerUp={(e) => chordUp(e, c, { section: s.id, line: li, at: c.at })}
-                                      onPointerCancel={() => (setDrag(null), setTarget(null))}
+                                      onPointerCancel={drop}
                                       onClick={editing ? (e) => e.stopPropagation() : undefined}
                                     >
                                       {show(c.chord)}
@@ -509,24 +631,7 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
                                   const at = seg.start + k;
                                   const isTarget = target && target.section === s.id && target.line === li && target.at === at;
                                   return (
-                                    <span
-                                      key={k}
-                                      className={`ch${isTarget ? " target" : ""}`}
-                                      data-at={at}
-                                      onClick={(e) => {
-                                        if (!editing) return;
-                                        e.stopPropagation();
-                                        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                                        setPop({
-                                          x: r.left,
-                                          y: r.top,
-                                          spot: { section: s.id, line: li, at },
-                                          id: null,
-                                          value: "",
-                                          beats: song.beats,
-                                        });
-                                      }}
-                                    >
+                                    <span key={k} className={`ch${isTarget ? " target" : ""}${at >= seg.tail ? " slot" : ""}`} data-at={at}>
                                       {ch}
                                     </span>
                                   );
@@ -634,11 +739,39 @@ export function Sheet({ song, current, now, editing, size, oneColumn, onChange, 
           );
         })}
       </div>
-      {drag?.moved && (
-        <div className="ghost-chord" style={{ left: drag.x, top: drag.y }}>
-          {drag.label}
-        </div>
-      )}
+      {drag &&
+        (drag.moved || drag.held) &&
+        // on the page, not in the sheet: the sheet's fade at the top would cut them off
+        createPortal(
+          <div className="chord-drag editing" style={{ ["--lyric-size" as string]: `${lyricSize}px` }} aria-hidden="true">
+            {drag.moved && (
+              <div className="ghost-chord" style={{ left: drag.ox + drag.x - drag.startX, top: drag.oy + drag.y - drag.startY - 6 }}>
+                {drag.label}
+              </div>
+            )}
+            {magnified &&
+              (() => {
+                const w = Math.min(340, innerWidth - 16);
+                const h = lyricSize * 2.5 + 20;
+                return (
+                  <div
+                    ref={loupe}
+                    className={`loupe${target ? "" : " off"}${target && targetEl.current?.classList.contains("slot") ? " after" : ""}`}
+                    style={{
+                      width: w,
+                      height: h,
+                      left: Math.max(8, Math.min(innerWidth - w - 8, drag.x - w / 2)),
+                      top: Math.max(8, drag.y - h - 44),
+                    }}
+                  >
+                    <div className="loupe-view" />
+                    <span className="loupe-chord">{drag.label}</span>
+                  </div>
+                );
+              })()}
+          </div>,
+          document.body,
+        )}
       {secMenu &&
         (() => {
           const sec = byId.get(secMenu.id);

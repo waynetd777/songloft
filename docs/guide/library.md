@@ -69,7 +69,7 @@ Once paired, the line under **Add a song** says how the last sync went (red if i
 - A sync never deletes more than 10 songs or sets at once: they're kept and sent back.
 - The computer saves its daily backup before a sync changes anything (see Back up and restore your library).
 - A sync that changes something clears Undo on that device.
-- **Forget** in the computer's **Tablets** list unpairs a tablet. **Stop syncing** on the tablet does the same from its side.
+- **Forget** in the computer's **Tablets** list unpairs a tablet. **Unpair** on the tablet does the same from its side, after asking. The songs on it stay.
 
 ## Delete a song
 

@@ -28,7 +28,7 @@ The plan, from `docs/prototype.md`: get the song screen right in the browser pro
 
 ## Next, in order
 
-The song screen's brief has nothing unresolved (its last open item, edit-mode chord dragging, was settled in the build).
+The song screen's brief has nothing unresolved (its last open item, edit-mode chord dragging, was settled in the build). Chord dragging was reworked on 2026-12-06 for fingers (a magnifier above the finger, the chord moving by as much as the finger has, wide places past a line's words), and in edit mode Key now names the key the chords are in without moving them: both are waiting to be tried on the tablet and phone.
 
 1. **Signing**: `signing.local` is read but no identity is set up, so the Mac app is signed ad hoc and not notarised, and the Windows installer isn't code-signed. Each shows a first-run warning the site and the release notes explain.
 3. **A stable signing identity on the Mac**: signed ad hoc, each update is a new app to macOS, which asks again for Music (and the local network). two-edged-sword uses a self-signed identity in `signing.local` and an entitlements file.

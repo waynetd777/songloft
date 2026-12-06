@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { Dialog } from "./ui";
+import { Dialog, useConfirm } from "./ui";
 import { ago, deviceLine, failing, type Device } from "./syncStatus";
 import { MACHINE, onDesktop, onTablet } from "./links";
 import { DEFAULT_PORT, discover, pair, syncLine, syncNow, unpair, useSync, type Found } from "./syncClient";
@@ -119,6 +119,7 @@ export function TabletsDialog({ onClose }: { onClose: () => void }) {
 /** A tablet's Sync with your computer dialog. */
 export function SyncDialog({ onClose }: { onClose: () => void }) {
   const s = useSync();
+  const confirm = useConfirm();
   const [step, setStep] = useState<"idle" | "looking" | "pick" | "code">("idle");
   const [found, setFound] = useState<Found[]>([]);
   const [chosen, setChosen] = useState<Found | null>(null);
@@ -182,8 +183,19 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
                   Sync now
                 </button>
               )}
-              <button className="btn ghost" onClick={unpair}>
-                Stop syncing
+              <button
+                className="btn ghost"
+                onClick={async () => {
+                  const yes = await confirm({
+                    title: `Unpair from ${s.paired?.name ?? "your computer"}?`,
+                    body: <p>Syncing stops. The songs and sets here stay. To sync again, pair again with a new code.</p>,
+                    ok: "Unpair",
+                    danger: true,
+                  });
+                  if (yes) unpair();
+                }}
+              >
+                Unpair
               </button>
             </div>
           </>
