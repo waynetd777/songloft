@@ -30,6 +30,15 @@
         ],
         "createdAt": "2026-12-05T23:23:23.000Z",
         "reason": "agent: Porcelain, the light theme DESIGN.md documents (porcelain-ground #f4f1ea)"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tools/dmg/background.html"
+        ],
+        "createdAt": "2026-12-06T19:52:18.205Z",
+        "reason": "Claude: the dark text sits on the light end of a gradient the checker can't read; measured 4.5:1 or better against the darkest ground behind each line"
       }
     ]
   }
