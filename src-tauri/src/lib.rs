@@ -387,8 +387,39 @@ end run"#;
                 true,
                 None::<&str>,
             )?)?;
+            help_shortcut();
         }
         Ok(())
+    }
+
+    /// ⌘? on Songloft Help. The menu's accelerators can't spell it (they'd give ⇧⌘/), so it's set on
+    /// the AppKit item itself. Main thread, as setup is.
+    #[cfg(target_os = "macos")]
+    fn help_shortcut() {
+        use objc2::runtime::{AnyClass, AnyObject};
+        use objc2_foundation::NSString;
+        let Some(cls) = AnyClass::get(c"NSApplication") else {
+            return;
+        };
+        unsafe {
+            let nsapp: *mut AnyObject = objc2::msg_send![cls, sharedApplication];
+            if nsapp.is_null() {
+                return;
+            }
+            let menu: *mut AnyObject = objc2::msg_send![nsapp, helpMenu];
+            if menu.is_null() {
+                return;
+            }
+            let title = NSString::from_str("Songloft Help");
+            let item: *mut AnyObject = objc2::msg_send![menu, itemWithTitle: &*title];
+            if item.is_null() {
+                return;
+            }
+            let key = NSString::from_str("?");
+            let _: () = objc2::msg_send![item, setKeyEquivalent: &*key];
+            // NSEventModifierFlagCommand
+            let _: () = objc2::msg_send![item, setKeyEquivalentModifierMask: 1usize << 20];
+        }
     }
 
     /// A menu bar item chosen: the window comes forward and the front end does the rest (src/App.tsx

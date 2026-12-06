@@ -14,7 +14,7 @@
 
 - Rest the pointer on a control to see what it does, and its shortcut.
 - Press **?** at the top right (or the ? key) to open this help beside the song. Press it again, or Esc, to close it.
-- On a Mac, **Songloft Help** in the Help menu opens it too.
+- On a Mac, **Songloft Help** in the Help menu (`⌘?`) opens it too.
 - Click a heading to open it, or type in **Search the help**. Enter goes to the next match, Shift-Enter the one before.
 - The button left of **?** switches between dark and light themes.
 

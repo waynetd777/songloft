@@ -59,6 +59,11 @@ tiny_http = "0.12"
 mdns-sd = "0.13"
 
 # The PC kept awake while a song plays (lib.rs's keep_awake), and one copy per session (single_instance_win.rs).
+# ⌘? on the Help menu's item, which the menu's accelerators can't spell (lib.rs).
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString"] }
+
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = [
   "Win32_Foundation",
