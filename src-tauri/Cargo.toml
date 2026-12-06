@@ -3,7 +3,7 @@
 
 [package]
 name = "songloft"
-version = "1.0.1"
+version = "1.0.2"
 description = "Songloft: chords, words and time, kept together"
 authors = ["Wayne Davies"]
 edition = "2021"
