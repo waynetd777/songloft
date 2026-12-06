@@ -8,7 +8,8 @@
 // says so when there's nothing newer. Tablets and phones are updated by installing a new build.
 
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { render } from "./Help";
 import { onDesktop } from "./links";
 import { settled, storage } from "./storage";
 import { Dialog, overlayOpen } from "./ui";
@@ -32,6 +33,29 @@ let ask: (() => void) | null = null;
 export const checkForUpdates = () => ask?.();
 
 const mb = (n: number) => `${(n / 1_048_576).toFixed(1)} MB`;
+
+/** A release's notes, written like the guide: paragraphs, - lists, **bold**, and a heading as a line
+ *  that's all bold or starts with #. */
+function notes(text: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  let lines: string[] = [];
+  const flush = () => {
+    if (lines.length) out.push(<div key={out.length}>{render(lines)}</div>);
+    lines = [];
+  };
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    const head = /^#+\s+(.+)$/.exec(line) ?? /^\*\*([^*]+)\*\*:?$/.exec(line);
+    if (!head) {
+      lines.push(line.replace(/^[*•]\s+/, "- "));
+      continue;
+    }
+    flush();
+    out.push(<h3 key={out.length}>{head[1]}</h3>);
+  }
+  flush();
+  return out;
+}
 
 export function UpdateDialog() {
   const [shown, setShown] = useState<Shown | null>(null);
@@ -172,7 +196,7 @@ export function UpdateDialog() {
           You have {update.currentVersion}
           {released}.
         </p>
-        {update.body?.trim() && <div className="update-notes">{update.body.trim()}</div>}
+        {update.body?.trim() && <div className="update-notes">{notes(update.body.trim())}</div>}
         {progress && (
           <div className="update-progress">
             <div

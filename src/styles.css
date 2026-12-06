@@ -176,6 +176,7 @@ textarea {
   white-space: nowrap;
 }
 .help-text kbd,
+.update-notes kbd,
 .menu kbd {
   font: inherit;
   font-size: 0.85em;
@@ -1635,6 +1636,10 @@ body.reordering * {
   padding-top: 10px;
   padding-bottom: 4px;
 }
+/* with no buttons under it (Checking for updates…), the words keep their distance from the edge */
+.dialog.confirm .dialog-body:last-child {
+  padding-bottom: 22px;
+}
 .dialog.confirm .dialog-foot {
   border-top: 0;
 }
@@ -2355,8 +2360,35 @@ mark.hit.now {
   padding: 12px 14px;
   border-radius: 10px;
   background: var(--raised);
-  white-space: pre-wrap;
-  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+.update-notes > div {
+  display: contents;
+}
+.update-notes p,
+.update-notes li {
+  margin: 0;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.update-notes ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.update-notes li + li {
+  margin-top: 4px;
+}
+.update-notes h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.update-notes h3:not(:first-child) {
+  margin-top: 8px;
 }
 .update-skip {
   margin-right: auto;

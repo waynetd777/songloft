@@ -85,8 +85,8 @@ function inline(text: string, q: string): ReactNode[] {
   });
 }
 
-/** A section's text: paragraphs and - lists. That's all the guide uses. */
-function render(lines: string[], q: string): ReactNode[] {
+/** A section's text: paragraphs and - lists. That's all the guide uses (and a release's notes: Update.tsx). */
+export function render(lines: string[], q = ""): ReactNode[] {
   const out: ReactNode[] = [];
   let list: string[] = [];
   const flush = () => {
