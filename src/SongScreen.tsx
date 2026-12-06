@@ -435,7 +435,9 @@ export function SongScreen({
       last = sheet.scrollTop;
     };
     const scroll = () => {
-      const y = sheet.scrollTop;
+      // An iPhone's bounce at the bottom reads as a scroll past the end and back up: held to the
+      // end, it's no movement at all, so the controls stay tucked.
+      const y = Math.min(sheet.scrollTop, sheet.scrollHeight - sheet.clientHeight);
       const d = y - last;
       last = y;
       if (!on) {
