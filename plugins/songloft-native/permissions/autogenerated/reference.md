@@ -6,6 +6,8 @@ Everything the app uses
 
 - `allow-discover`
 - `allow-keep-awake`
+- `allow-play-song`
+- `allow-music`
 
 ## Permission Table
 
@@ -64,6 +66,58 @@ Enables the keep_awake command without any pre-configured scope.
 <td>
 
 Denies the keep_awake command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`songloft-native:allow-music`
+
+</td>
+<td>
+
+Enables the music command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`songloft-native:deny-music`
+
+</td>
+<td>
+
+Denies the music command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`songloft-native:allow-play-song`
+
+</td>
+<td>
+
+Enables the play_song command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`songloft-native:deny-play-song`
+
+</td>
+<td>
+
+Denies the play_song command without any pre-configured scope.
 
 </td>
 </tr>

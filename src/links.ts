@@ -80,7 +80,9 @@ declare global {
 /** Find a song in Apple Music, by the artist named. Its apps drop a search link's term, so the song is
  *  looked up first (web.rs's apple_music_song). On the Mac it's played in Music, from the library if it's
  *  there (lib.rs's music_play); on Android Apple Music is started on it, given notification access
- *  (MainActivity's playIn), or else its page opens there. Not found: Android's Apple Music is asked for the title (it opens its best match), the Mac searches. */
+ *  (MainActivity's playIn), or else its page opens there; on an iPhone or iPad it plays in Music, from the
+ *  library or by its Apple Music id (the plugin's playSong), or else its page opens. Not found: Android's
+ *  Apple Music is asked for the title (it opens its best match), the others search. */
 export async function appleMusicSearch(title: string, artist: string) {
   const android = window.SongloftAndroid;
   // The store is the region's: en-ZA's is za.
@@ -91,6 +93,12 @@ export async function appleMusicSearch(title: string, artist: string) {
     if (found && android.playIn?.("com.apple.android.music", found.url)) return;
     if (found && android.openIn?.("com.apple.android.music", found.url)) return;
     if (android.mediaSearch("com.apple.android.music", title)) return;
+  } else if (onIOS()) {
+    const found = await lookUp();
+    const storeId = found ? /\/(\d+)(?:[?#]|$)/.exec(found.url)?.[1] : undefined;
+    const r = await invoke<{ how: string }>("plugin:songloft-native|play_song", { title, artist, storeId }).catch(() => null);
+    if (r && r.how !== "none") return;
+    if (found) return openLink(found.url);
   } else if (onMac()) {
     const play = (url = "", name = "") => invoke<string>("music_play", { title, artist, url, name }).catch(() => "none");
     if ((await play()) !== "none") return;

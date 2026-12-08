@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
 
 // Songloft's native side on an iPhone or iPad: finding the Mac over Bonjour for sync (as
-// two-edged-sword's tes-native does), and keeping the screen on.
+// two-edged-sword's tes-native does), keeping the screen on, and playing a song's recording in Music.
 
+import MediaPlayer
 import Network
 import SwiftRs
 import Tauri
@@ -12,6 +13,39 @@ import WebKit
 
 class AwakeArgs: Decodable {
   let on: Bool
+}
+
+class PlaySongArgs: Decodable {
+  let title: String
+  let artist: String
+  /// The song's Apple Music id, looked up by the page (web.rs's apple_music_song); none if not found.
+  let storeId: String?
+}
+
+class MusicArgs: Decodable {
+  /// "state", "pause" or "toggle".
+  let action: String
+}
+
+/// Letters and digits only, lower case: "Amazing Grace (My Chains Are Gone)" and "amazing grace" compare.
+private func norm(_ s: String) -> String {
+  String(s.lowercased().unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) })
+}
+
+/// The song in the device's own library: its title, by the artist named (any artist when none is).
+private func inLibrary(_ title: String, _ artist: String) -> MPMediaItem? {
+  let want = norm(title)
+  let by = norm(artist)
+  if want.isEmpty { return nil }
+  let q = MPMediaQuery.songs()
+  q.addFilterPredicate(MPMediaPropertyPredicate(value: title, forProperty: MPMediaItemPropertyTitle, comparisonType: .contains))
+  let items = (q.items ?? []).filter { item in
+    let t = norm(item.title ?? "")
+    let a = norm(item.artist ?? "")
+    return (t.hasPrefix(want) || want.hasPrefix(t)) && !t.isEmpty && (by.isEmpty || a.contains(by) || (!a.isEmpty && by.contains(a)))
+  }
+  // The exact title first, and one that plays here rather than in the cloud.
+  return items.first { norm($0.title ?? "") == want && !$0.isCloudItem } ?? items.first { norm($0.title ?? "") == want } ?? items.first
 }
 
 struct FoundMac: Encodable {
@@ -103,6 +137,56 @@ class SongloftNativePlugin: Plugin {
         invoke.resolve(["list": found])
         DispatchQueue.main.async { self.finders[key] = nil }
       }
+    }
+  }
+
+  /// Plays the song in Music, Songloft staying on screen: from the library if it's there, otherwise from
+  /// Apple Music by its id (which needs a subscription). Asks for access to Music the first time.
+  /// Answers how it played: "library", "store", or "none" (no access, not found, or no subscription).
+  @objc public func playSong(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(PlaySongArgs.self)
+    let go: (MPMediaLibraryAuthorizationStatus) -> Void = { st in
+      DispatchQueue.main.async {
+        guard st == .authorized else { return invoke.resolve(["how": "none"]) }
+        let player = MPMusicPlayerController.systemMusicPlayer
+        if let item = inLibrary(args.title, args.artist) {
+          player.setQueue(with: MPMediaItemCollection(items: [item]))
+          player.play()
+          return invoke.resolve(["how": "library"])
+        }
+        guard let id = args.storeId, !id.isEmpty else { return invoke.resolve(["how": "none"]) }
+        player.setQueue(with: [id])
+        player.prepareToPlay { err in
+          DispatchQueue.main.async {
+            if let err = err {
+              NSLog("songloft-native: Apple Music couldn't play %@: %@", id, "\(err)")
+              return invoke.resolve(["how": "none"])
+            }
+            player.play()
+            invoke.resolve(["how": "store"])
+          }
+        }
+      }
+    }
+    let st = MPMediaLibrary.authorizationStatus()
+    if st == .notDetermined { MPMediaLibrary.requestAuthorization(go) } else { go(st) }
+  }
+
+  /// The play/pause button (player.ts): whether Music is playing, paused or neither, and its press.
+  @objc public func music(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(MusicArgs.self)
+    DispatchQueue.main.async {
+      guard MPMediaLibrary.authorizationStatus() == .authorized else { return invoke.resolve(["state": "off"]) }
+      let player = MPMusicPlayerController.systemMusicPlayer
+      if args.action == "pause" { player.pause() }
+      if args.action == "toggle" { player.playbackState == .playing ? player.pause() : player.play() }
+      let state: String
+      switch player.playbackState {
+      case .playing, .seekingForward, .seekingBackward: state = "playing"
+      case .paused, .interrupted: state = "paused"
+      default: state = "off"
+      }
+      invoke.resolve(["state": state])
     }
   }
 

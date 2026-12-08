@@ -529,6 +529,11 @@ pub fn run() {
         builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
         builder = builder.plugin(tauri_plugin_process::init());
     }
+    // The Mac's menu bar (desktop.rs); phones and tablets have no menus, nor this method.
+    #[cfg(target_os = "macos")]
+    {
+        builder = builder.on_menu_event(|app, ev| desktop::menu_event(app, ev.id().as_ref()));
+    }
     builder
         // Links out (Listen's Apple Music and YouTube) open in their own app or the browser, never in the
         // app's web view: on Android a link there replaced Songloft with no way back.
@@ -576,10 +581,6 @@ pub fn run() {
             #[cfg(windows)]
             desktop::window_max_button,
         ])
-        .on_menu_event(|_app, _ev| {
-            #[cfg(target_os = "macos")]
-            desktop::menu_event(_app, _ev.id().as_ref());
-        })
         .setup(|_app| {
             #[cfg(desktop)]
             desktop::setup(_app);

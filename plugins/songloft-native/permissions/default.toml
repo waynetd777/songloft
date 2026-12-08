@@ -3,4 +3,4 @@
 
 [default]
 description = "Everything the app uses"
-permissions = ["allow-discover", "allow-keep-awake"]
+permissions = ["allow-discover", "allow-keep-awake", "allow-play-song", "allow-music"]

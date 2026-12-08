@@ -21,6 +21,9 @@
 	<array>
 		<string>_songloft._tcp</string>
 	</array>
+	<!-- Listen (links.ts appleMusicSearch): the song is played in Music, from the library or Apple Music. -->
+	<key>NSAppleMusicUsageDescription</key>
+	<string>To play the song you're looking at in Music when you press Listen.</string>
 	<!-- The Mac's sync server is plain HTTP on the home network; what it carries is encrypted by the app. -->
 	<key>NSAppTransportSecurity</key>
 	<dict>

@@ -49,7 +49,8 @@ A note is for playing the song: who starts, a capo, a cue, the ending. It shows 
 - On Windows, Apple Music opens in your browser, searching for the song.
 - On an Android tablet, Apple Music plays the song by its artist. If Apple Music is already open, the song starts and Songloft stays on screen.
 - The first time, choose **Start songs in Apple Music…** in the Listen menu and turn on Songloft in the list Android shows (notification access). Songloft uses it only to start the song; it doesn't read your notifications. Without it, Apple Music opens the song and you tap play.
-- While the recording plays or is paused, a play/pause button sits next to **Listen**. On the Mac it controls Music; on Android, whichever app is playing.
+- On an iPhone or iPad, the song plays in Music and Songloft stays on screen: from your library if it's there, otherwise from Apple Music (that needs a subscription). The first time, allow Songloft to use Apple Music. If it can't be played, its page opens in Apple Music.
+- While the recording plays or is paused, a play/pause button sits next to **Listen**. On the Mac, iPhone and iPad it controls Music; on Android, whichever app is playing.
 - Open another song and the recording pauses. Press play to hear the new song's recording, found the way **Listen** last found one.
 
 [← All docs](../README.md)
