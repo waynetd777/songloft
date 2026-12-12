@@ -16,7 +16,7 @@ Find, share, back up, sync and delete songs.
 ## Find a song in your library
 
 - Type in **Search your songs** at the top of the list. × or Esc clears it (in every search box).
-- On a tablet or phone, swipe across the words to change song: left for the next, right for the one before. In a set it follows the set. It doesn't while playing or editing.
+- On a tablet or phone, swipe across the words to change song: left for the next, right for the one before. In a set it follows the set. It doesn't while playing or editing. From full screen, the other song opens full screen too.
 - The words move with your finger and the other song's name shows at the edge. Let go once the name turns blue, or flick, and that song opens.
 - **Before** and **Next** under a song's last line open the same two songs, on a computer too.
 - The first few songs you open on a tablet or phone say that a swipe changes song, until you've done it once.

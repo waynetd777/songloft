@@ -42,6 +42,7 @@ The **▾** beside **Scroll** sets how it scrolls:
 - Press **Full screen** under the route, beside the word size (or `F`), for just the words and chords, without the beat.
 - The up and down arrow keys go from section to section, or tap a stop on the route.
 - **Scroll** (or `Space`) scrolls from there; stopping comes back to reading.
+- Swipe across the words, or press **Before** or **Next** under the last line, and the other song opens full screen too.
 - **×**, `F` or `Esc` goes back.
 
 ## On a phone or tablet

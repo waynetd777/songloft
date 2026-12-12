@@ -42,14 +42,15 @@ type Props = {
   onToggleSet: () => void;
   next: { title: string; open: () => void } | null;
   /** The songs either side of this one, in the set in use or else the library's list: a swipe across
-   *  the words opens them, and so do the buttons under the last line. */
-  prev?: { title: string; open: () => void };
-  after?: { title: string; open: () => void };
+   *  the words opens them, and so do the buttons under the last line. "read" opens it full screen. */
+  prev?: { title: string; open: (how?: "read") => void };
+  after?: { title: string; open: (how?: "read") => void };
   /** Called when the song plays to its end, in place of stopping: the set's next song takes over. */
   onEnd?: () => void;
   /** How the song opens: "play" starts it at once (Next while playing); "ready" waits on the stage for
-   *  Play (the set's next song, after the one before has ended). */
-  arrive?: "play" | "ready";
+   *  Play (the set's next song, after the one before has ended); "read" opens it full screen to read (the
+   *  song before or after one that was full screen). */
+  arrive?: "play" | "ready" | "read";
   /** The beat's click and the two bars counted in before the song: settings that carry from song to song. */
   click: boolean;
   onClick: (on: boolean) => void;
@@ -116,7 +117,7 @@ export function SongScreen({
   // On the stage, full screen, waiting for Scroll: the set's next song.
   const [waiting, setWaiting] = useState(arrive === "ready" || (arrive === "play" && !song.bpm));
   // On the stage, full screen, just to read: the words and chords, with Play to hand.
-  const [reading, setReading] = useState(false);
+  const [reading, setReading] = useState(arrive === "read");
   const readingRef = useRef(reading);
   readingRef.current = reading;
   // A song with no words yet (just started) opens ready to type them.
@@ -475,6 +476,9 @@ export function SongScreen({
   // opens. Not while editing (a finger drags chords then) or playing. The words move at once, which is
   // what makes it feel quick on a slow phone; they're moved by hand, not by rendering, for the same reason.
   const swipe = useRef<{ x: number; y: number; t: number; on: boolean | null } | null>(null);
+  // The song before or after, by a swipe or the buttons under the last line: from full screen it opens
+  // full screen too (the window stays as it is), so a set can be read through without leaving it.
+  const step = (to: { open: (how?: "read") => void }) => to.open(stage ? "read" : undefined);
   const [peek, setPeek] = useState<{ side: 1 | -1; title: string | null; armed: boolean } | null>(null);
   const peekEl = useRef<HTMLDivElement>(null);
   const far = () => Math.min(120, window.innerWidth * 0.3);
@@ -542,7 +546,7 @@ export function SongScreen({
     slide(-side * window.innerWidth, side, true);
     arriving = side;
     storage.setItem(SWIPE_HINT, "done");
-    window.setTimeout(to.open, stillMotion() ? 0 : 150);
+    window.setTimeout(() => step(to), stillMotion() ? 0 : 150);
   };
   useLayoutEffect(() => {
     const from = arriving;
@@ -1117,13 +1121,13 @@ export function SongScreen({
             !editing && !playing && (prev || after) ? (
               <nav className="song-steps" aria-label="Other songs">
                 {prev && (
-                  <button className="song-step" onClick={prev.open}>
+                  <button className="song-step" onClick={() => step(prev)}>
                     <span>Before</span>
                     <b>{prev.title}</b>
                   </button>
                 )}
                 {after && (
-                  <button className="song-step next" onClick={after.open}>
+                  <button className="song-step next" onClick={() => step(after)}>
                     <span>Next</span>
                     <b>{after.title}</b>
                   </button>

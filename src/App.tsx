@@ -142,8 +142,9 @@ export function App() {
   };
   const noTempo = songs.filter((s) => !s.bpm);
   const [view, setView] = useState<"song" | "sets">("song");
-  // How the song being opened arrives: started at once, or waiting on the stage (the set's next song).
-  const [arrive, setArrive] = useState<{ id: string; how: "play" | "ready" } | null>(null);
+  // How the song being opened arrives: started at once, waiting on the stage (the set's next song), or
+  // full screen to read (stepped to from a song that was full screen).
+  const [arrive, setArrive] = useState<{ id: string; how: "play" | "ready" | "read" } | null>(null);
   // Used once, as the song opens: the same song opened again later (after an Undo, say) just opens.
   useEffect(() => {
     if (arrive) setArrive(null);
@@ -251,10 +252,11 @@ export function App() {
   const stepAt = open ? steps.findIndex((s) => s.id === open.id) : -1;
   const stepTo = (d: number) => {
     const s = stepAt >= 0 ? steps[stepAt + d] : undefined;
-    return s ? { title: s.title, open: () => openSong(s.id) } : undefined;
+    // Stepped to from full screen, the song opens full screen too.
+    return s ? { title: s.title, open: (how?: "read") => openSong(s.id, how) } : undefined;
   };
   const setState = (i: number) => (at < 0 ? "later" : i < at ? "played" : i === at ? "now" : i === at + 1 ? "next" : "later");
-  const openSong = (id: string, how?: "play" | "ready") => {
+  const openSong = (id: string, how?: "play" | "ready" | "read") => {
     setArrive(how ? { id, how } : null);
     setOpenId(id);
     setView("song");
