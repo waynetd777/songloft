@@ -17,7 +17,8 @@ import { makeBackup, readBackup, saveFile } from "./share";
 import type { Song } from "./song";
 import { accepts, barsFor } from "./device";
 import type { Follow } from "./Sheet";
-import { canTidy, inApp, onDesktop, shortcut } from "./links";
+import { shortcut } from "./links";
+import { inApp, isPhone, onDesktop, useTouch } from "./platform";
 import { SyncButton, SyncDialog, TabletsDialog } from "./SyncDialog";
 import { UpdateDialog } from "./Update";
 import { WindowControls } from "./WindowControls";
@@ -66,12 +67,17 @@ export function App() {
     chooseSet,
     undo,
     redo,
+    canUndo,
+    canRedo,
     notice,
     clearNotice,
   } = useLibrary();
   const set = useMemo(() => current?.songs ?? [], [current]);
   const tempos = useTempoFinder(setTempos);
   const confirm = useConfirm();
+  const touch = useTouch();
+  // Undo and Redo as buttons (the song's toolbar in edit mode) and in the Library menu: a finger has no ⌘Z.
+  const history = { undo: () => void undo(), redo: () => void redo(), canUndo, canRedo };
   // Sync's dialog: Tablets on a computer, Sync with your computer on a tablet (SyncDialog.tsx).
   const [syncing, setSyncing] = useState(false);
   const [libMenu, setLibMenu] = useState<{ x: number; y: number } | null>(null);
@@ -152,7 +158,7 @@ export function App() {
   });
   // The route map above the words, or hidden for more room.
   // On a phone the route starts hidden and the words smaller: there's room for the words or the map.
-  const phone = matchMedia("(max-width: 600px)").matches;
+  const phone = isPhone();
   const [route, setRoute] = useState(() => {
     const saved = storage.getItem("songloft.route");
     return saved ? saved !== "hidden" : !phone;
@@ -433,7 +439,7 @@ export function App() {
             />
           )}
           {/* what the library could do with now: songs with no tempo, songs imported untidily */}
-          {!filter && ((noTempo.length > 0 && !tempos.run?.running) || (messy > 0 && canTidy())) && (
+          {!filter && ((noTempo.length > 0 && !tempos.run?.running) || messy > 0) && (
             <p className="note lib-hints">
               {noTempo.length > 0 && !tempos.run?.running && (
                 <button
@@ -444,7 +450,7 @@ export function App() {
                   Find {noTempo.length === 1 ? "1 tempo" : `${noTempo.length} tempos`}
                 </button>
               )}
-              {messy > 0 && canTidy() && (
+              {messy > 0 && (
                 <button className="link" onClick={tidyUp} data-tip="Fix headings, repeats and stray symbols left by importing">
                   Tidy {messy === 1 ? "1 song" : `${messy} songs`}
                 </button>
@@ -506,6 +512,10 @@ export function App() {
               label="Library"
               onClose={() => setLibMenu(null)}
               items={[
+                // Undo and Redo for a finger: ⌘Z needs a keyboard, and the notice's Undo doesn't stay.
+                ...(canUndo ? [{ label: "Undo the last change", hint: touch ? undefined : shortcut("⌘Z"), onSelect: history.undo }] : []),
+                ...(canRedo ? [{ label: "Redo", hint: touch ? undefined : shortcut("⇧⌘Z"), onSelect: history.redo }] : []),
+                ...(canUndo || canRedo ? [{ separator: true as const }] : []),
                 { label: "Back up the library", onSelect: backUp },
                 { label: "Restore from a backup…", onSelect: () => restoreInput.current?.click() },
                 { label: "Tidy up the songs", onSelect: tidyUp },
@@ -541,6 +551,7 @@ export function App() {
           song={open}
           onChange={update}
           onDelete={() => remove(open.id)}
+          history={history}
           menuButton={menuButton}
           actions={actions}
           inSet={set.includes(open.id)}

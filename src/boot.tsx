@@ -7,7 +7,7 @@ import { App } from "./App";
 import "./styles.css";
 import "./device";
 import { hideSplash } from "./splash";
-import { inApp, onDesktop, onTablet } from "./links";
+import { inApp, onDesktop, onHandheld } from "./platform";
 import { hostSync } from "./syncHost";
 import { startSync } from "./syncClient";
 import { DialogHost, Tips } from "./ui";
@@ -34,7 +34,7 @@ new MutationObserver((changes) => {
 
 // Sync: the computer answers its tablets; a tablet syncs with its computer.
 if (onDesktop()) hostSync();
-else if (onTablet()) startSync();
+else if (onHandheld()) startSync();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

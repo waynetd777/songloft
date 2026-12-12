@@ -10,7 +10,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState, type ReactNode } from "react";
 import { render } from "./Help";
-import { onDesktop } from "./links";
+import { onDesktop } from "./platform";
 import { settled, storage } from "./storage";
 import { Dialog, overlayOpen } from "./ui";
 

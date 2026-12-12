@@ -7,7 +7,7 @@
 // opened, the recording pauses, and Play then starts the new song's (as Listen did the last).
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
-import { onIOS, onMac } from "./links";
+import { onAndroid, onIOS, onMac } from "./platform";
 import { storage } from "./storage";
 
 export type PlayerState = "playing" | "paused" | null;
@@ -43,39 +43,62 @@ export function listenedTo(id: string, where: Source) {
   watchers.forEach((w) => w());
 }
 
-/** Music on an iPhone or iPad: its state after the action. */
+/** The device's music, as the button needs it. One of these for each app that can reach a player, chosen
+ *  once (MUSIC): the hook below never asks which device it's on. */
+type Music = {
+  state(): Promise<PlayerState>;
+  pause(): Promise<void>;
+  /** The button pressed: play if `play`, else pause. */
+  press(play: boolean): Promise<void>;
+  /** Listen has just started a recording by itself. */
+  started?(): void;
+};
+
+/** Music on an iPhone or iPad (the plugin's music): its state after the action. */
 const ios = (action: "state" | "pause" | "toggle") =>
   invoke<{ state: string }>("plugin:songloft-native|music", { action })
     .then((r) => r.state)
     .catch(() => "off");
+const named = (s: string): PlayerState => (s === "playing" ? "playing" : s === "paused" ? "paused" : null);
 
-async function read(): Promise<PlayerState> {
-  const android = window.SongloftAndroid;
-  if (android?.musicActive) {
+const iosMusic: Music = {
+  state: async () => named(await ios("state")),
+  pause: async () => void (await ios("pause")),
+  press: async () => void (await ios("toggle")),
+};
+
+/** Music on the Mac (lib.rs). */
+const macMusic: Music = {
+  state: async () => named(await invoke<string>("music_state").catch(() => "off")),
+  pause: async () => void (await invoke("music_pause").catch(() => {})),
+  press: async () => void (await invoke("music_toggle").catch(() => {})),
+};
+
+/** Whatever plays on Android (MainActivity's musicActive and mediaKey). */
+const androidMusic: Music = {
+  state: async () => {
     if (pressed && Date.now() - pressed.at < 4000) return pressed.play ? "playing" : "paused";
-    if (android.musicActive()) {
+    if (window.SongloftAndroid?.musicActive?.()) {
       pressed = null;
       return "playing";
     }
     return pressed && !pressed.play ? "paused" : null;
-  }
-  if (onIOS()) {
-    const r = await ios("state");
-    return r === "playing" ? "playing" : r === "paused" ? "paused" : null;
-  }
-  if (!onMac()) return null;
-  const s = await invoke<string>("music_state").catch(() => "off");
-  return s === "playing" ? "playing" : s === "paused" ? "paused" : null;
-}
+  },
+  pause: async () => androidMusic.press(false),
+  press: async (play) => {
+    window.SongloftAndroid?.mediaKey?.(play);
+    pressed = { play, at: Date.now() };
+  },
+  started: () => {
+    pressed = { play: true, at: Date.now() };
+  },
+};
 
-async function pause() {
-  const android = window.SongloftAndroid;
-  if (android?.mediaKey) {
-    android.mediaKey(false);
-    pressed = { play: false, at: Date.now() };
-  } else if (onIOS()) await ios("pause");
-  else if (onMac()) await invoke("music_pause").catch(() => {});
-}
+/** This device's player: none on Windows or in the browser, where Listen opens a web page. */
+const MUSIC: Music | null = onAndroid() ? androidMusic : onIOS() ? iosMusic : onMac() ? macMusic : null;
+
+const read = async (): Promise<PlayerState> => (MUSIC ? MUSIC.state() : null);
+const pause = async () => MUSIC?.pause();
 
 /** The button's state and its press, on the song `id` open; `listen` starts a song's recording afresh. */
 export function usePlayer(id: string, listen: (where: Source) => void) {
@@ -116,17 +139,12 @@ export function usePlayer(id: string, listen: (where: Source) => void) {
     // Paused on another song's recording: this song's is found and started.
     if (state !== "playing" && was && was.id !== id) {
       listen(was.where);
-      if (window.SongloftAndroid?.mediaKey) pressed = { play: true, at: Date.now() };
+      MUSIC?.started?.();
       setState("playing");
       return;
     }
     const next = state === "playing" ? "paused" : "playing";
-    const android = window.SongloftAndroid;
-    if (android?.mediaKey) {
-      android.mediaKey(next === "playing");
-      pressed = { play: next === "playing", at: Date.now() };
-    } else if (onIOS()) await ios("toggle");
-    else if (onMac()) await invoke("music_toggle").catch(() => {});
+    await MUSIC?.press(next === "playing");
     setState(next);
   };
   return { state, flip };

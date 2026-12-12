@@ -5,7 +5,7 @@
 // Whatever comes in is read by code (which places the chords exactly), then tidied by Claude (junk out,
 // sections named, repeats folded), and shown before it's added, with the tempo looked up if none was given.
 import { useRef, useState } from "react";
-import { canTidy } from "./links";
+import { canTidy, usePhone } from "./platform";
 import { fetchPage, lookUpTempo, readOnSongBackup, searchLyrics, searchSongs, tidySong, type LyricsHit, type SongHit } from "./api";
 import { pageText, parseChordPro, parseLyrics, parseOnSong, parsePage, parseText, toChordPro, type Draft } from "./parse";
 import { fromBackup, type FromBackup } from "./onsong";
@@ -42,8 +42,6 @@ const TABS: [Tab, string][] = [
   ["paste", "Paste"],
   ["blank", "Type it in"],
 ];
-/** A phone has room for only a short hint in a search box. */
-const phone = matchMedia("(max-width: 600px)").matches;
 const KIND_NAME = { chords: "Chords", tab: "Tab", page: "Page" } as const;
 const MAX_PAGE_TEXT = 15_000;
 const MAX_FILE = 2_000_000;
@@ -70,6 +68,8 @@ const chordsPlayed = (d: Draft) =>
   d.order.reduce((n, id) => n + (d.sections.find((s) => s.id === id)?.lines.reduce((m, l) => m + l.chords.length, 0) ?? 0), 0);
 
 export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props) {
+  // A phone has room for only a short hint in a search box.
+  const phone = usePhone();
   const [tab, setTab] = useState<Tab>("find");
   const [url, setUrl] = useState("");
   const [query, setQuery] = useState("");
@@ -462,13 +462,11 @@ export function ImportDialog({ onClose, onAdd, library, sets, onAddMany }: Props
             </label>
           </form>
         )}
-        {!draft && !backup && tab !== "blank" && (
-          <label className={`check${canTidy() ? "" : " off"}`}>
-            <input type="checkbox" checked={tidyOn} disabled={!canTidy()} onChange={(e) => setTidyOn(e.target.checked)} />
-            <span>
-              Tidy with Claude: take out ads and notes, name the sections, and mark the repeats
-              {!canTidy() && " (on a Mac or PC only)"}
-            </span>
+        {/* Tidying runs Claude Code, which a computer has: a phone or tablet isn't offered it. */}
+        {!draft && !backup && tab !== "blank" && canTidy() && (
+          <label className="check">
+            <input type="checkbox" checked={tidyOn} onChange={(e) => setTidyOn(e.target.checked)} />
+            <span>Tidy with Claude: take out ads and notes, name the sections, and mark the repeats</span>
           </label>
         )}
         {busy && (

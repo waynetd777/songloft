@@ -7,7 +7,7 @@
 // it shows, and synced with at start, on coming forward, every five minutes while open, a few seconds
 // after a change here, and from the Sync dialog. Two-edged-sword's mobile/src/phoneSync.ts, for songs.
 import { invoke } from "@tauri-apps/api/core";
-import { onIOS } from "./links";
+import { HANDHELD, onAndroid, onIOS } from "./platform";
 import { useSyncExternalStore } from "react";
 import { checkPayload, clientMerge, itemsOf, libraryFrom, payload, type Payload } from "./sync";
 import { library, noted, settled, whenChanged } from "./syncLocal";
@@ -91,12 +91,8 @@ export const syncLine = (s: SyncState, now = Date.now()) =>
 
 /** What this device is called on the Mac. */
 export const deviceName = () => {
-  const ua = navigator.userAgent;
-  const big = Math.min(screen.width, screen.height) >= 600;
-  if (/Android/.test(ua)) return big ? "Android tablet" : "Android phone";
-  if (/iPad|Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return "iPad";
-  if (/iPhone/.test(ua)) return "iPhone";
-  return "Tablet";
+  if (onAndroid()) return `Android ${HANDHELD}`;
+  return HANDHELD === "tablet" ? "iPad" : "iPhone";
 };
 
 // ---------- finding the Mac ----------
@@ -141,7 +137,7 @@ export function plain(e: unknown, f: { host: string }): string {
   return m;
 }
 
-const FORGOTTEN = "The computer no longer knows this tablet. Tap Pair again.";
+const FORGOTTEN = `The computer no longer knows this ${HANDHELD}. Tap Pair again.`;
 
 /** Pairs with a Mac found, with the code it shows: a key is agreed with it, and kept. */
 export async function pair(f: Found, code: string) {
@@ -234,7 +230,7 @@ async function run() {
   try {
     const lib = await library();
     const ledger = noted(lib.get());
-    if (!ledger) throw new Error("!This tablet's sync records couldn't be read, so nothing was synced.");
+    if (!ledger) throw new Error(`!This ${HANDHELD}'s sync records couldn't be read, so nothing was synced.`);
     const sentAt = Date.now();
     const mine: Payload = {
       ...payload(ledger, itemsOf(lib.get().songs, lib.get().sets)),

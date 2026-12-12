@@ -8,6 +8,7 @@ Everything the app uses
 - `allow-keep-awake`
 - `allow-play-song`
 - `allow-music`
+- `allow-bars`
 
 ## Permission Table
 
@@ -17,6 +18,32 @@ Everything the app uses
 <th>Description</th>
 </tr>
 
+
+<tr>
+<td>
+
+`songloft-native:allow-bars`
+
+</td>
+<td>
+
+Enables the bars command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`songloft-native:deny-bars`
+
+</td>
+<td>
+
+Denies the bars command without any pre-configured scope.
+
+</td>
+</tr>
 
 <tr>
 <td>

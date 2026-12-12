@@ -31,9 +31,9 @@ async fn send(req: reqwest::RequestBuilder, body: String) -> Result<String, Stri
     match status {
         200 => Ok(text),
         401 => Err("not paired".into()),
-        404 => {
-            Err("Songloft on the Mac needs updating before this tablet can sync with it.".into())
-        }
+        404 => Err(
+            "Songloft on the computer needs updating before this device can sync with it.".into(),
+        ),
         _ => Err(serde_json::from_str::<serde_json::Value>(&text)
             .ok()
             .and_then(|v| {
@@ -123,7 +123,7 @@ pub async fn sync_call(
     )
     .await?;
     let plain = crypto::open(&key, &crypto::reply_aad(&id, &path, ctr), &text).map_err(|_| {
-        "The answer didn't come from the Mac this tablet is paired with.".to_string()
+        "The answer didn't come from the computer this device is paired with.".to_string()
     })?;
     serde_json::from_slice(&plain).map_err(|e| e.to_string())
 }

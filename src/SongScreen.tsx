@@ -11,11 +11,12 @@ import { Sheet, type Follow } from "./Sheet";
 import { storage } from "./storage";
 import type { Song } from "./song";
 import { momentAt, startOf, timeline } from "./timeline";
-import { appleMusicSearch, askToStartSongs, canStartSongs, onMac, openLink, shortcut } from "./links";
+import { appleMusicSearch, askToStartSongs, canStartSongs, openLink, shortcut } from "./links";
+import { isPhone, isTouch, onMac, stillMotion, usePhone, useTouch } from "./platform";
 import { listenedTo, usePlayer } from "./player";
 import { fullScreen, keepAwake } from "./device";
 import { below, EditableText, Menu, overlayOpen } from "./ui";
-import { fileName, saveFile, songAsChordPro, songAsText } from "./share";
+import { canShareFile, fileName, saveFile, shareFile, songAsChordPro, songAsText } from "./share";
 
 /** Which side the song just swiped to comes in from (1 the right, -1 the left). Outside the
  *  component, which is made anew for each song. */
@@ -29,6 +30,8 @@ type Props = {
   song: Song;
   onChange: (song: Song, label?: string, announce?: boolean) => void;
   onDelete: () => void;
+  /** Undo and Redo, as buttons in the toolbar while editing: what ⌘Z and ⇧⌘Z do, for a finger too. */
+  history: { undo: () => void; redo: () => void; canUndo: boolean; canRedo: boolean };
   menuButton: React.ReactNode;
   /** The theme and help buttons, at the end of the header's row. */
   actions: React.ReactNode;
@@ -80,6 +83,7 @@ export function SongScreen({
   song,
   onChange,
   onDelete,
+  history,
   say,
   menuButton,
   actions,
@@ -125,9 +129,6 @@ export function SongScreen({
   }, [editing]);
   const [more, setMore] = useState<{ x: number; y: number } | null>(null);
   const [noting, setNoting] = useState(false);
-  const chordProFile = () => new File([songAsChordPro(song)], `${fileName(song.title)}.cho`, { type: "text/plain" });
-  // The device's own share sheet, where the browser has one for files (Safari does; the app will).
-  const canShareFile = () => typeof navigator.canShare === "function" && navigator.canShare({ files: [chordProFile()] });
   const copyText = () =>
     navigator.clipboard.writeText(songAsText(song)).then(
       () => say("Copied: chords over the words, in the key you play it in"),
@@ -139,7 +140,9 @@ export function SongScreen({
       (e: unknown) => say(`It couldn't be saved: ${e instanceof Error ? e.message : String(e)}`),
     );
   };
-  const shareFile = () => navigator.share({ title: song.title, files: [chordProFile()] }).catch(() => null);
+  // The device's own share sheet, where it takes a file (a phone or tablet does).
+  const share = () =>
+    shareFile(`${fileName(song.title)}.cho`, songAsChordPro(song), "text/plain", song.title).catch(() => say("It couldn't be shared"));
   const [listen, setListen] = useState<{ x: number; y: number } | null>(null);
   const [scrollOpts, setScrollOpts] = useState<{ x: number; y: number } | null>(null);
   const player = usePlayer(song.id, (where) => listenTo(where));
@@ -338,7 +341,7 @@ export function SongScreen({
         }
         if (e.key === "0") {
           e.preventDefault();
-          setSize(DEFAULT_SIZE);
+          setSize(isPhone() ? PHONE_SIZE : DEFAULT_SIZE);
           return;
         }
       }
@@ -423,9 +426,10 @@ export function SongScreen({
       ? song.sections.find((x) => x.id === song.order[now.order])?.label
       : "";
 
-  // on a touch screen Add a section is in the More menu, so the toolbar fits on one row
-  const coarse = matchMedia("(pointer: coarse)").matches;
-  const phone = matchMedia("(max-width: 600px)").matches;
+  // A phone's width: Add a section is in the More menu (the toolbar keeps to one row), and the controls
+  // tuck away. A finger: no Space to press. Both follow the window, as the styles do.
+  const phone = usePhone();
+  const touch = useTouch();
 
   // On a phone the key, tempo and toolbar tuck away while you scroll down the words, and come back
   // when you scroll up a little or reach the top. The sheet scrolls by what they took, so the words
@@ -477,8 +481,7 @@ export function SongScreen({
   /** Puts the words `shift` to the side, and the name at their edge on the side they've left. */
   const slide = (shift: number, side: 1 | -1, eased: boolean) => {
     const sheet = mainRef.current?.querySelector<HTMLElement>(".sheet");
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ease = eased && !still ? "transform 0.16s ease-out" : "none";
+    const ease = eased && !stillMotion() ? "transform 0.16s ease-out" : "none";
     if (sheet) {
       sheet.style.transition = ease;
       sheet.style.transform = shift ? `translateX(${shift}px)` : "";
@@ -539,12 +542,12 @@ export function SongScreen({
     slide(-side * window.innerWidth, side, true);
     arriving = side;
     storage.setItem(SWIPE_HINT, "done");
-    window.setTimeout(to.open, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150);
+    window.setTimeout(to.open, stillMotion() ? 0 : 150);
   };
   useLayoutEffect(() => {
     const from = arriving;
     arriving = 0;
-    if (!from || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!from || stillMotion()) return;
     mainRef.current?.querySelector<HTMLElement>(".sheet")?.animate(
       [
         { transform: `translateX(${from * 28}%)`, opacity: 0 },
@@ -557,7 +560,7 @@ export function SongScreen({
   // On a touch screen, the first few songs opened say that a swipe changes song, until one has.
   const [swipeHint] = useState(() => {
     const seen = storage.getItem(SWIPE_HINT);
-    return matchMedia("(pointer: coarse)").matches && !!(prev || after) && seen !== "done" && Number(seen ?? 0) < 5;
+    return isTouch() && !!(prev || after) && seen !== "done" && Number(seen ?? 0) < 5;
   });
   useEffect(() => {
     if (swipeHint) storage.setItem(SWIPE_HINT, String(Number(storage.getItem(SWIPE_HINT) ?? 0) + 1));
@@ -598,7 +601,7 @@ export function SongScreen({
   return (
     <main
       ref={mainRef}
-      className={`main${playing ? " playing" : ""}${waiting ? " waiting" : ""}${tucked ? " tucked" : ""}`}
+      className={`main${playing ? " playing" : ""}${waiting ? " waiting" : ""}${tucked ? " tucked" : ""}${editing && !stage ? " edit-mode" : ""}`}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
@@ -644,7 +647,7 @@ export function SongScreen({
             )}
             {waiting && (
               <div className="ready-note">
-                Next in {setName ?? "the set"}. Press Scroll{coarse ? "" : " or Space"} when you're ready.
+                Next in {setName ?? "the set"}. Press Scroll{touch ? "" : " or Space"} when you're ready.
               </div>
             )}
           </div>
@@ -917,7 +920,7 @@ export function SongScreen({
               </button>
             </span>
             <button
-              className="btn ghost small"
+              className="btn ghost small full-screen"
               onClick={read}
               data-tip="Just the words and chords, full screen, without playing"
               data-key="F"
@@ -937,6 +940,40 @@ export function SongScreen({
           </div>
           <span style={{ flex: 1 }} />
           <div className="tool-group">
+            {editing && (
+              <span className="segmented history" role="group" aria-label="Undo and redo">
+                <button
+                  onClick={history.undo}
+                  disabled={!history.canUndo}
+                  aria-label="Undo"
+                  data-tip="Undo the last change"
+                  data-key={shortcut("⌘Z")}
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true" className="ico">
+                    <path
+                      d="M5.5 3 2.5 6l3 3M3 6h6.2a3.8 3.8 0 0 1 0 7.6H6"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+                <button onClick={history.redo} disabled={!history.canRedo} aria-label="Redo" data-tip="Redo" data-key={shortcut("⇧⌘Z")}>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" className="ico">
+                    <path
+                      d="M10.5 3l3 3-3 3M13 6H6.8a3.8 3.8 0 0 0 0 7.6H10"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              </span>
+            )}
             <button
               className="btn ghost small add-section"
               onClick={(e) => {
@@ -1017,7 +1054,7 @@ export function SongScreen({
                   label: inSet ? `Take out of ${setName ?? "the set"}` : setName ? `Add to ${setName}` : "Add to today's set",
                   onSelect: onToggleSet,
                 },
-                ...(coarse
+                ...(phone
                   ? [
                       {
                         label: "Add a section",
@@ -1030,7 +1067,7 @@ export function SongScreen({
                 { heading: "Share the song" },
                 { label: "Copy as text", onSelect: () => void copyText() },
                 { label: "Save as ChordPro file", onSelect: saveChordPro },
-                ...(canShareFile() ? [{ label: "Share…", onSelect: () => void shareFile() }] : []),
+                ...(canShareFile() ? [{ label: "Share…", onSelect: () => void share() }] : []),
                 { separator: true },
                 { label: "Delete song", danger: true, onSelect: onDelete },
               ]}

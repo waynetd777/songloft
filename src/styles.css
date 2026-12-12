@@ -846,8 +846,22 @@ body.stage .winctl {
   font-weight: 700;
   cursor: pointer;
 }
-.segmented button:hover {
+.segmented button:not(:disabled):hover {
   background: var(--raised);
+}
+.segmented button:disabled {
+  color: var(--ghost);
+  cursor: default;
+}
+/* Undo and Redo, in the toolbar while editing: two arrows in one pill */
+.segmented.history button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.segmented.history .ico {
+  width: 15px;
+  height: 15px;
 }
 .fact select,
 .fact input {
@@ -1864,10 +1878,6 @@ body.reordering * {
   font-size: 13.5px;
   color: var(--mute);
   cursor: pointer;
-}
-.check.off {
-  opacity: 0.55;
-  cursor: default;
 }
 .check input {
   width: 17px;
@@ -3272,7 +3282,7 @@ textarea.note-words:focus-visible {
   }
 }
 
-/* the tablet: the toolbar and the header each keep to one row */
+/* a touch screen: the toolbar and the header each keep to one row */
 @media (pointer: coarse) {
   .sheet-tools {
     column-gap: 12px;
@@ -3281,9 +3291,6 @@ textarea.note-words:focus-visible {
   .sheet-tools .segmented button {
     padding-left: 12px;
     padding-right: 12px;
-  }
-  .sheet-tools .add-section {
-    display: none;
   }
 }
 /* narrow, the toolbar's buttons show their icons only; the words stay for screen readers */
@@ -3367,8 +3374,22 @@ textarea.note-words:focus-visible {
      screen readers), and Time and Tap go: they're for setting a song up, not for playing it */
   .head-controls .fact > span:first-child,
   .head-controls .fact-btn > span,
-  .head-controls .time-fact,
-  .head-controls .tap-in {
+  .main:not(.edit-mode) .head-controls .time-fact,
+  .main:not(.edit-mode) .head-controls .tap-in {
+    display: none;
+  }
+  /* editing is setting the song up: Time and Tap take Scroll's place (Edit again brings it back),
+     and a long row wraps */
+  body:not(.stage) .main.edit-mode .head-controls {
+    flex-wrap: wrap;
+  }
+  .main.edit-mode .head-controls .split {
+    display: none;
+  }
+  /* Add a section is in the More menu (SongScreen), and editing has no need of full screen: the
+     toolbar keeps to one row with Undo and Redo in it */
+  .sheet-tools .add-section,
+  .main.edit-mode .view-tools .full-screen {
     display: none;
   }
   .head-controls .fact,
@@ -3523,8 +3544,7 @@ textarea.note-words:focus-visible {
   }
 }
 
-/* a phone: Add a song fills the screen, its tabs keep to one line that scrolls sideways, and tidying
-   (the Mac's) isn't offered at all */
+/* a phone: Add a song fills the screen, and its tabs keep to one line that scrolls sideways */
 @media (max-width: 600px) {
   .dialog {
     width: calc(100vw - 24px);
@@ -3566,9 +3586,6 @@ textarea.note-words:focus-visible {
   }
   .field {
     gap: 8px;
-  }
-  .dialog.import .check.off {
-    display: none;
   }
 }
 

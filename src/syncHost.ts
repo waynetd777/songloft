@@ -27,7 +27,7 @@ export function hostSync() {
 
   const answer = async (rid: number, raw: unknown) => {
     const checked = checkPayload(raw);
-    if (!checked) return fail(rid, "The computer couldn't read what the tablet sent.");
+    if (!checked) return fail(rid, "The computer couldn't read what this device sent.");
     if (checked.dropped.length) console.error(`sync: dropped ${checked.dropped.length} malformed items from a tablet`);
     // A tablet whose clock is ahead can't stamp its changes later than now.
     const theirs = clamp(checked.payload.items, Date.now());

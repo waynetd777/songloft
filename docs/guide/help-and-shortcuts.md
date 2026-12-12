@@ -37,7 +37,7 @@ On Windows, Ctrl takes the place of ⌘ (the help in the app shows them that way
 - `⌘+`, `⌘−` and `⌘0`: bigger, smaller or usual-size words, for every song.
 - Up and down, or `Page Up` and `Page Down`: previous or next section.
 - `/` or `⌘K`: search your songs.
-- `⌘Z` and `⇧⌘Z`: undo and redo.
+- `⌘Z` and `⇧⌘Z`: undo and redo. Without a keyboard, use the arrows beside **Edit** or the **Library** menu.
 - `?`: open or close the help.
 - Alt with up or down: move a song in a set. Editing has its own keys (see Editing a song).
 - `Esc`: stop playing, leave full screen, clear a search, or close the help or a dialog.

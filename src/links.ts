@@ -5,34 +5,7 @@
 // Music) or the browser, not in Songloft's web view; in the browser prototype, in a new tab.
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
-
-/** Whether this is the Tauri app rather than the browser prototype. */
-export const inApp = () => "__TAURI_INTERNALS__" in window;
-
-/** Whether this is the app on a tablet (Android, or an iPad, which calls itself a Mac but has touch). */
-export const onTablet = () => inApp() && (/Android/.test(navigator.userAgent) || "ontouchend" in document);
-
-/** Whether this is the app on an iPhone or iPad (an iPad calls itself a Mac but has touch). */
-export const onIOS = () =>
-  inApp() && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && "ontouchend" in document));
-
-/** Tidying runs the Claude CLI, which only a computer has. */
-export const canTidy = () => !onTablet();
-
-/** Whether this is the Mac app. */
-export const onMac = () => inApp() && isMac();
-
-/** Whether this is the Windows app. */
-export const onWindows = () => inApp() && isWindows();
-
-/** Whether this is the app on a computer (a Mac or a Windows PC): it keeps the daily backups, saves
- *  files where the save dialog says, and is what tablets and phones sync with. */
-export const onDesktop = () => onMac() || onWindows();
-
-const isWindows = () => /Windows/.test(navigator.userAgent);
-
-/** What the app's words call the computer it's on. */
-export const MACHINE = isWindows() ? "PC" : "Mac";
+import { inApp, onIOS, onMac, WINDOWS } from "./platform";
 
 const MODS: Record<string, string> = { "⌃": "Ctrl", "⌘": "Ctrl", "⌥": "Alt", "⇧": "Shift" };
 const ORDER = ["Ctrl", "Alt", "Shift"];
@@ -41,40 +14,11 @@ const NAMES: Record<string, string> = { "+": "Plus", "−": "Minus", "↩": "Ent
 /** A shortcut as it's written for the Mac ("⇧⌘Z", "⌘+", "⌘Enter"), in Windows' words there
  *  ("Ctrl+Shift+Z", "Ctrl+Plus", "Ctrl+Enter"); unchanged anywhere else. Text around it is left alone. */
 export function shortcut(s: string): string {
-  if (!isWindows()) return s;
+  if (!WINDOWS) return s;
   return s.replace(/([⌃⌥⇧⌘]+)(Enter|[^\s)·,.;:⌃⌥⇧⌘-])?/g, (_, mods: string, key?: string) => {
     const names = ORDER.filter((n) => [...mods].some((m) => MODS[m] === n));
     return [...names, ...(key ? [NAMES[key] ?? (key.length === 1 ? key.toUpperCase() : key)] : [])].join("+");
   });
-}
-
-/** On the Mac, the Music app opens Apple Music's links given as music://. */
-const isMac = () => /Macintosh/.test(navigator.userAgent) && !("ontouchend" in document);
-
-/** The Android app's own bridge (MainActivity.kt), for what a link can't do. */
-declare global {
-  interface Window {
-    SongloftAndroid?: {
-      mediaSearch(pkg: string, query: string): boolean;
-      /** A link opened in the app given, not the browser; false when it isn't there. */
-      openIn?(pkg: string, url: string): boolean;
-      /** The app started on the song, through notification access; false without it. */
-      playIn?(pkg: string, url: string): boolean;
-      playAccess?(): boolean;
-      askPlayAccess?(): void;
-      /** The play/pause button (player.ts): whether music is playing, and the play/pause key. */
-      musicActive?(): boolean;
-      mediaKey?(play: boolean): void;
-      /** A file written to the tablet's Downloads (share.ts); false when it couldn't be. */
-      saveDownload?(name: string, mime: string, text: string): boolean;
-      keepAwake(on: boolean): void;
-      lightBars(light: boolean): void;
-      /** Sync: Macs found over Bonjour, answered through songloftFound (syncClient.ts). */
-      discover?(id: string): void;
-    };
-    songloftBack?: () => boolean;
-    songloftFound?: (id: string, list: { name: string; host: string; port: number }[]) => void;
-  }
 }
 
 /** Find a song in Apple Music, by the artist named. Its apps drop a search link's term, so the song is
@@ -115,7 +59,8 @@ export function openLink(url: string) {
     window.open(url, "_blank", "noopener");
     return;
   }
-  const out = isMac() ? url.replace(/^https:\/\/music\.apple\.com\//, "music://music.apple.com/") : url;
+  // On the Mac, the Music app opens Apple Music's links given as music://.
+  const out = onMac() ? url.replace(/^https:\/\/music\.apple\.com\//, "music://music.apple.com/") : url;
   void openUrl(out)
     .catch(() => openUrl(url))
     .catch((e: unknown) => console.error("open link", e));

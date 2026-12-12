@@ -7,7 +7,7 @@ import { transposeChord, transposeKey } from "./chords";
 import type { Setlist } from "./sets";
 import type { Line, Section, Song } from "./song";
 import { invoke } from "@tauri-apps/api/core";
-import { onDesktop, onIOS } from "./links";
+import { HANDHELD, onDesktop, onIOS } from "./platform";
 
 /** The song as it's played: its chords and key moved to the key chosen, so the team plays it there. */
 export function asPlayed(song: Song): Song {
@@ -133,13 +133,13 @@ export function readBackup(text: string): Backup {
   return { songloft: 1, saved: typeof b.saved === "string" ? b.saved : "", songs: b.songs, sets, current };
 }
 
-/** Saves a file: on a Mac or PC, where the save dialog says (the folder's name, or null if cancelled); on an
- *  Android tablet, into its Downloads (MainActivity.kt); on an iPhone or iPad, through the share sheet;
+/** Saves a file: on a Mac or PC, where the save dialog says (the folder's name, or null if cancelled); on
+ *  Android, into the device's Downloads (MainActivity.kt); on an iPhone or iPad, through the share sheet;
  *  in the browser, as a download. */
 export async function saveFile(name: string, text: string, type: string, kind: string): Promise<string | null> {
   const android = window.SongloftAndroid;
   if (android?.saveDownload) {
-    if (!android.saveDownload(name, type, text)) throw new Error("the tablet's Downloads couldn't be written");
+    if (!android.saveDownload(name, type, text)) throw new Error(`the ${HANDHELD}'s Downloads couldn't be written`);
     return "Downloads";
   }
   if (onIOS()) {
@@ -158,6 +158,28 @@ export async function saveFile(name: string, text: string, type: string, kind: s
   }
   const path = await invoke<string | null>("save_file", { name, text, kind });
   return path ? (path.split(/[\\/]/).slice(-2, -1)[0] ?? path) : null;
+}
+
+/** Whether the device's share sheet takes a file: Android's through the app's bridge (MainActivity.kt),
+ *  elsewhere the web view's own (an iPhone, an iPad, Safari). Not on a Mac or PC: Save does it there. */
+export function canShareFile(): boolean {
+  if (window.SongloftAndroid?.shareFile) return true;
+  return typeof navigator.canShare === "function" && navigator.canShare({ files: [new File(["x"], "song.cho", { type: "text/plain" })] });
+}
+
+/** Opens the share sheet on a file (Messages, Mail, AirDrop, Nearby). Closing the sheet isn't a failure. */
+export async function shareFile(name: string, text: string, type: string, title: string): Promise<void> {
+  const android = window.SongloftAndroid;
+  if (android?.shareFile) {
+    if (!android.shareFile(name, type, text, title)) throw new Error("the share sheet couldn't be opened");
+    return;
+  }
+  try {
+    await navigator.share({ title, files: [new File([text], name, { type })] });
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "AbortError") return;
+    throw e;
+  }
 }
 
 export function download(name: string, text: string, type: string) {

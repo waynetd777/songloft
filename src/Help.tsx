@@ -15,6 +15,7 @@ import helpPage from "../docs/guide/help-and-shortcuts.md?raw";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { canUpdate, checkForUpdates } from "./Update";
 import { shortcut } from "./links";
+import { isTouch } from "./platform";
 import { SearchInput } from "./ui";
 
 type Section = { title: string; body: string[] };
@@ -180,7 +181,7 @@ export function HelpTray({ onClose }: { onClose: () => void }) {
       </div>
       <div className="help-find">
         <SearchInput
-          autoFocus={!matchMedia("(pointer: coarse)").matches}
+          autoFocus={!isTouch()}
           className="search"
           value={q}
           onChange={(v) => {

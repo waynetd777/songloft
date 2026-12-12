@@ -55,7 +55,8 @@ The **▾** beside **Scroll** sets how it scrolls:
 </table>
 
 - On Android, an iPhone or an iPad the screen stays on the whole time Songloft is open in front. On a Mac or PC it stays awake while a song plays, waits or is full screen.
-- On a phone the header keeps the key, tempo and **Scroll**. Under it, the route, word size and full screen (the square) are icons.
+- On a phone the header keeps the key, tempo and **Scroll**. Under it, the route, word size and full screen (the square) are icons. **Add a section** is under **More**; **Time** and tap tempo show in edit mode.
+- Everything else is the same on a computer, a tablet and a phone: the same songs, sets, menus, editing and undo.
 - On a phone, scroll down and the controls tuck away; scroll up a little to bring them back.
 - On a narrow phone **Scroll** draws in, or shows only its arrows, when the key and tempo need the room.
 - Swipe across the words to change song, or use **Before** and **Next** under the last line.

@@ -295,6 +295,18 @@
       "type": "string",
       "oneOf": [
         {
+          "description": "Enables the bars command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-bars",
+          "markdownDescription": "Enables the bars command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the bars command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-bars",
+          "markdownDescription": "Denies the bars command without any pre-configured scope."
+        },
+        {
           "description": "Enables the discover command without any pre-configured scope.",
           "type": "string",
           "const": "allow-discover",
@@ -343,10 +355,10 @@
           "markdownDescription": "Denies the play_song command without any pre-configured scope."
         },
         {
-          "description": "Everything the app uses\n#### This default permission set includes:\n\n- `allow-discover`\n- `allow-keep-awake`\n- `allow-play-song`\n- `allow-music`",
+          "description": "Everything the app uses\n#### This default permission set includes:\n\n- `allow-discover`\n- `allow-keep-awake`\n- `allow-play-song`\n- `allow-music`\n- `allow-bars`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Everything the app uses\n#### This default permission set includes:\n\n- `allow-discover`\n- `allow-keep-awake`\n- `allow-play-song`\n- `allow-music`"
+          "markdownDescription": "Everything the app uses\n#### This default permission set includes:\n\n- `allow-discover`\n- `allow-keep-awake`\n- `allow-play-song`\n- `allow-music`\n- `allow-bars`"
         }
       ]
     }

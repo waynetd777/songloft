@@ -20,7 +20,7 @@ The line across the top is the song's order. Each stop is one time a section is 
 
 - The order changes only in edit mode (**Add a section** turns it on for you).
 - Drag a stop left or right to move it. Drag it down into the box below the line to take it out.
-- **Add a section** plays a section again, at the end. On a tablet it's under **⋯**. If the route was hidden it shows while you choose, and stays on once a section is added.
+- **Add a section** plays a section again, at the end. On a phone it's under **More** (the three dots). If the route was hidden it shows while you choose, and stays on once a section is added.
 - Right-click a stop (press and hold on a tablet) to add a section after it, move it or take it out.
 - **Route** hides the line for more room, for every song, until you turn it back on.
 
@@ -67,7 +67,10 @@ A song's key can be wrong when it comes from a tab: the chords are in B, say, bu
 
 ## Undo a change
 
+- In edit mode, the two arrows beside **Edit** undo the last change and redo it.
 - ⌘Z undoes the last change; ⇧⌘Z redoes it.
+- On any screen, **Undo the last change** and **Redo** are at the top of the **Library** menu (press **Library** above your songs).
 - When a section, chord or song is taken out, the message at the bottom offers **Undo** too.
+- Undo goes back through every change since Songloft opened, or since the last sync that changed something.
 
 [← All docs](../README.md)

@@ -24,6 +24,7 @@ Key, tempo, notes and recordings: everything set at the top of a song.
 - Type the beats per minute in **Tempo**, or nudge it with − and +.
 - Tap the ripple icon in the tempo tile along with a recording to set it from your taps.
 - **Time** is the beats in a bar.
+- On a phone, **Time** and the ripple icon show in edit mode, where they take **Scroll**'s place: press **Edit**.
 
 **Scroll** needs a tempo. When songs have none, **Find tempos** shows under **Library** (as "Find 12 tempos"):
 
@@ -47,7 +48,7 @@ A note is for playing the song: who starts, a capo, a cue, the ending. It shows 
 - YouTube searches for the title and artist, in its app if you have it. Pick the recording.
 - On the Mac, Apple Music plays the song by its artist in the Music app: from your library if it's there, otherwise from Apple Music. Check the artist's name is spelt right: another artist's version isn't played. The first time, the Mac asks whether Songloft may control Music: allow it. If it isn't found, Apple Music searches for it.
 - On Windows, Apple Music opens in your browser, searching for the song.
-- On an Android tablet, Apple Music plays the song by its artist. If Apple Music is already open, the song starts and Songloft stays on screen.
+- On Android, Apple Music plays the song by its artist. If Apple Music is already open, the song starts and Songloft stays on screen.
 - The first time, choose **Start songs in Apple Music…** in the Listen menu and turn on Songloft in the list Android shows (notification access). Songloft uses it only to start the song; it doesn't read your notifications. Without it, Apple Music opens the song and you tap play.
 - On an iPhone or iPad, the song plays in Music and Songloft stays on screen: from your library if it's there, otherwise from Apple Music (that needs a subscription). The first time, allow Songloft to use Apple Music. If it can't be played, its page opens in Apple Music.
 - While the recording plays or is paused, a play/pause button sits next to **Listen**. On the Mac, iPhone and iPad it controls Music; on Android, whichever app is playing.

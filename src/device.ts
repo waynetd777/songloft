@@ -6,7 +6,7 @@
 // iPhone or iPad through the songloft-native plugin; in the browser prototype these do nothing.
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { inApp, onDesktop, onIOS, onMac, onWindows } from "./links";
+import { inApp, onDesktop, onIOS, onMac, onWindows, pickerKnowsTypes } from "./platform";
 
 /** Keep the screen (and the Mac) awake, or let it sleep again. On Android and iOS the screen stays on
  *  the whole time Songloft is in front (it lapses when another app is), so it never sleeps mid-use. */
@@ -19,10 +19,12 @@ export function keepAwake(on: boolean) {
 window.SongloftAndroid?.keepAwake(true);
 if (onIOS()) awakeOnIOS();
 
-/** Dark icons in Android's status and navigation bars over the light theme, light ones over dark; on
+/** Dark icons in Android's status and navigation bars over the light theme, light ones over dark (on an
+ *  iPhone or iPad the status bar too, with iOS's own keyboard and sheets); on
  *  Windows, the window's title bar in the theme's colours. */
 export function barsFor(theme: "light" | "dark") {
   window.SongloftAndroid?.lightBars(theme === "light");
+  if (onIOS()) void invoke("plugin:songloft-native|bars", { light: theme === "light" }).catch(() => {});
   if (onWindows())
     void getCurrentWindow()
       .setTheme(theme)
@@ -77,5 +79,5 @@ if (onMac() || onWindows()) {
 /** A file input's accept list, except on Android and iOS: their pickers filter by type and know none of
  *  .songloft, .onsong, .backup or .cho, so they grey those files out. The file is checked once read. */
 export function accepts(list: string): string | undefined {
-  return window.SongloftAndroid || /Android/i.test(navigator.userAgent) || onIOS() ? undefined : list;
+  return pickerKnowsTypes() ? list : undefined;
 }

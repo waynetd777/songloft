@@ -7,7 +7,7 @@ How to use Songloft, one short page per part of the app. The same pages are the 
 **Using Songloft**
 
 1. [Adding songs](guide/adding-songs.md): find, paste or type a song; bring in an OnSong library; tidy up
-2. [Your library](guide/library.md): search, sort, share, back up and restore, sync with a tablet, delete
+2. [Your library](guide/library.md): search, sort, share, back up and restore, sync with a phone or tablet, delete
 3. [The song screen](guide/song-screen.md): key, tempo, notes, recordings
 4. [Playing](guide/playing.md): play in time, read full screen, phones and tablets
 5. [Sets](guide/sets.md): the set in use, planning sets ahead

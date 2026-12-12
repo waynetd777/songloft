@@ -4,6 +4,7 @@
 package com.wayned.songloft
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Context
@@ -25,6 +26,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.core.content.FileProvider
 import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONArray
 import org.json.JSONObject
@@ -180,7 +182,7 @@ class MainActivity : TauriActivity() {
       audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
     }
 
-    // Back up and Save as ChordPro (src/share.ts): the file written to the tablet's Downloads, since the
+    // Back up and Save as ChordPro (src/share.ts): the file written to the device's Downloads, since the
     // web view drops a page's downloads. Through MediaStore, which needs no permission (Android 10 on);
     // false on older Androids or when it can't be written.
     @JavascriptInterface
@@ -210,6 +212,38 @@ class MainActivity : TauriActivity() {
         false
       }
     }
+
+    // Share… (src/share.ts): the file handed to Android's share sheet (Messages, Mail, Drive, Nearby), as
+    // an iPhone's web view does by itself. Written to the app's cache, where the last one shared is all
+    // that's kept, and lent to the app chosen through the FileProvider the manifest declares. False when
+    // it couldn't be written or no share sheet opened.
+    @JavascriptInterface
+    fun shareFile(
+      name: String,
+      mime: String,
+      text: String,
+      title: String,
+    ): Boolean =
+      try {
+        val dir = java.io.File(cacheDir, "shared")
+        dir.mkdirs()
+        dir.listFiles()?.forEach { it.delete() }
+        val file = java.io.File(dir, name.replace(Regex("[/\\\\]"), "-"))
+        file.writeText(text)
+        val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", file)
+        val send =
+          Intent(Intent.ACTION_SEND)
+            .setType(mime)
+            .putExtra(Intent.EXTRA_STREAM, uri)
+            .putExtra(Intent.EXTRA_SUBJECT, title)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        // The share sheet's own preview reads the file too.
+        send.clipData = ClipData.newRawUri(name, uri)
+        startActivity(Intent.createChooser(send, null))
+        true
+      } catch (e: Exception) {
+        false
+      }
 
     // The screen stays on while the page asks (src/device.ts: whenever the app is open).
     @JavascriptInterface

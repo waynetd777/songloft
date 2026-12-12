@@ -3,7 +3,7 @@
 
 // The splash index.html paints before the app starts, faded out once the first screen is there. In
 // the apps only: the browser prototype goes straight to the app.
-import { inApp } from "./links";
+import { inApp } from "./platform";
 
 /** Long enough that a fast start reads as an opening, not a flicker. */
 const MIN_MS = 900;

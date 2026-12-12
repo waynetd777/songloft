@@ -277,7 +277,10 @@ impl Sync {
         });
         self.update();
         if self.port() == 0 {
-            return Err("The Mac couldn't start listening for tablets on this network.".into());
+            return Err(
+                "This computer couldn't start listening for phones and tablets on this network."
+                    .into(),
+            );
         }
         // Gone when it runs out, and the server with it if nothing is paired.
         let me = self.clone();

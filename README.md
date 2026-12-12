@@ -26,7 +26,7 @@ A songbook for lyrics and chord charts, made for playing live. Free for Mac and 
 - **Rearrange a song** by dragging sections along the route map, and edit chords and words in place. → [Editing a song](docs/guide/editing.md)
 - **Plan sets** for services and rehearsals, and play straight through them. → [Sets](docs/guide/sets.md)
 - **Share and back up** songs as text, ChordPro or a `.songloft` backup. → [Your library](docs/guide/library.md)
-- **Sync** the library between your Mac or PC and your tablets and phones over Wi-Fi, with no account or server. → [Your library](docs/guide/library.md#sync-with-a-tablet)
+- **Sync** the library between your Mac or PC and your tablets and phones over Wi-Fi, with no account or server. → [Your library](docs/guide/library.md#sync-with-a-phone-or-tablet)
 
 ## Install
 

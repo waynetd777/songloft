@@ -75,7 +75,11 @@ async fn play_song<R: Runtime>(
     artist: String,
     store_id: Option<String>,
 ) -> Result<serde_json::Value, String> {
-    let args = PlaySong { title, artist, store_id };
+    let args = PlaySong {
+        title,
+        artist,
+        store_id,
+    };
     #[cfg(target_os = "ios")]
     {
         use tauri::Manager;
@@ -118,9 +122,36 @@ async fn music<R: Runtime>(app: AppHandle<R>, action: String) -> Result<serde_js
     }
 }
 
+#[derive(serde::Serialize)]
+struct Bars {
+    light: bool,
+}
+
+/// The status bar's clock and icons, and iOS's own keyboard and sheets, in the app's theme rather than
+/// the system's (device.ts barsFor): dark over Porcelain, light over Graphite.
+#[command]
+async fn bars<R: Runtime>(app: AppHandle<R>, light: bool) -> Result<(), String> {
+    #[cfg(target_os = "ios")]
+    {
+        use tauri::Manager;
+        return app
+            .state::<Native<R>>()
+            .0
+            .run_mobile_plugin::<()>("bars", Bars { light })
+            .map_err(|e| e.to_string());
+    }
+    #[cfg(not(target_os = "ios"))]
+    {
+        let _ = (app, Bars { light });
+        Ok(())
+    }
+}
+
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("songloft-native")
-        .invoke_handler(tauri::generate_handler![discover, keep_awake, play_song, music])
+        .invoke_handler(tauri::generate_handler![
+            discover, keep_awake, play_song, music, bars
+        ])
         .setup(|_app, _api| {
             #[cfg(target_os = "ios")]
             {

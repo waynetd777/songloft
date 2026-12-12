@@ -15,6 +15,10 @@ class AwakeArgs: Decodable {
   let on: Bool
 }
 
+class BarsArgs: Decodable {
+  let light: Bool
+}
+
 class PlaySongArgs: Decodable {
   let title: String
   let artist: String
@@ -195,6 +199,21 @@ class SongloftNativePlugin: Plugin {
     let args = try invoke.parseArgs(AwakeArgs.self)
     DispatchQueue.main.async {
       UIApplication.shared.isIdleTimerDisabled = args.on
+      invoke.resolve()
+    }
+  }
+}
+
+extension SongloftNativePlugin {
+  /// The app's theme, not the system's, for the status bar's clock and icons and for iOS's own keyboard,
+  /// menus and sheets: dark ones over Porcelain, light ones over Graphite (Android's lightBars).
+  @objc public func bars(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(BarsArgs.self)
+    DispatchQueue.main.async {
+      let style: UIUserInterfaceStyle = args.light ? .light : .dark
+      for scene in UIApplication.shared.connectedScenes {
+        (scene as? UIWindowScene)?.windows.forEach { $0.overrideUserInterfaceStyle = style }
+      }
       invoke.resolve()
     }
   }

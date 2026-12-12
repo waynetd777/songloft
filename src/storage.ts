@@ -6,7 +6,7 @@
 // change; in the browser prototype, localStorage. Callers use it as they used localStorage: getItem and
 // setItem answer at once, and the app's writes go on behind, in order.
 import { invoke } from "@tauri-apps/api/core";
-import { inApp } from "./links";
+import { inApp } from "./platform";
 
 /** Set once localStorage's keys have been moved into the app's files (the first run of this build). */
 const MOVED = "songloft.store.moved";

@@ -1,18 +1,21 @@
 // Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
 // SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
 
-// Sync's dialog, from the sync button in the song list's foot. On a computer, Tablets: a pairing code, and the tablets paired
-// with how each last synced (sync.rs). On a tablet, Sync with your computer: finding and pairing with it, and
+// Sync's dialog, from the sync button in the song list's foot. On a computer, Phones and tablets: a pairing code, and the devices paired
+// with how each last synced (sync.rs). On a phone or tablet, Sync with your computer: finding and pairing with it, and
 // how syncing is going (syncClient.ts).
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { Dialog, useConfirm } from "./ui";
 import { ago, deviceLine, failing, type Device } from "./syncStatus";
-import { MACHINE, onDesktop, onTablet } from "./links";
+import { HANDHELD, MACHINE, onDesktop, onHandheld } from "./platform";
 import { DEFAULT_PORT, discover, pair, syncLine, syncNow, unpair, useSync, type Found } from "./syncClient";
 
-/** The computer's Tablets dialog. */
+/** What the computer calls pairing, on its button and in the handheld's directions to it. */
+const PAIR = "Pair a phone or tablet";
+
+/** The computer's Phones and tablets dialog. */
 export function TabletsDialog({ onClose }: { onClose: () => void }) {
   const [devices, setDevices] = useState<Device[]>([]);
   const [now, setNow] = useState(Date.now());
@@ -63,10 +66,10 @@ export function TabletsDialog({ onClose }: { onClose: () => void }) {
       .catch((e) => setNote(String(e).replace(/^Error: /, "")));
 
   return (
-    <Dialog title="Tablets" className="sync" onClose={onClose}>
+    <Dialog title="Phones and tablets" className="sync" onClose={onClose}>
       <div className="dialog-body">
         <p className="note">
-          Songs and sets stay the same on this {MACHINE} and the tablets paired with it, whenever they're on the same Wi-Fi.
+          Songs and sets stay the same on this {MACHINE} and the phones and tablets paired with it, whenever they're on the same Wi-Fi.
         </p>
         {devices.length > 0 && (
           <ul className="sync-devices">
@@ -93,20 +96,20 @@ export function TabletsDialog({ onClose }: { onClose: () => void }) {
         {code ? (
           <div className="sync-code">
             <p>
-              In Songloft on the tablet, press <b>Sync with your computer</b> under Add a song and enter
+              In Songloft on the phone or tablet, press <b>Sync with your computer</b> under Add a song and enter
             </p>
             <p className="sync-digits" aria-label={`Pairing code ${code.code.split("").join(" ")}`}>
               {code.code}
             </p>
             <p className="note">
               For “{code.name}”. It works for 2 minutes, while this is open.
-              {code.at && ` If the tablet doesn't find this ${MACHINE}, enter its address: ${code.at}`}
+              {code.at && ` If it doesn't find this ${MACHINE}, enter its address: ${code.at}`}
             </p>
           </div>
         ) : (
           <div>
             <button className="btn" onClick={() => void showCode()}>
-              {devices.length ? "Pair another tablet" : "Pair a tablet"}
+              {devices.length ? "Pair another" : PAIR}
             </button>
           </div>
         )}
@@ -116,7 +119,7 @@ export function TabletsDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** A tablet's Sync with your computer dialog. */
+/** A phone's or tablet's Sync with your computer dialog. */
 export function SyncDialog({ onClose }: { onClose: () => void }) {
   const s = useSync();
   const confirm = useConfirm();
@@ -201,7 +204,9 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
           </>
         ) : (
           <>
-            <p className="note">Keep songs and sets the same as Songloft on your computer, whenever this tablet is on the same Wi-Fi.</p>
+            <p className="note">
+              Keep songs and sets the same as Songloft on your computer, whenever this {HANDHELD} is on the same Wi-Fi.
+            </p>
             {step === "idle" && (
               <div>
                 <button className="btn" onClick={() => void look()}>
@@ -262,7 +267,7 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
             {step === "code" && chosen && (
               <>
                 <p>
-                  On <b>{chosen.name}</b>, press the sync line under Add a song, then <b>Pair a tablet</b>. Enter the code it shows:
+                  On <b>{chosen.name}</b>, press the sync line under Add a song, then <b>{PAIR}</b>. Enter the code it shows:
                 </p>
                 <form
                   className="field"
@@ -303,7 +308,7 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
  *  opens Tablets (a computer) or Sync with your computer (a tablet). Nothing in the browser prototype. */
 export function SyncButton({ onOpen }: { onOpen: () => void }) {
   const mac = onDesktop();
-  const tablet = !mac && onTablet();
+  const tablet = onHandheld();
   const [devices, setDevices] = useState<Device[] | null>(null);
   const [now, setNow] = useState(Date.now());
   const sync = useSync();
@@ -331,12 +336,12 @@ export function SyncButton({ onOpen }: { onOpen: () => void }) {
   let text: string;
   let trouble = false;
   if (mac) {
-    if (!devices?.length) text = "Pair a tablet";
+    if (!devices?.length) text = PAIR;
     else {
       const latest = devices.reduce((a, b) => (Math.max(b.ok, b.errAt) > Math.max(a.ok, a.errAt) ? b : a));
       trouble = devices.some((d) => failing(d));
       const when = latest.ok ? `synced ${ago(latest.ok, now)}` : "not synced yet";
-      text = devices.length === 1 ? `${latest.name} · ${when}` : `${devices.length} tablets · ${when}`;
+      text = devices.length === 1 ? `${latest.name} · ${when}` : `${devices.length} devices · ${when}`;
     }
   } else if (!sync.paired) text = "Sync with your computer";
   else {
@@ -353,7 +358,7 @@ export function SyncButton({ onOpen }: { onOpen: () => void }) {
     <button
       className={`sync-btn${trouble ? " trouble" : ""}`}
       onClick={onOpen}
-      data-tip={mac ? "Tablets: pair one, and how each last synced" : "Sync with your computer"}
+      data-tip={mac ? "Phones and tablets: pair one, and how each last synced" : "Sync with your computer"}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <rect x="3" y="1.5" width="10" height="13" rx="1.8" fill="none" stroke="currentColor" strokeWidth="1.4" />

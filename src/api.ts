@@ -4,7 +4,7 @@
 // Reaching the web, reading backups and tidying: in the app, Rust commands (src-tauri/src); in the
 // browser prototype, the dev server's routes (server/proxy.ts), which answer the same questions.
 import { invoke } from "@tauri-apps/api/core";
-import { inApp } from "./links";
+import { inApp } from "./platform";
 
 /** A command's failure arrives as its message; it becomes an Error, as a failed route's does. */
 async function command<T>(name: string, args?: Record<string, unknown> | Uint8Array): Promise<T> {

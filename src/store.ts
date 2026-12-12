@@ -311,6 +311,9 @@ export function useLibrary() {
     chooseSet,
     undo,
     redo,
+    // Every change, undo, redo and sync sets the state, so these are current whenever a screen draws.
+    canUndo: past.current.length > 0,
+    canRedo: future.current.length > 0,
     notice,
     clearNotice: () => setNotice(null),
   };
