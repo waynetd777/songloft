@@ -177,9 +177,9 @@ async function songBpmSearch(title: string, artist: string): Promise<number | nu
       const bpm = Number(block.match(/>BPM<\/span>\s*<span[^>]*>\s*(\d{2,3})\s*<\/span>/)?.[1]);
       const unescape = (x: string) =>
         x
-          .replace(/&amp;/g, "&")
           .replace(/&#39;|&#x27;/g, "'")
-          .replace(/&quot;/g, '"');
+          .replace(/&quot;/g, '"')
+          .replace(/&amp;/g, "&");
       return names && bpm > 30 ? [{ artist: unescape(names[1]), title: unescape(names[2]), bpm }] : [];
     });
   const titles = [title, ...title.split(" - ")].map(norm).filter(Boolean);

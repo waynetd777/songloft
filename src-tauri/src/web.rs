@@ -654,6 +654,12 @@ fn decode(s: &str) -> String {
     SPACES.replace_all(&s, " ").trim().to_string()
 }
 
+/// Whether a host is this site or a subdomain of it: "notexample.com" isn't "example.com".
+fn on_site(host: &str, site: &str) -> bool {
+    host.strip_suffix(site)
+        .is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
+}
+
 /// Results link through duckduckgo.com/l/?uddg=<the real address>.
 fn real_url(href: &str) -> Option<String> {
     let base = Url::parse("https://duckduckgo.com").unwrap();
@@ -661,7 +667,7 @@ fn real_url(href: &str) -> Option<String> {
     if let Some((_, target)) = u.query_pairs().find(|(k, _)| k == "uddg") {
         return Some(target.into_owned());
     }
-    if u.host_str().unwrap_or("").ends_with("duckduckgo.com") {
+    if on_site(u.host_str().unwrap_or(""), "duckduckgo.com") {
         None
     } else {
         Some(u.to_string())
@@ -1046,7 +1052,7 @@ pub async fn search_songs(q: String) -> Res<Vec<SongHit>> {
             continue;
         }
         // Ultimate Guitar's paid "Pro" and "Official" versions aren't readable.
-        if host.ends_with("ultimate-guitar.com") && !url.contains("/tab/") {
+        if on_site(&host, "ultimate-guitar.com") && !url.contains("/tab/") {
             continue;
         }
         let kind = if CHORDS_URL.is_match(&url) {
@@ -1079,6 +1085,14 @@ pub async fn search_songs(q: String) -> Res<Vec<SongHit>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_site_is_itself_and_its_subdomains() {
+        assert!(on_site("duckduckgo.com", "duckduckgo.com"));
+        assert!(on_site("html.duckduckgo.com", "duckduckgo.com"));
+        assert!(!on_site("notduckduckgo.com", "duckduckgo.com"));
+        assert!(!on_site("duckduckgo.com.example.org", "duckduckgo.com"));
+    }
 
     #[test]
     fn songbpm_results() {

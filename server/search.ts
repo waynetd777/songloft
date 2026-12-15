@@ -42,16 +42,33 @@ const SKIP = [
 
 const BROWSER_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 
+/** Whether a host is this site or a subdomain of it: "notexample.com" isn't "example.com". */
+export function onSite(host: string, site: string): boolean {
+  return host === site || host.endsWith(`.${site}`);
+}
+
+// As in src/html.ts, which the server's own TypeScript project can't import.
+function removeAll(s: string, re: RegExp): string {
+  let before: string;
+  do {
+    before = s;
+    s = s.replace(re, "");
+  } while (s !== before);
+  return s;
+}
+
 function decode(s: string): string {
-  return s
-    .replace(/<[^>]+>/g, "")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#x27;|&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/\s+/g, " ")
-    .trim();
+  return (
+    removeAll(s, /<[^>]+>/g)
+      .replace(/&quot;/g, '"')
+      .replace(/&#x27;|&#39;/g, "'")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      // Last, so "&amp;lt;" reads as "&lt;" rather than being decoded twice.
+      .replace(/&amp;/g, "&")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
 }
 
 function realUrl(href: string): string | null {
@@ -59,7 +76,7 @@ function realUrl(href: string): string | null {
   try {
     const u = new URL(href, "https://duckduckgo.com");
     const target = u.searchParams.get("uddg");
-    return target ?? (u.hostname.endsWith("duckduckgo.com") ? null : u.toString());
+    return target ?? (onSite(u.hostname, "duckduckgo.com") ? null : u.toString());
   } catch {
     return null;
   }
@@ -132,7 +149,7 @@ export async function searchChords(query: string): Promise<Hit[]> {
     const host = new URL(url).hostname.replace(/^www\./, "");
     if (SKIP.some((s) => host.includes(s)) || /\.pdf($|\?)/i.test(url)) continue;
     // Ultimate Guitar's paid "Pro" and "Official" versions aren't readable.
-    if (host.endsWith("ultimate-guitar.com") && !/\/tab\//.test(url)) continue;
+    if (onSite(host, "ultimate-guitar.com") && !/\/tab\//.test(url)) continue;
     // Translated copies of a site ("es.ultimate-guitar.com") hold the same sheet with foreign labels.
     if (/^(es|de|fr|pt|it|ru|pl|ja|ko|zh)\./.test(host)) continue;
     seen.add(url);

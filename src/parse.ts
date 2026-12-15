@@ -4,6 +4,7 @@
 // Turning what was downloaded or pasted into a song: ChordPro, chords written over the words (as most
 // chord sites and Ultimate Guitar show them), Ultimate Guitar's page data, other web pages, and plain lyrics.
 import { estimateKey, isChord } from "./chords";
+import { removeAll } from "./html";
 import { KIND_NAMES, kindOf, uid, type Line, type Placed, type Section, type SectionKind, type Song } from "./song";
 
 export type Draft = Omit<Song, "id" | "added" | "transpose"> & { format: string };
@@ -498,7 +499,7 @@ function inlineText(l: Line): string {
 /** The words on a page, for the tidy-up to check what the reading missed (tempo, key, a lost line). */
 export function pageText(body: string, contentType: string): string {
   if (!/html/i.test(contentType) && !/<html|<body|<div/i.test(body.slice(0, 2000))) return body;
-  const html = body.replace(/<(script|style|noscript|svg|head|nav|footer)[\s\S]*?<\/\1>/gi, "");
+  const html = removeAll(body, /<(script|style|noscript|svg|head|nav|footer)[\s\S]*?<\/\1>/gi);
   return stripTags(html)
     .split("\n")
     .map((l) => l.replace(/\s+$/, ""))
@@ -521,12 +522,7 @@ function decodeEntities(s: string): string {
 }
 
 function stripTags(html: string): string {
-  return decodeEntities(
-    html
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<\/(p|div|li|h\d|tr)>/gi, "\n")
-      .replace(/<[^>]+>/g, ""),
-  );
+  return decodeEntities(removeAll(html.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h\d|tr)>/gi, "\n"), /<[^>]+>/g));
 }
 
 type UgTab = { song_name?: string; artist_name?: string; tonality_name?: string; type?: string };
@@ -574,7 +570,7 @@ export function parsePage(body: string, contentType: string, url: string): Draft
   const ug = fromUltimateGuitar(body);
   if (ug) return ug;
   const meta = titleFromHtml(body);
-  const html = body.replace(/<(script|style|noscript|svg|head)[\s\S]*?<\/\1>/gi, "");
+  const html = removeAll(body, /<(script|style|noscript|svg|head)[\s\S]*?<\/\1>/gi);
   // Chord sites mostly put the sheet in <pre>; take the one with the most chord lines.
   const pres = [...html.matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/gi)].map((m) => stripTags(m[1]));
   const score = (t: string) => t.split("\n").filter(isChordLine).length;
