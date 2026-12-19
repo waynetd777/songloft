@@ -182,7 +182,7 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
                   Pair again
                 </button>
               ) : (
-                <button className="btn" disabled={s.busy} onClick={() => void syncNow()}>
+                <button className="btn" disabled={s.busy} onClick={() => void syncNow(true)}>
                   Sync now
                 </button>
               )}
@@ -345,7 +345,9 @@ export function SyncButton({ onOpen }: { onOpen: () => void }) {
     }
   } else if (!sync.paired) text = "Sync with your computer";
   else {
-    trouble = !!sync.error && sync.errAt >= sync.last;
+    // The computer simply not there (closed, or another Wi-Fi) isn't trouble: the button says when it
+    // last synced, as usual, and the Sync dialog says why not since.
+    trouble = !!sync.error && sync.errAt >= sync.last && !sync.away;
     text = sync.busy
       ? "Syncing…"
       : trouble

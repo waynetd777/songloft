@@ -105,8 +105,9 @@ declare global {
       shareFile?(name: string, mime: string, text: string, title: string): boolean;
       keepAwake(on: boolean): void;
       lightBars(light: boolean): void;
-      /** Sync: computers found over Bonjour, answered through songloftFound (syncClient.ts). */
-      discover?(id: string): void;
+      /** Sync: computers found over Bonjour, answered through songloftFound (syncClient.ts). With ask,
+       *  Android 17's local network permission is asked for if need be; without, none is found. */
+      discover?(id: string, ask: boolean): void;
     };
     songloftBack?: () => boolean;
     songloftFound?: (id: string, list: { name: string; host: string; port: number }[]) => void;

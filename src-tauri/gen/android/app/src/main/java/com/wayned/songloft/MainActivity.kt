@@ -10,6 +10,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
@@ -260,15 +261,38 @@ class MainActivity : TauriActivity() {
     // Sync (src/syncClient.ts): Songloft on a Mac on this Wi-Fi, found over Bonjour for three seconds,
     // then each resolved in turn (older Androids resolve one at a time). The list goes to the page's
     // window.songloftFound(id, list) as [{name, host, port}]. Two-edged-sword's discover, as a bridge call.
+    // From Android 17 the search needs the local network permission: without it Android shows its own
+    // device picker for each search, which took the app to the background and, coming back, started
+    // another. It's asked for only when ask is set (pairing, or Sync pressed); an automatic sync without
+    // it finds nothing, quietly.
     @JavascriptInterface
-    fun discover(id: String) {
+    fun discover(
+      id: String,
+      ask: Boolean,
+    ) {
+      val perm = "android.permission.ACCESS_LOCAL_NETWORK"
+      if (Build.VERSION.SDK_INT < 37 || checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED) {
+        search(id)
+      } else if (!ask) {
+        found(id, JSONArray())
+      } else {
+        runOnUiThread { requestPermissions(arrayOf(perm)) { ok -> if (ok == true) search(id) else found(id, JSONArray()) } }
+      }
+    }
+
+    private fun found(
+      id: String,
+      out: JSONArray,
+    ) {
+      val js = "window.songloftFound && window.songloftFound(${JSONObject.quote(id)}, $out)"
+      runOnUiThread { web?.evaluateJavascript(js, null) }
+    }
+
+    private fun search(id: String) {
       val nsd = getSystemService(Context.NSD_SERVICE) as NsdManager
       val seen = mutableListOf<NsdServiceInfo>()
       val out = JSONArray()
-      val done = {
-        val js = "window.songloftFound && window.songloftFound(${JSONObject.quote(id)}, $out)"
-        runOnUiThread { web?.evaluateJavascript(js, null) }
-      }
+      val done = { found(id, out) }
       val listener =
         object : NsdManager.DiscoveryListener {
           override fun onDiscoveryStarted(t: String) {}
