@@ -20,6 +20,7 @@ A songbook for lyrics and chord charts, made for playing live. Free for Mac and 
 
 ## What it does
 
+- **On your tablet and phone, too**: iPad, iPhone and Android, made for the music stand, with the same songs, keys, tempos and order as the computer. → [Install](#install)
 - **Add songs** from chord sites, links, files, pasted text or by typing, or a whole OnSong library. Claude can tidy them up. → [Adding songs](docs/guide/adding-songs.md)
 - **Scroll in time** full screen, with the chord or line lit (or just the words gliding), a click and a count-in. → [Playing](docs/guide/playing.md)
 - **Change the key and tempo**, add a note, and listen to a recording. → [The song screen](docs/guide/song-screen.md)
