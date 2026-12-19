@@ -27,13 +27,21 @@
   });
   showTheme();
 
-  // ---------- the downloads: this computer's is the blue one ----------
+  // ---------- the downloads: this device's is the blue one ----------
   // The button at the top goes to the downloads at the foot of the page, where each says what it needs
-  // and how to open it the first time.
+  // and how to install it.
   const ua = navigator.userAgent;
   const touch = navigator.maxTouchPoints > 1;
-  const mine = /Windows/.test(ua) ? "Windows" : /Macintosh/.test(ua) && !touch ? "Mac" : "";
-  // One blue button: this computer's download; the other is a plain one.
+  const mine = /Android/.test(ua)
+    ? "Android"
+    : /iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && touch)
+      ? "iPhone"
+      : /Windows/.test(ua)
+        ? "Windows"
+        : /Macintosh/.test(ua)
+          ? "Mac"
+          : "";
+  // One blue button: this device's download; the others are plain ones.
   if (mine) document.querySelectorAll(".get .btn").forEach((b) => b.classList.toggle("primary", b.textContent.includes(mine)));
 
   // ---------- the song ----------

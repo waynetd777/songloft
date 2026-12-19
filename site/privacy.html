@@ -1,0 +1,159 @@
+<!doctype html>
+<!--
+  Copyright © 2026 Wayne Davies. Free software under the GNU General Public License, version 3 or later.
+  SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
+-->
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy: Songloft</title>
+    <meta
+      name="description"
+      content="Songloft collects nothing about you. Your songs stay on your devices; this is when the app goes online, and why."
+    />
+    <link rel="canonical" href="https://songloft.davies.co.za/privacy.html" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#121417" />
+    <link rel="icon" href="img/icon.png" />
+    <link rel="apple-touch-icon" href="img/icon-180.png" />
+    <link rel="preload" href="fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      document.documentElement.classList.add("js");
+      try {
+        var t = localStorage.getItem("songloft.site.theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="tutorials/tutorials.css" />
+    <style>
+      .policy {
+        max-width: 62ch;
+        margin-top: 40px;
+        color: var(--mute);
+      }
+      .policy h2 {
+        margin: 40px 0 10px;
+        font-size: 24px;
+        color: var(--text);
+      }
+      .policy p + p,
+      .policy ul + p {
+        margin-top: 12px;
+      }
+      .policy ul {
+        margin: 10px 0 0;
+        padding-left: 1.2em;
+      }
+      .policy li + li {
+        margin-top: 8px;
+      }
+      .policy b {
+        color: var(--text);
+      }
+      .policy a {
+        color: var(--verse-ink);
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="./" aria-label="Songloft, the home page">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M4 20h8l6-12h6" stroke="var(--chorus)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="12" cy="20" r="4" fill="var(--text)" stroke="var(--ground)" stroke-width="2" />
+        </svg>
+        Songloft
+      </a>
+      <nav aria-label="Site">
+        <a href="./">Home</a>
+        <a href="tutorials/" class="t-keep">Tutorials</a>
+        <a href="./#download" class="t-keep">Download</a>
+      </nav>
+      <button class="icon" id="theme" type="button" aria-label="Use the light theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
+        </svg>
+      </button>
+    </header>
+
+    <main class="t-main">
+      <section class="t-hero">
+        <h1>Privacy</h1>
+        <p class="t-lead">
+          Songloft collects nothing about you. No account, no analytics, no ads and no tracking, and nothing is sent to me or to anyone on
+          my behalf.
+        </p>
+      </section>
+
+      <div class="policy">
+        <p>Last updated 19 December 2026. This covers Songloft on Mac, Windows, iPhone, iPad and Android.</p>
+
+        <h2>What stays on your device</h2>
+        <p>Your songs, sets and settings are kept on your own computer, phone or tablet.</p>
+
+        <h2>Syncing a phone or tablet</h2>
+        <p>
+          A phone or tablet syncs with Songloft on your computer directly over your home network. What passes between them is encrypted, and
+          there is no server in between: your songs never leave your network.
+        </p>
+
+        <h2>When the app goes online</h2>
+        <p>Only when you use one of these features. On the computer, phone and tablet:</p>
+        <ul>
+          <li>
+            <b>A link you paste.</b> Songloft fetches that page to read the song from it. It won't fetch an address on a private network.
+          </li>
+          <li><b>Lyrics.</b> Looking up a song's words asks LRCLIB.</li>
+          <li><b>Tempo.</b> Looking up a song's tempo asks SongBPM, then Deezer.</li>
+          <li>
+            <b>Finding a chord sheet.</b> A search asks Brave or DuckDuckGo, then fetches the sites in the results, such as Ultimate Guitar.
+          </li>
+          <li><b>Listen.</b> Finding a song's Apple Music link asks Apple's iTunes Search.</li>
+          <li>
+            <b>Links you open.</b> Apple Music and YouTube links open in your browser or in Music, under those sites' own privacy terms.
+          </li>
+        </ul>
+        <p>Each of these sites sees your IP address and what was asked for, as any website does.</p>
+        <p>On the computer only:</p>
+        <ul>
+          <li>
+            <b>Updates.</b> Checking for an update asks GitHub. A phone or tablet is updated by TestFlight or a new download from this site
+            instead.
+          </li>
+          <li>
+            <b>Tidy.</b> Tidy runs the Claude Code program you have installed and signed in to yourself. The chord sheet you tidy goes to
+            Anthropic under your own account and their privacy terms. Tidy does nothing until you use it.
+          </li>
+        </ul>
+
+        <h2>Permissions</h2>
+        <p>The app asks before using these, and uses each only for the feature that asked:</p>
+        <ul>
+          <li><b>Local network</b>, to find your computer and sync.</li>
+          <li><b>Apple Music</b> on an iPhone or iPad, to play the song you chose with Listen.</li>
+          <li><b>Controlling Music</b> on a Mac, for the same.</li>
+        </ul>
+
+        <h2>Questions</h2>
+        <p>
+          Songloft is free software: anyone can read its code on <a href="https://github.com/waynetd777/songloft">GitHub</a>. For questions,
+          <a href="https://github.com/waynetd777/songloft/issues">open an issue there</a>.
+        </p>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <p>
+        © 2026 Wayne Davies. Songloft is free software under the
+        <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3 or later</a>.
+      </p>
+      <p>This page sets no cookies and loads nothing from anywhere else.</p>
+    </footer>
+
+    <script src="tutorials/tutorials.js" defer></script>
+  </body>
+</html>

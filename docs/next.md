@@ -35,7 +35,7 @@ The song screen's brief has nothing unresolved (its last open item, edit-mode ch
 
 1. **Signing on Windows**: the installer isn't code-signed, so SmartScreen warns the first time; the site and the release notes explain. The Mac's releases are signed and notarised (above); the first notarised release hasn't been made yet.
 5. **Smaller things from two-edged-sword, not done yet**: after `make install-app` of an unreleased build, put the version files back, or the next update is hidden.
-4. **Phones and tablets for other people**: an Android APK signed with a release key, and TestFlight or the App Store for iOS.
+4. **Phones and tablets for other people**: the targets, the website's buttons, the README and the privacy page are in (2026-12-19; CLAUDE.md › Releasing the phone and tablet apps). Still to do: the first TestFlight upload and beta review, then the public link in place of `SONGLOFT-TESTFLIGHT-CODE` (site and README); the first `make android-release` and `android-publish`.
 2. **The iOS app, tried through**: it's installed and opens, but pairing, a sync, Back up through the share sheet, Listen and the phone layout haven't been tried on an iPhone or iPad yet.
 
 Set lists were settled on 2026-12-04: named, dated sets; one in use shows in the rail; a song's key stays the song's, not the set's. Still undecided in PRODUCT.md: sharing songs with the rest of the worship team, and which web sources are searched.

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
 
 # Songloft — the browser prototype (make dev) and the Tauri app: the Mac (make app), Android (make android-tablet)
-# and an iPhone or iPad (make ios-device).
+# and an iPhone or iPad (make ios-device). Phone and tablet releases: make ios-testflight, android-release, android-publish.
 
 APP := src-tauri/target/release/bundle/macos/Songloft.app
 
@@ -32,12 +32,12 @@ ANDROID_RELEASE_APK = src-tauri/gen/android/app/build/outputs/apk/universal/rele
 # Your own iPhone or iPad, with your Apple team (a free personal team works: the install lasts 7 days). The
 # team ID never goes in the repo: give TEAM=, or keep it in the keychain item songloft-apple-team-id
 # (security add-generic-password -a "$$USER" -s songloft-apple-team-id -w <team id>).
-TEAM ?= $(shell security find-generic-password -s songloft-apple-team-id -w 2>/dev/null)
+TEAM ?= $(or $(shell security find-generic-password -s songloft-apple-team-id -w 2>/dev/null),$(shell security find-generic-password -s tes-apple-team-id -w 2>/dev/null))
 # Every iPhone and iPad plugged in or paired, unless DEVICE=<udid> says which.
 IOS_DEVICES = $(or $(DEVICE),$(shell xcrun devicectl list devices 2>/dev/null | awk '/physical/ && /available|connected/ {for (i=1;i<=NF;i++) if ($$i ~ /^[0-9A-F]{8}-[0-9A-F]{16}$$/) print $$i}'))
 IOS_PROJECT = src-tauri/gen/apple/songloft.xcodeproj
 
-.PHONY: dev check lint fmt test help app-dev app dmg release install-app android-init android-tablet ios-init ios-icons ios-device ios-register
+.PHONY: dev check lint fmt test help app-dev app dmg release install-app android-init android-tablet android-release android-publish ios-init ios-icons ios-device ios-testflight ios-register
 
 ## Run the prototype at http://localhost:5181 (with the dev server's fetch proxy).
 dev:
@@ -93,6 +93,30 @@ android-tablet:
 	@for d in $(or $(DEVICE),$$(adb devices | awk 'NR>1 && $$2=="device" {print $$1}')); do \
 	  echo "installing on $$d"; adb -s $$d install -r src-tauri/target/songloft-tablet.apk; done
 
+# The APK the website offers, signed with the release key: a keystore outside the repo (KEYSTORE, alias songloft)
+# whose password is the keychain item songloft-android-keystore. Keep the keystore backed up: an update signed with
+# any other key won't install over the app. A device with a build from android-tablet (the debug key) uninstalls it first.
+KEYSTORE ?= $(HOME)/.tauri/songloft-android-release.jks
+RELEASE_APK = src-tauri/target/Songloft.apk
+
+## The website's APK (src-tauri/target/Songloft.apk), signed with the release key.
+android-release:
+	@test -f "$(KEYSTORE)" || (echo "No release keystore at $(KEYSTORE)"; exit 1)
+	rm -rf src-tauri/gen/android/app/src/main/assets
+	npm run tauri android build -- --apk --target aarch64
+	$(ANDROID_BUILD_TOOLS)/zipalign -f -p 4 $(ANDROID_RELEASE_APK) src-tauri/target/aligned.apk
+	SONGLOFT_KS_PASS="$$(security find-generic-password -s songloft-android-keystore -w)" $(ANDROID_BUILD_TOOLS)/apksigner sign \
+	  --ks "$(KEYSTORE)" --ks-key-alias songloft --ks-pass env:SONGLOFT_KS_PASS --out $(RELEASE_APK) src-tauri/target/aligned.apk
+	rm -f src-tauri/target/aligned.apk
+	$(ANDROID_BUILD_TOOLS)/apksigner verify $(RELEASE_APK) && echo "wrote $(RELEASE_APK)"
+
+# Never marked latest, so the desktop's download links (releases/latest) aren't moved.
+## Upload the APK to the GitHub release tagged android (made the first time), which the website links to.
+android-publish:
+	@test -f $(RELEASE_APK) || (echo "No $(RELEASE_APK): make android-release first"; exit 1)
+	gh release view android >/dev/null 2>&1 || gh release create android --title "Songloft for Android" --notes "The Android app. Download Songloft.apk on your phone or tablet and open it; Android asks once to allow installing apps from your browser." --latest=false
+	gh release upload android $(RELEASE_APK) --clobber
+
 ## Make the iOS project (src-tauri/gen/apple) once, with Songloft's icons.
 ios-init:
 	npm run tauri ios init -- --ci </dev/null
@@ -116,6 +140,31 @@ ios-device:
 	rm -rf src-tauri/target/ipa && mkdir -p src-tauri/target/ipa && cd src-tauri/target/ipa && unzip -q ../../gen/apple/build/arm64/Songloft.ipa
 	@for d in $(IOS_DEVICES); do echo "installing on $$d"; \
 	  xcrun devicectl device install app --device $$d src-tauri/target/ipa/Payload/Songloft.app || exit 1; done
+
+# TestFlight: an App Store build uploaded to App Store Connect, where the public TestFlight link (the website's)
+# offers it once Apple's beta review passes. Needs the paid team (songloft-apple-team-id, else tes-apple-team-id)
+# and signs with its Apple Distribution certificate (Xcode makes it, with the profile, through
+# -allowProvisioningUpdates). Uploads with an App Store Connect API key: its .p8 in
+# ~/.appstoreconnect/private_keys/AuthKey_<key id>.p8, the key and issuer ids in the keychain items asc-key-id and
+# asc-issuer-id. Each upload needs a higher build number than the last: the date and time.
+ASC_KEY ?= $(shell security find-generic-password -s asc-key-id -w 2>/dev/null)
+ASC_ISSUER ?= $(shell security find-generic-password -s asc-issuer-id -w 2>/dev/null)
+IOS_BUILD := $(shell date +%Y%m%d.%H%M)
+IPA = src-tauri/gen/apple/build/arm64/Songloft.ipa
+
+## An App Store build for iPhone and iPad, uploaded to TestFlight.
+ios-testflight:
+	@test -n "$(TEAM)" || (echo "Give TEAM=<your Apple team id>, or keep it in the keychain item songloft-apple-team-id"; exit 1)
+	@test -n "$(ASC_KEY)" -a -n "$(ASC_ISSUER)" || (echo "Keep the App Store Connect API key's ids in the keychain items asc-key-id and asc-issuer-id"; exit 1)
+	rm -rf src-tauri/gen/apple/assets
+	@# The system rsync first: Xcode's export fails ("Copy failed") with Homebrew's rsync 3.x. Tauri rewrites the
+	@# project, the export options and Info.plist for this build; they're put back afterwards.
+	PATH="/usr/bin:$$PATH" APPLE_DEVELOPMENT_TEAM=$(TEAM) npm run tauri ios build -- --export-method app-store-connect \
+	  --config '{"bundle":{"iOS":{"bundleVersion":"$(IOS_BUILD)"}}}'; s=$$?; \
+	  git checkout -- $(IOS_PROJECT)/project.pbxproj src-tauri/gen/apple/ExportOptions.plist \
+	    src-tauri/gen/apple/songloft_iOS/Info.plist 2>/dev/null; exit $$s
+	xcrun altool --upload-app --type ios --file "$(IPA)" --apiKey $(ASC_KEY) --apiIssuer $(ASC_ISSUER)
+	@echo "uploaded build $(IOS_BUILD): it shows in App Store Connect › TestFlight after Apple processes it"
 
 # A free personal team's provisioning profile lists only devices Xcode has registered, and Tauri's build (for
 # any iOS device) never registers one. This starts a build aimed at each device, which registers it and renews

@@ -2,9 +2,9 @@
 
 **Chords, words and time, kept together.**
 
-A songbook for lyrics and chord charts, made for playing live. Free for Mac and Windows, with Android and iOS tablets and phones running the same app and syncing with it.
+A songbook for lyrics and chord charts, made for playing live. Free for Mac and Windows, with iPhone, iPad and Android tablets and phones running the same app and syncing with it.
 
-**[songloft: the website](https://songloft.davies.co.za/)** · **[Download for Mac](https://github.com/waynetd777/songloft/releases/latest/download/Songloft.dmg)** · **[Download for Windows](https://github.com/waynetd777/songloft/releases/latest/download/Songloft_x64-setup.exe)**
+**[songloft: the website](https://songloft.davies.co.za/)** · **[Download for Mac](https://github.com/waynetd777/songloft/releases/latest/download/Songloft.dmg)** · **[Download for Windows](https://github.com/waynetd777/songloft/releases/latest/download/Songloft_x64-setup.exe)** · **[iPhone and iPad](https://testflight.apple.com/join/SONGLOFT-TESTFLIGHT-CODE)** · **[Android](https://github.com/waynetd777/songloft/releases/download/android/Songloft.apk)**
 
 ![Songloft's song screen](docs/images/song-screen.png)
 
@@ -32,7 +32,10 @@ A songbook for lyrics and chord charts, made for playing live. Free for Mac and 
 
 - **Mac** (Apple silicon, macOS 13 or later): open `Songloft.dmg` and drag the app to Applications. It's signed and notarised by Apple, so it opens like any other Mac app.
 - **Windows** (10 or 11, 64-bit): run `Songloft_x64-setup.exe`. The installer isn't code-signed: if Windows says it protected your PC, click **More info**, then **Run anyway**. To sync tablets, allow Songloft on private networks when Windows asks.
-- **Android, iPhone and iPad**: built from the source for now (below).
+- **iPhone and iPad** (iOS and iPadOS 16 or later): install Apple's free [TestFlight](https://apps.apple.com/app/testflight/id899247664) app, then open [the Songloft TestFlight link](https://testflight.apple.com/join/SONGLOFT-TESTFLIGHT-CODE) on your iPhone or iPad and tap **Accept** and **Install**. TestFlight keeps it up to date.
+- **Android** (9 or later): Google Play Protect blocks apps that aren't from the Play Store, so first pause it: in the Play Store, tap your profile picture › the settings cog › **Play Protect** › **Pause**. Then, on your phone or tablet, download [Songloft.apk](https://github.com/waynetd777/songloft/releases/download/android/Songloft.apk) and open it. Android asks once to allow installing apps from your browser; allow it, then tap **Install**. Turn Play Protect back on afterwards. For a new version, do the same again: it installs over the old one.
+
+To build any of them yourself, see [Getting started](#getting-started).
 
 ## Getting started
 
@@ -55,6 +58,9 @@ The Mac and Windows apps and the Android and iOS builds need Rust and the [Tauri
 | `make ios-device TEAM=<team id>` | Build and install on every iPhone and iPad paired with this Mac (`DEVICE=<udid>` for one) |
 | `make ios-register TEAM=<team id>` | Add a new iPhone or iPad to the team's profile, once each |
 | `make release NOTES="…"` | Build, tag and publish a release; the Windows installer is added by a workflow |
+| `make ios-testflight` | An App Store build for iPhone and iPad, uploaded to TestFlight |
+| `make android-release` | The website's APK, `src-tauri/target/Songloft.apk`, signed with the release key |
+| `make android-publish` | Put that APK on the GitHub release `android`, which the website links to |
 | `make check` | TypeScript and the unit tests |
 | `make lint` | rustfmt, clippy, ktlint, Prettier and ESLint, no warnings; runs on every commit |
 

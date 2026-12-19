@@ -10,7 +10,7 @@
     <title>Songloft: chords, words and time, kept together</title>
     <meta
       name="description"
-      content="Songloft is a free songbook for lyrics and chord charts, made for playing live. Change a song's key, tempo and order by dragging, scroll it in time, plan sets, and sync your Mac or PC with your tablets and phones."
+      content="Songloft is a free songbook for lyrics and chord charts, made for playing live. Change a song's key, tempo and order by dragging, scroll it in time, plan sets, and sync your Mac or PC with your iPhone, iPad and Android tablets and phones."
     />
     <link rel="canonical" href="https://songloft.davies.co.za/" />
     <meta name="color-scheme" content="dark light" />
@@ -21,7 +21,7 @@
     <meta property="og:title" content="Songloft: chords, words and time, kept together" />
     <meta
       property="og:description"
-      content="A free songbook for playing live. Change key, tempo and order by dragging, and scroll in time. For Mac and Windows, with tablets and phones in sync."
+      content="A free songbook for playing live. Change key, tempo and order by dragging, and scroll in time. For Mac and Windows, with iPhone, iPad and Android tablets and phones in sync."
     />
     <meta property="og:image" content="https://songloft.davies.co.za/img/og.png" />
     <meta property="og:image:width" content="1200" />
@@ -46,12 +46,13 @@
         "@type": "SoftwareApplication",
         "name": "Songloft",
         "url": "https://songloft.davies.co.za/",
-        "description": "A songbook for lyrics and chord charts, made for playing live: songs keep their chords, arrangement, key and tempo, scroll in time, and sync between a Mac or Windows PC and tablets and phones.",
+        "description": "A songbook for lyrics and chord charts, made for playing live: songs keep their chords, arrangement, key and tempo, scroll in time, and sync between a Mac or Windows PC and iPhones, iPads and Android tablets and phones.",
         "applicationCategory": "MusicApplication",
-        "operatingSystem": "macOS 13 or later (Apple silicon), Windows 10 or later (64-bit)",
+        "operatingSystem": "macOS 13 or later (Apple silicon), Windows 10 or later (64-bit), iOS and iPadOS 16 or later, Android 9 or later",
         "downloadUrl": [
           "https://github.com/waynetd777/songloft/releases/latest/download/Songloft.dmg",
-          "https://github.com/waynetd777/songloft/releases/latest/download/Songloft_x64-setup.exe"
+          "https://github.com/waynetd777/songloft/releases/latest/download/Songloft_x64-setup.exe",
+          "https://github.com/waynetd777/songloft/releases/download/android/Songloft.apk"
         ],
         "image": "https://songloft.davies.co.za/img/og.png",
         "screenshot": ["https://songloft.davies.co.za/img/song-screen.webp", "https://songloft.davies.co.za/img/playing.webp"],
@@ -101,7 +102,10 @@
         <div class="song-head">
           <div class="title-block">
             <h1 id="h1">Chords, words and time, kept together.</h1>
-            <p class="by">Songloft is a songbook made for playing live. Free for Mac and Windows, with your tablets and phones in sync.</p>
+            <p class="by">
+              Songloft is a songbook made for playing live. Free for Mac and Windows, with your iPhone, iPad and Android tablets and phones
+              in sync.
+            </p>
           </div>
           <div class="controls">
             <div class="fact" role="group" aria-label="Key">
@@ -295,8 +299,8 @@
               <li>Graphite for the stage, Porcelain for daylight</li>
             </ul>
             <p class="fine">
-              The Mac and Windows apps are ready to download. For Android, iPhone and iPad, Songloft is built from its source for now: the
-              <a href="https://github.com/waynetd777/songloft#getting-started">README</a> says how.
+              Songloft for iPhone and iPad comes through Apple's TestFlight, and for Android as a download from this page:
+              <a href="#download">get it below</a>.
             </p>
           </div>
           <div class="stand" aria-hidden="false">
@@ -354,6 +358,41 @@
             </details>
           </div>
         </div>
+        <div class="gets">
+          <div class="get">
+            <a class="btn primary big" href="https://testflight.apple.com/join/SONGLOFT-TESTFLIGHT-CODE">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M3 13.5h10" /></svg>
+              <span>Get it for iPhone and iPad</span>
+            </a>
+            <p class="fine">iOS and iPadOS 16 or later.</p>
+            <details>
+              <summary>Installing it</summary>
+              <p>
+                Install Apple's free <b>TestFlight</b> app from the App Store. Then, on your iPhone or iPad, tap Get it for iPhone and iPad
+                above, then <b>Accept</b> and <b>Install</b>. TestFlight keeps it up to date.
+              </p>
+            </details>
+          </div>
+          <div class="get">
+            <a class="btn primary big" href="https://github.com/waynetd777/songloft/releases/download/android/Songloft.apk">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M3 13.5h10" /></svg>
+              <span>Download for Android</span>
+            </a>
+            <p class="fine">Android 9 or later.</p>
+            <details>
+              <summary>Installing it</summary>
+              <p>
+                First pause Google Play Protect, which blocks apps that aren't from the Play Store: in the Play Store, tap your profile
+                picture, then the settings cog, then <b>Play Protect</b>, and <b>Pause</b> it.
+              </p>
+              <p>
+                On your phone or tablet, tap Download for Android above and open the file. Android asks once to allow installs from your
+                browser: allow it, then tap <b>Install</b>. Turn Play Protect back on afterwards.
+              </p>
+              <p>For a new version, do the same again. It installs over the old one and keeps your songs.</p>
+            </details>
+          </div>
+        </div>
         <p class="more">
           <a href="tutorials/">Follow the tutorials</a>
           <a href="https://github.com/waynetd777/songloft/blob/main/docs/README.md">Read the guide</a>
@@ -369,7 +408,10 @@
         <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3 or later</a>. The hymns on this page are
         in the public domain.
       </p>
-      <p>This page sets no cookies and loads nothing from anywhere else.</p>
+      <p>
+        This page sets no cookies and loads nothing from anywhere else. <a href="privacy.html">Privacy</a>: the app collects nothing about
+        you.
+      </p>
     </footer>
 
     <script src="site.js" defer></script>
