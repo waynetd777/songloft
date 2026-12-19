@@ -30,8 +30,8 @@ A songbook for lyrics and chord charts, made for playing live. Free for Mac and 
 
 ## Install
 
-- **Mac** (Apple silicon, macOS 13 or later): open `Songloft.dmg` and drag the app to Applications. It's signed and notarised by Apple, so it opens like any other Mac app.
-- **Windows** (10 or 11, 64-bit): run `Songloft_x64-setup.exe`. The installer isn't code-signed: if Windows says it protected your PC, click **More info**, then **Run anyway**. To sync tablets, allow Songloft on private networks when Windows asks.
+- **Mac** (Apple silicon, macOS 13 or later): open [Songloft.dmg](https://github.com/waynetd777/songloft/releases/latest/download/Songloft.dmg) and drag the app to Applications. It's signed and notarised by Apple, so it opens like any other Mac app.
+- **Windows** (10 or 11, 64-bit): run [Songloft_x64-setup.exe](https://github.com/waynetd777/songloft/releases/latest/download/Songloft_x64-setup.exe). The installer isn't code-signed: if Windows says it protected your PC, click **More info**, then **Run anyway**. To sync tablets, allow Songloft on private networks when Windows asks.
 - **iPhone and iPad** (iOS and iPadOS 16 or later): install Apple's free [TestFlight](https://apps.apple.com/app/testflight/id899247664) app, then open [the Songloft TestFlight link](https://testflight.apple.com/join/u1yUhSrF) on your iPhone or iPad and tap **Accept** and **Install**. TestFlight keeps it up to date.
 - **Android** (9 or later): Google Play Protect blocks apps that aren't from the Play Store, so first pause it: in the Play Store, tap your profile picture › the settings cog › **Play Protect** › **Pause**. Then, on your phone or tablet, download [Songloft.apk](https://github.com/waynetd777/songloft/releases/download/android/Songloft.apk) and open it. Android asks once to allow installing apps from your browser; allow it, then tap **Install**. Turn Play Protect back on afterwards. For a new version, do the same again: it installs over the old one.
 
