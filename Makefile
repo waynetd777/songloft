@@ -6,7 +6,8 @@
 
 APP := src-tauri/target/release/bundle/macos/Songloft.app
 
-# Signed with the identity named in signing.local (untracked: APPLE_SIGNING_IDENTITY := <name>), else ad hoc.
+# Signed with the identity named in signing.local (untracked: APPLE_SIGNING_IDENTITY = <name>; signing.local.example
+# says how), else ad hoc. Releases need a Developer ID certificate and NOTARY_PROFILE there too (tools/notarize.py).
 -include signing.local
 SIGN_ID := $(APPLE_SIGNING_IDENTITY)
 export APPLE_SIGNING_IDENTITY := $(if $(SIGN_ID),$(SIGN_ID),-)
@@ -52,6 +53,11 @@ app-dev:
 app:
 	@echo "version $$(python3 tools/bump_version.py)"
 	$(RELEASE_ENV) RUSTFLAGS="$(RELEASE_RUSTFLAGS)" npm run tauri build
+	@if [ -n "$(SIGN_ID)" ]; then \
+	  codesign -dv --verbose=2 "$(APP)" 2>&1 | grep -Fx "Authority=$(SIGN_ID)" >/dev/null \
+	    && echo "signed with $(SIGN_ID)" \
+	    || { echo "WARNING: app is not signed with $(SIGN_ID)"; exit 1; }; \
+	else echo "note: no signing.local, so the app is signed ad hoc"; fi
 
 ## Pack the built app into the release's disk image (src-tauri/target/release/bundle/dmg/Songloft.dmg), laid out like other Mac installers (tools/dmg/make_dmg.py),
 ## with the signed update package and latest.json the app's updater reads (tools/update_files.py; NOTES="…" is what's new).
@@ -60,7 +66,8 @@ dmg:
 	@python3 tools/update_files.py --notes "$$NOTES"
 
 ## Publish a release: make release NOTES="What's new" bumps the version, builds the app and the disk image, commits the bump,
-## pushes, creates the GitHub release and installs the app (not with INSTALL=0). DRY_RUN=1 prints the steps (tools/release.py).
+## pushes, creates the GitHub release and installs the app (not with INSTALL=0). Apple notarises the app and the disk image
+## (tools/notarize.py); make app and install-app don't. DRY_RUN=1 prints the steps (tools/release.py).
 release:
 	@python3 tools/release.py
 

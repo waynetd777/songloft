@@ -28,6 +28,6 @@ Everything else in `src/` is the app's: the song model (`song.ts`), chords and t
 
 ## Brought over from two-edged-sword, and what's left
 
-- Done (2026-12-05): rustfmt and clippy in `make lint`; the release build's path remapping and lld workaround; `panic = "unwind"`. Still to bring: signing from `signing.local` is read but no identity is set up, and the version bump.
+- Done (2026-12-05): rustfmt and clippy in `make lint`; the release build's path remapping and lld workaround; `panic = "unwind"`. Since brought: the version bump, and signing with a Developer ID certificate from `signing.local`, notarised on release (`tools/notarize.py`).
 - Done (2026-12-05): sync as two-edged-sword does it: Bonjour, SPAKE2 pairing with a six-digit code, AES-GCM, a ledger where the newer change wins and removals spread, and its guards against mass deletion (backups before a sync writes, a cap on removals, an empty side never taken for deletions). Its ledger and pairing moved to the app's files with the library (2026-12-05).
 - Done: the help tray built from `docs/guide/` (`src/Help.tsx`). Still to bring: screenshot mode for checking screens.

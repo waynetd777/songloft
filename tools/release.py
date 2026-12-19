@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the project root.
 
 """Publishes a release in one go: bumps the version (tools/bump_version.py, once the current one
-has a release), builds the Mac app and its disk image, commits the bump as "Songloft <version>",
+has a release), builds the Mac app and its disk image, has Apple notarise both and staples the
+tickets (tools/notarize.py), commits the bump as "Songloft <version>",
 pushes, and creates the GitHub release with the disk image, the signed update package and latest.json
 (what installed copies read to update themselves; tools/update_files.py). The Windows installer is
 built, signed and added, with its entry in latest.json, by .github/workflows/windows-release.yml
@@ -13,9 +14,10 @@ when the release is published. Then installs the app in
     make release NOTES="…" INSTALL=0      # without installing it here
     make release NOTES="…" DRY_RUN=1      # print the steps, change nothing
 
-Refuses to start without NOTES, or while the working tree has changes other than a bump left by an
-earlier try, so what's released is what's committed. After a failure, run it again: a version with
-no release yet is kept, so it carries on with the same one.
+Refuses to start without NOTES, without signing.local's Developer ID certificate and notarytool
+profile, or while the working tree has changes other than a bump left by an earlier try, so what's
+released is what's committed. After a failure, run it again: a version with no release yet is kept,
+so it carries on with the same one.
 """
 
 import json
@@ -40,11 +42,11 @@ BUMPED = [
     "src-tauri/Cargo.lock",
 ]
 DRY_RUN = os.environ.get("DRY_RUN", "") not in ("", "0")
-# Under each release's notes, for someone downloading it: the first-run warnings and how past them.
+# Under each release's notes, for someone downloading it: how to install, and Windows' first-run warning.
 FIRST_RUN = f"""
 ### Installing
 
-**Mac** (Apple silicon, macOS 13 or later): open `{NAME}.dmg` and drag the app onto Applications. The first time you open it, macOS says it can't check the app, as it isn't notarised by Apple: click **Done**, then in System Settings › Privacy & Security click **Open Anyway**.
+**Mac** (Apple silicon, macOS 13 or later): open `{NAME}.dmg` and drag the app onto Applications. It's signed and notarised by Apple, so it opens like any other Mac app.
 
 **Windows** (10 or 11, 64-bit): run `{NAME}_x64-setup.exe` (added a few minutes after the release is published). If Windows says it protected your PC, click **More info**, then **Run anyway**: the installer isn't code-signed. It installs for you alone, with no administrator password.
 
@@ -79,8 +81,11 @@ def main():
         sys.exit(
             "release: commit or stash these first, so what's released is what's committed:\n  " + "\n  ".join(changed)
         )
+    run("python3", "tools/notarize.py", "check")  # before the bump, so a missing profile stops nothing half-done
     run("make", "--no-print-directory", "app")
+    run("python3", "tools/notarize.py", "app")  # stapled before make dmg packs it for the updater
     run("make", "--no-print-directory", "dmg")  # which gives NOTES to tools/update_files.py
+    run("python3", "tools/notarize.py", "dmg")
     v = version()
     title = f"{NAME} {v}"
     if DRY_RUN or output("git", "status", "--porcelain", "--", *BUMPED):

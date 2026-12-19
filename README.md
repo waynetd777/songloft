@@ -30,7 +30,7 @@ A songbook for lyrics and chord charts, made for playing live. Free for Mac and 
 
 ## Install
 
-- **Mac** (Apple silicon, macOS 13 or later): open `Songloft.dmg` and drag the app to Applications. The app isn't notarised, so the first time macOS says it can't check it: click **Done**, then **Open Anyway** in System Settings › Privacy & Security.
+- **Mac** (Apple silicon, macOS 13 or later): open `Songloft.dmg` and drag the app to Applications. It's signed and notarised by Apple, so it opens like any other Mac app.
 - **Windows** (10 or 11, 64-bit): run `Songloft_x64-setup.exe`. The installer isn't code-signed: if Windows says it protected your PC, click **More info**, then **Run anyway**. To sync tablets, allow Songloft on private networks when Windows asks.
 - **Android, iPhone and iPad**: built from the source for now (below).
 

@@ -1,0 +1,12 @@
+# Copy to signing.local (untracked) and set the full name of the certificate in your login keychain
+# that `make app` signs the bundle with (its Team ID in brackets included; the Makefile matches it as
+# fixed text). Without one the build is signed ad hoc, and macOS treats every update as a new app,
+# asking again whether Songloft may control Music and use the local network.
+#
+# For releases (make release) it must be a "Developer ID Application" certificate, and NOTARY_PROFILE
+# names a notarytool keychain profile, which tools/notarize.py uses to have Apple notarise the app
+# and the DMG. Making the profile: xcrun notarytool store-credentials apple-notary --apple-id <Apple ID>
+# --team-id <Team ID>, with an app-specific password from account.apple.com (it asks for it, and
+# keeps it in the keychain, never in this file).
+APPLE_SIGNING_IDENTITY = Developer ID Application: Maya Example (ABCDE12345)
+NOTARY_PROFILE = apple-notary
