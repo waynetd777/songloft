@@ -179,6 +179,7 @@ img {
   margin-left: auto;
 }
 .top nav a {
+  white-space: nowrap;
   padding: 8px 14px;
   border-radius: 999px;
   font-size: 15px;
@@ -196,6 +197,16 @@ img {
 .top nav a.here {
   color: var(--text);
   background: var(--raised);
+}
+/* Seven links in a narrower window: closer together, each on one line. */
+@media (max-width: 960px) {
+  .top nav {
+    gap: 0;
+  }
+  .top nav a {
+    padding: 8px 9px;
+    font-size: 14px;
+  }
 }
 .icon {
   display: grid;
