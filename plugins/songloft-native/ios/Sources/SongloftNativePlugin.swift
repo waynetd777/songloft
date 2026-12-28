@@ -122,14 +122,31 @@ class MacFinder {
 class SongloftNativePlugin: Plugin {
   /// Each search its own finder, kept until it answers, so two at once don't share one.
   private var finders: [ObjectIdentifier: MacFinder] = [:]
+  private weak var web: WKWebView?
+  private var settled = false
 
   public override func load(webview: WKWebView) {
     super.load(webview: webview)
+    web = webview
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(settle), name: UIApplication.didBecomeActiveNotification, object: nil)
     // No rubber-banding of the whole page, and no pinch zoom: the sheet scrolls, the app doesn't.
     DispatchQueue.main.async {
       webview.scrollView.bounces = false
       webview.scrollView.pinchGestureRecognizer?.isEnabled = false
+      self.settle()
     }
+  }
+
+  /// Tauri's window starts out taking an iPhone to be on its side, and iOS then opens the share sheet as a narrow strip.
+  /// Putting its contents back in, once it's showing, sets it right (found in Scrubstime, measured on iOS 27.2).
+  @objc private func settle() {
+    guard !settled, let window = web?.window, window.windowScene?.activationState == .foregroundActive else { return }
+    settled = true
+    let root = window.rootViewController
+    window.rootViewController = nil
+    window.rootViewController = root
+    window.makeKeyAndVisible()
   }
 
   @objc public func discover(_ invoke: Invoke) {
@@ -214,6 +231,7 @@ extension SongloftNativePlugin {
       for scene in UIApplication.shared.connectedScenes {
         (scene as? UIWindowScene)?.windows.forEach { $0.overrideUserInterfaceStyle = style }
       }
+      self.settle()
       invoke.resolve()
     }
   }
