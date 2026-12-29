@@ -23,6 +23,11 @@ updates:
     groups:
       cargo:
         patterns: ["*"]
+  # The version in rust-toolchain.toml.
+  - package-ecosystem: rust-toolchain
+    directory: /
+    schedule:
+      interval: monthly
   - package-ecosystem: github-actions
     directory: /
     schedule:
