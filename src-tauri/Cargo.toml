@@ -8,6 +8,10 @@ description = "Songloft: chords, words and time, kept together"
 authors = ["Wayne Davies"]
 edition = "2021"
 
+# The plugin is a member so clippy checks it too: it skips a plain path dependency.
+[workspace]
+members = ["../plugins/songloft-native"]
+
 [lib]
 name = "songloft_lib"
 # staticlib for iOS, cdylib for Android, rlib for the Mac and Windows apps' binary (main.rs).

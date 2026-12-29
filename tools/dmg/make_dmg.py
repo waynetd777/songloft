@@ -113,7 +113,7 @@ def main():
         )
         # Detach anything left mounted under the same name, or Finder lays out the wrong window.
         if Path(f"/Volumes/{VOLUME}").exists():
-            subprocess.run(["hdiutil", "detach", f"/Volumes/{VOLUME}", "-force"], capture_output=True)
+            subprocess.run(["hdiutil", "detach", f"/Volumes/{VOLUME}", "-force"], capture_output=True, check=False)
         dev = run("hdiutil", "attach", "-readwrite", "-noverify", "-noautoopen", str(rw)).split()[0]
         try:
             mount = Path(f"/Volumes/{VOLUME}")

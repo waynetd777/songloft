@@ -27,7 +27,7 @@ def main():
     bottom = w - 1 - next(i for i, v in enumerate(reversed(col)) if v > 250)
     bg = im.getpixel((w // 2, top + 20))[:3]
     square = im.crop((left, top, right + 1, bottom + 1)).resize((SIZE, SIZE), Image.LANCZOS)
-    ios = Image.new("RGBA", (SIZE, SIZE), bg + (255,))
+    ios = Image.new("RGBA", (SIZE, SIZE), (*bg, 255))
     ios.alpha_composite(square)  # the rounded corners' transparency filled with the background
     ios.convert("RGB").save(HERE / "design" / "icon-ios.png")
 

@@ -41,10 +41,10 @@ def replace(path, pattern, new, count=1):
 
 def released(version):
     tag = f"v{version}"
-    remote = subprocess.run(["git", "ls-remote", "--tags", "origin", tag], cwd=ROOT, capture_output=True, text=True)
+    remote = subprocess.run(["git", "ls-remote", "--tags", "origin", tag], cwd=ROOT, capture_output=True, text=True, check=False)
     if remote.returncode == 0:
         return bool(remote.stdout.strip())
-    local = subprocess.run(["git", "tag", "-l", tag], cwd=ROOT, capture_output=True, text=True)
+    local = subprocess.run(["git", "tag", "-l", tag], cwd=ROOT, capture_output=True, text=True, check=False)
     return bool(local.stdout.strip())
 
 

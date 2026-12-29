@@ -185,16 +185,20 @@ check:
 
 test: check
 
-## rustfmt and clippy, ktlint, Prettier and ESLint. Fails on any warning. The pre-commit hook runs it.
+## rustfmt and clippy, ktlint, Prettier, ESLint, ruff and SwiftLint. Fails on any warning. The pre-commit hook runs it.
 lint:
-	cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings
+	cd src-tauri && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 	@command -v ktlint >/dev/null || { echo "ktlint is needed for the Android Kotlin: brew install ktlint"; exit 1; }
 	ktlint $(KOTLIN)
 	npx prettier --check .
 	npx eslint . --max-warnings 0
+	ruff check tools && ruff format --check tools
+	swiftlint lint --strict --quiet
 
-## Format everything Prettier and ktlint cover.
+## Format everything rustfmt, Prettier, ruff and ktlint cover.
 fmt:
+	cd src-tauri && cargo fmt --all
+	ruff check --fix tools && ruff format tools
 	npx prettier --write .
 	ktlint -F $(KOTLIN)
 

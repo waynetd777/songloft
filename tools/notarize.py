@@ -57,9 +57,7 @@ def run(*cmd: str) -> str:
 
 def submit(path: Path, profile: str):
     """Sends `path` to Apple, waits for the verdict, prints the log when it's refused."""
-    out = json.loads(
-        run("xcrun", "notarytool", "submit", str(path), "--keychain-profile", profile, "--wait", "--output-format", "json")
-    )
+    out = json.loads(run("xcrun", "notarytool", "submit", str(path), "--keychain-profile", profile, "--wait", "--output-format", "json"))
     if out.get("status") != "Accepted":
         log = subprocess.run(
             ["xcrun", "notarytool", "log", out.get("id", ""), "--keychain-profile", profile],

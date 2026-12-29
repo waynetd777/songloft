@@ -48,9 +48,7 @@ def main():
         "TAURI_SIGNING_PRIVATE_KEY_PASSWORD": os.environ.get("TAURI_SIGNING_PRIVATE_KEY_PASSWORD", ""),
     }
     env.pop("TAURI_SIGNING_PRIVATE_KEY", None)
-    subprocess.run(
-        ["npx", "tauri", "signer", "sign", str(archive)], cwd=ROOT, env=env, check=True, stdout=subprocess.DEVNULL
-    )
+    subprocess.run(["npx", "tauri", "signer", "sign", str(archive)], cwd=ROOT, env=env, check=True, stdout=subprocess.DEVNULL)
     signature = Path(f"{archive}.sig").read_text(encoding="utf-8").strip()
     latest = {
         "version": VERSION,

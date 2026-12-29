@@ -38,7 +38,7 @@ jobs:
         with:
           workspaces: src-tauri
       - run: mkdir dist; Set-Content dist/index.html "<!doctype html>"
-      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo clippy --workspace --all-targets -- -D warnings
         working-directory: src-tauri
       - run: cargo test
         working-directory: src-tauri

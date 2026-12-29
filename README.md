@@ -63,7 +63,7 @@ The Mac and Windows apps and the Android and iOS builds need Rust and the [Tauri
 | `make android-release` | The website's APK, `src-tauri/target/Songloft.apk`, signed with the release key |
 | `make android-publish` | Put that APK on the GitHub release `android`, which the website links to |
 | `make check` | TypeScript and the unit tests |
-| `make lint` | rustfmt, clippy, ktlint, Prettier and ESLint, no warnings; runs on every commit |
+| `make lint` | rustfmt, clippy, ktlint, Prettier, ESLint, ruff and SwiftLint, no warnings; runs on every commit |
 
 ## Project layout
 

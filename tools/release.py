@@ -78,9 +78,7 @@ def main():
         sys.exit('release: say what\'s new: make release NOTES="…" (the release shows it)')
     changed = [line[3:] for line in output("git", "status", "--porcelain").splitlines() if line[3:] not in BUMPED]
     if changed:
-        sys.exit(
-            "release: commit or stash these first, so what's released is what's committed:\n  " + "\n  ".join(changed)
-        )
+        sys.exit("release: commit or stash these first, so what's released is what's committed:\n  " + "\n  ".join(changed))
     run("python3", "tools/notarize.py", "check")  # before the bump, so a missing profile stops nothing half-done
     run("make", "--no-print-directory", "app")
     run("python3", "tools/notarize.py", "app")  # stapled before make dmg packs it for the updater

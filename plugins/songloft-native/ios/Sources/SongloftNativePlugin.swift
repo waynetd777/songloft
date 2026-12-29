@@ -200,7 +200,9 @@ class SongloftNativePlugin: Plugin {
       guard MPMediaLibrary.authorizationStatus() == .authorized else { return invoke.resolve(["state": "off"]) }
       let player = MPMusicPlayerController.systemMusicPlayer
       if args.action == "pause" { player.pause() }
-      if args.action == "toggle" { player.playbackState == .playing ? player.pause() : player.play() }
+      if args.action == "toggle" {
+        if player.playbackState == .playing { player.pause() } else { player.play() }
+      }
       let state: String
       switch player.playbackState {
       case .playing, .seekingForward, .seekingBackward: state = "playing"
