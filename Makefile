@@ -187,6 +187,7 @@ test: check
 
 ## rustfmt and clippy, ktlint, Prettier, ESLint, ruff and SwiftLint. Fails on any warning. The pre-commit hook runs it.
 lint:
+	node tools/tauri-versions.mjs
 	cd src-tauri && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 	@command -v ktlint >/dev/null || { echo "ktlint is needed for the Android Kotlin: brew install ktlint"; exit 1; }
 	ktlint $(KOTLIN)
